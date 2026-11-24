@@ -157,32 +157,47 @@ sequenceDiagram
 
 ---
 
-## 7. Payment Terms & Manual Verification Flow
+## 7. Payment Terms & Addendum A Manual UPI QR Workflow
 
 ```
-+-------------------------------------------------------------+
-|                     TOTAL ORDER VALUE                       |
-+-------------------------------------------------------------+
-              /                                 \
-             /                                   \
-+-------------------------+         +-------------------------+
-|     50% ADVANCE         |         |       50% BALANCE       |
-+-------------------------+         +-------------------------+
-| Required to start       |         | Required before goods   |
-| Production/Processing   |         | leave factory (Dispatch)|
-+-------------------------+         +-------------------------+
++-----------------------------------------------------------------------------------------+
+|                                    TOTAL ORDER VALUE                                    |
++-----------------------------------------------------------------------------------------+
+                    /                                                 \
+                   /                                                   \
++-------------------------------------+             +-------------------------------------+
+|        ADVANCE PAYMENT (%)          |             |         BALANCE PAYMENT (%)         |
++-------------------------------------+             +-------------------------------------+
+| Percentage configured in Settings   |             | Percentage configured in Settings   |
+| (Default: 50%, must total 100%)     |             | (Default: 50%, must total 100%)     |
+| Unlocks Production / Processing     |             | Unlocks Dispatch Clearance          |
++-------------------------------------+             +-------------------------------------+
 ```
 
-1. **Milestones:**
-   - **50% Advance:** Calculated server-side upon order confirmation. Triggers transition from `Customer Confirmation` to `Advance Payment Pending` and subsequently to `Production/Processing` once verified.
-   - **50% Balance:** Calculated server-side after production completion (`Processing Completed`). Goods remain held at warehouse until the balance is paid and verified (`Fully Paid`).
-2. **Dispatch Restriction:**
-   - **The backend must reject any transition to `Dispatched` if `order.paymentStatus !== 'FULLY_PAID'`.**
-3. **Phase 8 Verification Method:**
-   - Manual bank transfer / NEFT / RTGS / IMPS.
-   - Customer submits payment reference: Bank Name, UTR / Reference Number, Payment Date, Amount, and Uploaded Screenshot/Challan.
-   - Admin reviews the transaction against bank statement and marks payment as `VERIFIED` or `REJECTED`.
-   - **No third-party payment gateway (Razorpay/Cashfree) may be enabled without explicit written approval from MSR Solutions.**
+1. **Strict Gateway Prohibition (Addendum A):**
+   - **Zero third-party online payment gateways** (no Razorpay, Cashfree, Stripe, or PayU). Pure manual UPI QR payment mechanism only.
+2. **Payment Settings & UPI QR Management (Admin):**
+   - Versioned QR asset management in `payment_qr_assets`. Uploading a new QR deactivates the old one and generates a new version.
+   - Configurable: Payee Name, UPI ID, Payment Instructions, Advance %, and Balance % (strictly validated to sum to 100).
+   - Warning banner prominently displayed across admin while QR, Payee Name, or UPI ID is unconfigured.
+   - File validation: PNG/JPG only, extension/MIME/magic-byte checks, 2 MB max, `sharp` re-encode to strip metadata, stored outside web root, authenticated admin-only serving endpoint.
+3. **Sequential Invoices & Immutable Snapshots:**
+   - Race-safe sequential invoice numbering (`INV-2026-XXXX`). Blocked if payment settings are incomplete.
+   - Generates server-side PDF embedding the active QR, payee name, UPI ID, and instructions in a dedicated "Scan & Pay via UPI" section.
+   - **Immutable Snapshotting:** At invoice generation, deep-copies active QR asset version ID, payee name, UPI ID, instructions text, advance %, and balance %. Subsequent QR or UPI changes never alter issued invoices.
+4. **Customer Payment Submission:**
+   - Customer submits payment details against issued invoice: entered amount, UTR/reference number, payment date, and screenshot receipt.
+   - Status saved as `PENDING_VERIFICATION` with clear message "Submitted for verification" (never "Payment successful").
+   - **Strict Data Integrity:** Customer submission **never** mutates the invoice paid amount, remaining balance, or order status.
+   - Enforce UTR uniqueness per business and invoice via DB constraint. Idempotency key required.
+5. **Admin Payment Verification (Finance Queue):**
+   - Admin reviews screenshot, entered amount, and bank statement.
+   - **Verify (requires `payments:approve`):** Admin enters the verified amount actually received.
+   - **Reject:** Mandatory rejection reason required.
+   - Executed inside a single atomic DB transaction with row-level concurrency protection (`status = 'PENDING_VERIFICATION'`), recomputing invoice verified total and balance, writing audit logs, and dispatching customer notifications.
+6. **Dispatch Restriction & Phasing:**
+   - **Phase 7 Interim Gate:** Any transition to `DISPATCHED` is rejected with `HTTP 409 Conflict` and message: `"Dispatch requires verified full payment (not yet available)"`. (Dispatch Management screen is built in Phase 8).
+   - **Phase 8 Real Gate:** Backend rejects transition to `DISPATCHED` unless the verified payment total is at least the full invoice amount (`paymentStatus === 'FULLY_PAID'`). Dispatch management and tracking details screens are deployed in Phase 8.
 
 ---
 

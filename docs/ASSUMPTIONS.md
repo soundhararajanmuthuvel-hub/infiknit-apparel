@@ -27,12 +27,16 @@
   2. **50% Balance:** Required upon completion of manufacturing (`Processing Completed`). Goods are strictly detained at the dispatch dock until the balance is verified as `Fully Paid`.
 - **Implementation:** Configured via `ADVANCE_PERCENTAGE = 50` and `BALANCE_PERCENTAGE = 50` in `website_settings`.
 
-### ASM-05: Manual Payment Verification via UTR
-- **Assumption:** In Phase 8, payments will be processed via direct bank wire (NEFT/RTGS/IMPS/UPI). The customer provides transaction metadata (Bank, UTR/Transaction Reference, Date, and Uploaded Receipt). An InfiKnit admin manually verifies funds in the bank account and marks the payment as `VERIFIED`.
-- **Constraint:** No automated payment gateway (e.g., Razorpay) will be integrated without prior written authorization from MSR Solutions.
+### ASM-05: Manual UPI QR Payment & Verification (Addendum A)
+- **Assumption:** All platform payments utilize manual UPI transfer via an Admin-managed dynamic QR code and UPI ID. No automated online payment gateways (Razorpay, Stripe, Cashfree) are implemented.
+- **Workflow:** Invoices embed the active QR with immutable snapshotting. Customers submit UTR and receipt screenshots, creating `PENDING_VERIFICATION` records without affecting order balances. Admins verify received funds in the bank account, and only verified payments increment the paid total.
+- **Dispatch Gate:** Phase 7 strictly rejects transitions to `DISPATCHED` (HTTP 409). Phase 8 enforces dispatch clearance only when verified total \(\ge\) full invoice amount. Dispatch management screens are implemented in Phase 8.
 
 ### ASM-06: Stock / Inventory Tracking Disabled by Default
 - **Assumption:** As a custom made-to-order manufacturing business, InfiKnit does not sell from off-the-shelf finished goods inventory. Production starts upon order confirmation and advance clearance. Finished goods inventory tracking is omitted by default to avoid unnecessary complexity.
+
+### ASM-07: Delivery Deadline Confirmation
+- **Assumption:** Planning maintains support for both the Standard Approved Master Plan (15 December 2026) and the Compressed Fast-Track Schedule (1 December 2026). In both schedules, no security, automated testing, or verification gates are bypassed or weakened.
 
 ---
 

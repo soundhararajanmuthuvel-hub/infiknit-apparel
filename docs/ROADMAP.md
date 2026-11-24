@@ -2,28 +2,30 @@
 **Project:** InfiKnit Apparel – B2B Custom Apparel Ordering Platform  
 **Delivery Partner:** MSR Solutions  
 **Client:** InfiKnit Apparel  
-**Final Delivery Deadline:** 1 December 2026  
 **Budget:** ₹12,000 | **Current Date:** 24 November 2026  
+**Delivery Deadline Options:**
+- **Standard Approved Master Schedule:** 15 December 2026
+- **Compressed Fast-Track Schedule:** 1 December 2026
 
 ---
 
-## 1. Schedule Overview & Phase Milestones
+## 1. Schedule Milestones Comparison
 
 ```
-+-----------------------------------------------------------------------------------------+
-|                                7-DAY DELIVERY SCHEDULE                                   |
-+-----------------------------------------------------------------------------------------+
-| Nov 24-25 | Phase 0: Audit & Architecture (No feature code)                 [COMPLETED] |
-| Nov 26    | Phase 1: Setup & Design System (Monorepo, Tokens, Prisma, Vitest)           |
-| Nov 27    | Phase 2: Public Customer Website (Catalogues, Responsive UI, Contact Form)  |
-| Nov 27    | Phase 3: Authentication & RBAC (Business Approval, Sessions, Anti-IDOR)     |
-| Nov 28    | Phase 4: Catalogue & Ordering (50-Exact & 500-MOQ Validation Engine)        |
-| Nov 29    | Phase 5: Custom Design & Approval Gate (Magic Bytes, Proof Versions, Lock)  |
-| Nov 29    | Phase 6: Pricing & Quotations (Tiers, Snapshots, Formal Acceptance)         |
-| Nov 30    | Phase 7: Admin ERP Dashboard & Order Management (Full State Machine)        |
-| Nov 30    | Phase 8: Payments & Notifications (50/50 Split, UTR Verification, Dispatch) |
-| Dec 01    | Phase 9: SEO, Security Hardening, Hostinger Deployment & Handover           |
-+-----------------------------------------------------------------------------------------+
++-------------------------------------------------------------------------------------------------------+
+| PHASE                                         | COMPRESSED SCHEDULE (1 DEC) | STANDARD SCHEDULE (15 DEC) |
++-------------------------------------------------------------------------------------------------------+
+| Phase 0: Audit & Architecture                 | 24-25 Nov [COMPLETED]       | 24-28 Nov [COMPLETED]      |
+| Phase 1: Setup & Design System                | 26 Nov                      | 29 Nov - 03 Dec            |
+| Phase 2: Public Customer Website              | 27 Nov (Morning)            | 03 Dec - 05 Dec            |
+| Phase 3: Authentication & RBAC                | 27 Nov (Evening)            | 05 Dec - 07 Dec            |
+| Phase 4: Catalogue & Ordering                 | 28 Nov                      | 07 Dec - 09 Dec            |
+| Phase 5: Custom Design & Approval Gate        | 29 Nov (Morning)            | 09 Dec - 10 Dec            |
+| Phase 6: Pricing & Quotations                 | 29 Nov (Evening)            | 10 Dec - 11 Dec            |
+| Phase 7: Admin Dashboard & Payment Settings   | 30 Nov (Morning)            | 11 Dec - 12 Dec            |
+| Phase 8: Invoices, UPI Verification, Dispatch | 30 Nov (Evening)            | 12 Dec - 14 Dec            |
+| Phase 9: SEO, Security Hardening & Deployment | 01 Dec                      | 14 Dec - 15 Dec            |
++-------------------------------------------------------------------------------------------------------+
 ```
 
 ---
@@ -125,30 +127,36 @@
 
 ---
 
-### Phase 7: Admin ERP Dashboard & Order Management (Target: 30 Nov 2026 - Morning)
-- **Scope:** Comprehensive ERP back-office dashboard.
+### Phase 7: Admin ERP Dashboard, Order Management & Payment Settings (UPI QR)
+- **Scope:** ERP back-office dashboard, core module administration, and Addendum A Payment Settings.
 - **Deliverables:**
-  - Professional ERP interface with dark navy navigation (`#191A1C`) and light surfaces.
-  - Dashboard analytics: Pending registrations, active proofs, orders by status, revenue metrics.
-  - Business Management module: Verify/reject registrations, assign credit terms.
-  - Product Catalog Management module: Manage sample and bulk items, variants, and tiers.
-  - Order Lifecycle Management: Filterable data table, detailed view, status transition controls.
-  - State machine transition guard rejecting illegal jumps with HTTP 409.
-  - CSV report export gated by `reports:export` permission.
-- **Verification Gate:** All CRUD and state transition actions persist to database; illegal transitions return 409; audit logs recorded.
+  - Professional ERP interface with dark navy navigation (`#191A1C`) and soft-grey surfaces.
+  - Dashboard analytics: Real DB queries for pending approvals, pending quotations, recent orders, and pending payments count (`PENDING_VERIFICATION`, initially 0 until Phase 8).
+  - Business Management module: Verify/reject registrations with reason, view documents via private endpoints.
+  - Product Catalog Management: Segregated Sample and Bulk product CRUD, variants, sizes, and colors.
+  - Order Management & Lifecycle: State machine transitions, order details, and status history.
+  - **Interim Dispatch Blocker:** Reject any transition to `DISPATCHED` with **HTTP 409 Conflict** and message `"Dispatch requires verified full payment (not yet available)"`. (Dispatch Management screen deferred to Phase 8).
+  - **Payment Settings & UPI QR Management (Addendum A3):**
+    - Upload, preview, and replace UPI QR with sequential versioning in `payment_qr_assets`.
+    - Edit payee name, UPI ID, instructions text, advance %, and balance % (validated: advance % + balance % = 100).
+    - Clear warning banner while QR, payee name, or UPI ID is missing.
+    - Security checks: PNG/JPG only, extension/MIME/magic-byte checks, 2 MB max, `sharp` re-encode to strip metadata, UUID filename outside web root, authenticated admin-only endpoint.
+    - Comprehensive audit logs on all setting mutations. Zero hardcoded QR/UPI fixtures.
+  - Reports module: Order, customer, and quotation reports with CSV export gated by `reports:export`, with formula-injection escaping (`=`, `+`, `-`, `@`).
+- **Verification Gate:** Vitest suite verifies permission matrix, customer tokens blocked from `/api/admin/*`, QR upload attacks rejected, percentage validation (must total 100), dispatch transition blocked with 409, and CSV formula injection escaped.
 
 ---
 
-### Phase 8: Payments & Notifications (Target: 30 Nov 2026 - Evening)
-- **Scope:** 50/50 milestone payment tracking and dispatch clearance gate.
+### Phase 8: Invoices, UPI Payment Verification, Dispatch Gate & Notifications
+- **Scope:** Server-side invoice generation with QR, customer UTR submission, admin verification, real dispatch gate, and notification subsystem.
 - **Deliverables:**
-  - Server-side calculation of 50% Advance and 50% Balance amounts.
-  - Customer UTR submission interface with receipt image upload.
-  - Admin manual payment verification queue (`PENDING_VERIFICATION` \(\to\) `VERIFIED` / `REJECTED`).
-  - **Dispatch Gate:** Backend blocks any status change to `DISPATCHED` unless `paymentStatus === 'FULLY_PAID'`.
-  - Transactional receipt generation.
-  - Transactional email notifications via Hostinger SMTP.
-- **Verification Gate:** Vitest tests prove dispatch rejected with balance outstanding; duplicate UTR submissions prevented; advance payment unlocks production.
+  - **Sequential Invoices & PDF Generation:** Unique sequential server-generated invoice numbers; blocked if Payment Settings are incomplete; stores immutable snapshot of QR asset version, payee name, UPI ID, totals, and percentages. Server-side PDF generation embedding QR with "Scan & Pay via UPI" section and instructions.
+  - **Invoice Email:** Automated dispatch via Hostinger SMTP with PDF attached; DB-backed email queue with retry.
+  - **Customer Payment Submission:** UTR/reference number, amount, date, and screenshot upload (JPG/PNG/PDF, magic-byte checked, private storage); status saved as `PENDING_VERIFICATION` (never changes order status or balance before verification); DB unique constraint on UTR per business and invoice.
+  - **Admin Payment Verification (Finance Queue):** Admin verifies actual received amount or enters mandatory rejection reason; atomic DB transaction with row-level concurrency protection updating invoice balance, audit logs, and customer notifications; list pages for Payments, Pending Payments, Invoices, and Receipts.
+  - **Real Dispatch Gate & Dispatch Management:** Transition to `DISPATCHED` allowed ONLY when verified total \(\ge\) full invoice amount (`paymentStatus === 'FULLY_PAID'`). Production gated on verified advance \(\ge 50\%\) and approved proof. Dispatch Management screen (courier name, tracking number, dispatch date, customer-facing tracking timeline).
+  - **Notification Engine:** In-app and email alerts for invoice issuance, payment submission, verification, rejection, balance due, and dispatch.
+- **Verification Gate:** Automated tests verify submission leaves order status untouched, admin verification recomputes balance, rejection requires reason, dispatch rejected with outstanding balance and succeeds only when fully paid, duplicate UTRs blocked, and PDF/email attachment verified.
 
 ---
 

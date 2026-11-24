@@ -168,7 +168,7 @@ erDiagram
 - **`ProofAuditLog`:**
   - `id`: UUID, `proofId`: UUID, `version`: Integer, `userId`: UUID, `action`: String, `ipAddress`: String, `userAgent`: String, `createdAt`: DateTime
 
-#### 4. Orders, Snapshots & Payments
+#### 4. Orders, Invoices, Payments & UPI QR Assets (Addendum A: UPI QR Only)
 - **`Order`:**
   - `id`: UUID
   - `orderNumber`: String (Unique, e.g., `INF-2026-0001`)
@@ -180,8 +180,8 @@ erDiagram
   - `subtotal`: Decimal(12, 2)
   - `taxTotal`: Decimal(12, 2)
   - `grandTotal`: Decimal(12, 2)
-  - `advanceAmount`: Decimal(12, 2) (50% of Grand Total)
-  - `balanceAmount`: Decimal(12, 2) (50% of Grand Total)
+  - `advanceAmount`: Decimal(12, 2) (Computed server-side from settings %)
+  - `balanceAmount`: Decimal(12, 2) (Computed server-side from settings %)
   - `designProofId`: UUID (Nullable, foreign key to approved proof)
   - `idempotencyKey`: String (Nullable, Indexed)
   - `createdAt`, `updatedAt`
@@ -195,26 +195,68 @@ erDiagram
   - `quantity`: Integer
   - `unitPriceSnapshot`: Decimal(10, 2)
   - `totalPriceSnapshot`: Decimal(12, 2)
-- **`Payment`:**
+- **`PaymentQrAsset` (Addendum A: Versioned Admin UPI QR):**
   - `id`: UUID
+  - `version`: Integer (Sequential version number)
+  - `storagePath`: String (Stored strictly outside web root)
+  - `originalFilename`: String
+  - `mimeType`: String (`image/png` or `image/jpeg`)
+  - `fileSize`: Integer (Max 2 MB)
+  - `width`: Integer (Minimum resolution verified)
+  - `height`: Integer
+  - `isActive`: Boolean (Only one active version at a time)
+  - `uploadedByUserId`: UUID
+  - `createdAt`: DateTime
+- **`Invoice` (Addendum A: Sequential with Immutable UPI Snapshot):**
+  - `id`: UUID
+  - `invoiceNumber`: String (Unique, sequential, server-generated e.g. `INV-2026-0001`)
   - `orderId`: UUID
-  - `milestone`: Enum (`ADVANCE_50`, `BALANCE_50`, `FULL`)
-  - `amount`: Decimal(12, 2)
-  - `paymentMethod`: Enum (`BANK_TRANSFER_NEFT_RTGS`, `IMPS`, `UPI_MANUAL`)
-  - `utrNumber`: String (Indexed)
-  - `bankName`: String
+  - `businessId`: UUID
+  - `totalAmount`: Decimal(12, 2)
+  - `advanceAmount`: Decimal(12, 2)
+  - `balanceAmount`: Decimal(12, 2)
+  - `advancePaid`: Decimal(12, 2) (Sum of VERIFIED advance payments)
+  - `balancePaid`: Decimal(12, 2) (Sum of VERIFIED balance payments)
+  - `status`: Enum (`ISSUED`, `PARTIALLY_PAID`, `PAID`, `CANCELLED`)
+  - **Immutable UPI Snapshots at Generation:**
+    - `snapshotQrAssetVersionId`: UUID
+    - `snapshotPayeeName`: String
+    - `snapshotUpiId`: String
+    - `snapshotInstructions`: Text
+    - `snapshotAdvancePercentage`: Integer
+    - `snapshotBalancePercentage`: Integer
+  - `pdfStoragePath`: String (Generated server-side with embedded QR)
+  - `issuedAt`: DateTime
+- **`Payment` (Addendum A: Manual UPI UTR Submission & Admin Verification):**
+  - `id`: UUID
+  - `invoiceId`: UUID
+  - `orderId`: UUID
+  - `businessId`: UUID
+  - `enteredAmount`: Decimal(12, 2)
+  - `verifiedAmount`: Decimal(12, 2) (Nullable until verified by admin)
+  - `utrNumber`: String
   - `paymentDate`: DateTime
-  - `proofDocumentPath`: String
+  - `screenshotPath`: String (Private disk storage, UUID filename)
   - `status`: Enum (`PENDING_VERIFICATION`, `VERIFIED`, `REJECTED`)
-  - `verifiedAt`: DateTime, `verifiedByUserId`: UUID
-- **`WebsiteSettings`:**
-  - Key-value store for system defaults:
+  - `rejectionReason`: Text (Nullable, mandatory on rejection)
+  - `notes`: Text (Nullable)
+  - `verifiedAt`: DateTime (Nullable)
+  - `verifiedByUserId`: UUID (Nullable)
+  - `idempotencyKey`: String (Nullable, Indexed)
+  - `createdAt`, `updatedAt`
+  - Constraint: `@@unique([businessId, invoiceId, utrNumber])`
+- **`PaymentSettings` / `WebsiteSettings`:**
+  - Key-value store and settings table:
+    - `payeeName`: String
+    - `upiId`: String
+    - `paymentInstructions`: Text
+    - `ADVANCE_PERCENTAGE`: 50 (Advance % + Balance % must equal 100)
+    - `BALANCE_PERCENTAGE`: 50
     - `SAMPLE_QTY`: 50
     - `BULK_MOQ`: 500
     - `allowCombinedDesignMOQ`: false
-    - `ADVANCE_PERCENTAGE`: 50
-    - `BALANCE_PERCENTAGE`: 50
     - `MAX_UPLOAD_SIZE_MB`: 10
+    - `MAX_QR_SIZE_MB`: 2
 
 ---
 
@@ -247,8 +289,12 @@ export const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
 ### State Transition Validation Middleware
 Before any status modification:
 1. Validate requested `toStatus` exists in `ALLOWED_TRANSITIONS[currentStatus]`.
-2. **Production Gate Check:** If transitioning to `PRODUCTION_PROCESSING`, verify that if the order contains custom artwork, `designProof.isLocked === true` and `designProof.status === 'APPROVED_AND_LOCKED'`.
-3. **Dispatch Gate Check:** If transitioning to `DISPATCHED`, verify `order.paymentStatus === 'FULLY_PAID'`.
+2. **Production Gate Check:** If transitioning to `PRODUCTION_PROCESSING`, verify that:
+   - If the order contains custom artwork, `designProof.isLocked === true` and `designProof.status === 'APPROVED_AND_LOCKED'`.
+   - Verified advance payment meets or exceeds the required advance percentage (`verifiedAdvancePaid >= advanceAmount`).
+3. **Dispatch Gate Check (Phased Implementation):**
+   - **Phase 7 Implementation:** Blanket rejection on any attempt to transition to `DISPATCHED` returning `HTTP 409 Conflict` with message: `"Dispatch requires verified full payment (not yet available)"`. (Dispatch Management screen is deliberately deferred to Phase 8 to avoid dead UI buttons or premature dispatches).
+   - **Phase 8 Implementation:** Real backend verification gate. Transition to `DISPATCHED` succeeds only if `verifiedPaidTotal >= invoiceTotal` (`paymentStatus === 'FULLY_PAID'`). Dispatch management (courier, tracking number, tracking events) is deployed in Phase 8.
 4. Wrap status update and `OrderStatusHistory` creation inside an atomic `prisma.$transaction`.
 
 ---
