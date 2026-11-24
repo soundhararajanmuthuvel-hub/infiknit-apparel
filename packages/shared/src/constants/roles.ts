@@ -1,0 +1,9 @@
+export const ROLES = {
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  PRODUCTION_MANAGER: 'PRODUCTION_MANAGER',
+  SALES_ADMIN: 'SALES_ADMIN',
+  CUSTOMER_ADMIN: 'CUSTOMER_ADMIN',
+  CUSTOMER_BUYER: 'CUSTOMER_BUYER'
+} as const;
+
+export type RoleName = (typeof ROLES)[keyof typeof ROLES];

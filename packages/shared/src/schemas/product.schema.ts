@@ -1,0 +1,45 @@
+import { z } from 'zod';
+
+export const productVariantSchema = z.object({
+  id: z.string().uuid().optional(),
+  sku: z.string().min(2).max(50).trim(),
+  size: z.string().min(1).max(10).trim(),
+  colorName: z.string().min(1).max(50).trim(),
+  colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Invalid hex color code'),
+  priceAdjustment: z.number().default(0),
+  isActive: z.boolean().default(true)
+});
+
+export const quantityPriceTierSchema = z.object({
+  id: z.string().uuid().optional(),
+  minQuantity: z.number().int().positive(),
+  maxQuantity: z.number().int().positive().nullable().optional(),
+  unitPrice: z.number().positive('Unit price must be positive')
+}).refine(data => {
+  if (data.maxQuantity !== null && data.maxQuantity !== undefined) {
+    return data.maxQuantity >= data.minQuantity;
+  }
+  return true;
+}, {
+  message: 'Max quantity must be greater than or equal to min quantity',
+  path: ['maxQuantity']
+});
+
+export const productSchema = z.object({
+  catalogueType: z.enum(['SAMPLE', 'BULK'], {
+    errorMap: () => ({ message: 'Catalogue type must be explicitly SAMPLE or BULK' })
+  }),
+  title: z.string().min(2, 'Title must be at least 2 characters').max(150).trim(),
+  slug: z.string().min(2).max(150).regex(/^[a-z0-9-]+$/, 'Slug must only contain lowercase letters, numbers and hyphens').trim(),
+  description: z.string().min(10, 'Description must be at least 10 characters').trim(),
+  fabricComposition: z.string().min(2, 'Fabric composition is required').max(100).trim(),
+  gsm: z.number().int().positive('GSM must be a positive integer'),
+  basePrice: z.number().positive('Base price must be greater than zero'),
+  isPublished: z.boolean().default(false),
+  variants: z.array(productVariantSchema).default([]),
+  tiers: z.array(quantityPriceTierSchema).default([])
+});
+
+export type ProductInput = z.infer<typeof productSchema>;
+export type ProductVariantInput = z.infer<typeof productVariantSchema>;
+export type QuantityPriceTierInput = z.infer<typeof quantityPriceTierSchema>;

@@ -1,0 +1,622 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum BusinessType {
+  PRIVATE_LIMITED
+  LLP
+  PROPRIETORSHIP
+  PARTNERSHIP
+  OTHER
+}
+
+enum VerificationStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum CatalogueType {
+  SAMPLE
+  BULK
+}
+
+enum DesignSubmissionStatus {
+  SUBMITTED
+  IN_REVIEW
+  PROOF_GENERATED
+  REVISION_REQUESTED
+  APPROVED
+}
+
+enum ProofStatus {
+  PENDING_CUSTOMER_REVIEW
+  REVISION_REQUESTED
+  APPROVED_AND_LOCKED
+}
+
+enum RevisionStatus {
+  ACTIVE
+  SUPERSEDED
+  APPROVED
+}
+
+enum OrderStatus {
+  ORDER_RECEIVED
+  ADMIN_REVIEW
+  DESIGN_REVIEW
+  DESIGN_PROOF_SENT
+  CUSTOMER_DESIGN_APPROVED
+  QUOTATION_SENT
+  CUSTOMER_CONFIRMED
+  ADVANCE_PAYMENT_PENDING
+  PRODUCTION_PROCESSING
+  PROCESSING_COMPLETED
+  BALANCE_PAYMENT_PENDING
+  FULLY_PAID
+  DISPATCHED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  ADVANCE_PENDING
+  ADVANCE_PAID
+  BALANCE_PENDING
+  FULLY_PAID
+}
+
+enum InvoiceStatus {
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+enum PaymentRecordStatus {
+  PENDING_VERIFICATION
+  VERIFIED
+  REJECTED
+}
+
+// ==========================================
+// BUSINESS & AUTHENTICATION (RBAC)
+// ==========================================
+
+model Business {
+  id                 String             @id @default(uuid())
+  companyName        String             @map("company_name") @db.VarChar(150)
+  gstin              String?            @db.VarChar(20)
+  businessType       BusinessType       @map("business_type")
+  addressLine1       String             @map("address_line1") @db.VarChar(200)
+  addressLine2       String?            @map("address_line2") @db.VarChar(200)
+  city               String             @db.VarChar(100)
+  state              String             @db.VarChar(100)
+  postalCode         String             @map("postal_code") @db.VarChar(20)
+  country            String             @default("India") @db.VarChar(100)
+  verificationStatus VerificationStatus @default(PENDING_APPROVAL) @map("verification_status")
+  rejectionReason    String?            @map("rejection_reason") @db.Text
+  verifiedAt         DateTime?          @map("verified_at")
+  verifiedByUserId   String?            @map("verified_by_user_id") @db.VarChar(36)
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  users              User[]
+  orders             Order[]
+  quotations         Quotation[]
+  designSubmissions  DesignSubmission[]
+  invoices           Invoice[]
+  payments           Payment[]
+
+  @@map("businesses")
+}
+
+model User {
+  id                   String    @id @default(uuid())
+  businessId           String?   @map("business_id") @db.VarChar(36)
+  email                String    @unique @db.VarChar(150)
+  passwordHash         String    @map("password_hash") @db.VarChar(255)
+  fullName             String    @map("full_name") @db.VarChar(100)
+  phone                String    @db.VarChar(30)
+  isActive             Boolean   @default(true) @map("is_active")
+  isEmailVerified      Boolean   @default(false) @map("is_email_verified")
+  failedLoginAttempts  Int       @default(0) @map("failed_login_attempts")
+  lockoutUntil         DateTime? @map("lockout_until")
+  refreshTokenHash     String?   @map("refresh_token_hash") @db.VarChar(255)
+  passwordResetToken   String?   @map("password_reset_token") @db.VarChar(255)
+  passwordResetExpires DateTime? @map("password_reset_expires")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  business             Business? @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  userRoles            UserRole[]
+  auditLogs            AuditLog[]
+
+  @@map("users")
+}
+
+model Role {
+  id          String           @id @default(uuid())
+  name        String           @unique @db.VarChar(50)
+  description String?          @db.VarChar(255)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  userRoles   UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(uuid())
+  slug        String           @unique @db.VarChar(100) // module:action
+  module      String           @db.VarChar(50)
+  action      String           @db.VarChar(50)
+  description String?          @db.VarChar(255)
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  userId    String   @map("user_id") @db.VarChar(36)
+  roleId    String   @map("role_id") @db.VarChar(36)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id") @db.VarChar(36)
+  permissionId String     @map("permission_id") @db.VarChar(36)
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+// ==========================================
+// SEPARATE CATALOGUES & PRODUCTS
+// ==========================================
+
+model ProductCategory {
+  id          String        @id @default(uuid())
+  name        String        @db.VarChar(100)
+  slug        String        @unique @db.VarChar(100)
+  description String?       @db.Text
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  products    Product[]
+
+  @@map("product_categories")
+}
+
+model Product {
+  id                String              @id @default(uuid())
+  catalogueType     CatalogueType       @map("catalogue_type")
+  categoryId        String?             @map("category_id") @db.VarChar(36)
+  title             String              @db.VarChar(150)
+  slug              String              @unique @db.VarChar(150)
+  description       String              @db.Text
+  fabricComposition String              @map("fabric_composition") @db.VarChar(100)
+  gsm               Int
+  basePrice         Decimal             @map("base_price") @db.Decimal(10, 2)
+  isPublished       Boolean             @default(false) @map("is_published")
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+
+  category          ProductCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  variants          ProductVariant[]
+  images            ProductImage[]
+  priceTiers        QuantityPriceTier[]
+  orderItems        OrderItem[]
+
+  @@index([catalogueType])
+  @@map("products")
+}
+
+model ProductVariant {
+  id              String   @id @default(uuid())
+  productId       String   @map("product_id") @db.VarChar(36)
+  sku             String   @unique @db.VarChar(50)
+  size            String   @db.VarChar(20)
+  colorName       String   @map("color_name") @db.VarChar(50)
+  colorHex        String   @map("color_hex") @db.VarChar(10)
+  priceAdjustment Decimal  @default(0.00) @map("price_adjustment") @db.Decimal(10, 2)
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_variants")
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  productId String   @map("product_id") @db.VarChar(36)
+  url       String   @db.VarChar(255)
+  altText   String?  @map("alt_text") @db.VarChar(150)
+  sortOrder Int      @default(0) @map("sort_order")
+  isPrimary Boolean  @default(false) @map("is_primary")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_images")
+}
+
+model QuantityPriceTier {
+  id          String   @id @default(uuid())
+  productId   String   @map("product_id") @db.VarChar(36)
+  minQuantity Int      @map("min_quantity")
+  maxQuantity Int?     @map("max_quantity")
+  unitPrice   Decimal  @map("unit_price") @db.Decimal(10, 2)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("quantity_price_tiers")
+}
+
+// ==========================================
+// CUSTOM DESIGN SUBMISSIONS & PROOF GATE
+// ==========================================
+
+model DesignSubmission {
+  id                  String                 @id @default(uuid())
+  businessId          String                 @map("business_id") @db.VarChar(36)
+  userId              String                 @map("user_id") @db.VarChar(36)
+  garmentType         String                 @map("garment_type") @db.VarChar(100)
+  fabricPreferences   String                 @map("fabric_preferences") @db.VarChar(200)
+  colorSpecifications String                 @map("color_specifications") @db.VarChar(200)
+  sizeBreakdown       Json                   @map("size_breakdown")
+  totalQuantity       Int                    @map("total_quantity")
+  instructions        String?                @db.Text
+  orderType           CatalogueType          @default(BULK) @map("order_type")
+  status              DesignSubmissionStatus @default(SUBMITTED)
+  createdAt           DateTime               @default(now()) @map("created_at")
+  updatedAt           DateTime               @updatedAt @map("updated_at")
+
+  business            Business               @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  artworkFiles        DesignArtworkFile[]
+  proofs              DesignProof[]
+  orders              Order[]
+  quotations          Quotation[]
+
+  @@map("design_submissions")
+}
+
+model DesignArtworkFile {
+  id               String           @id @default(uuid())
+  submissionId     String           @map("submission_id") @db.VarChar(36)
+  fileName         String           @map("file_name") @db.VarChar(255)
+  storagePath      String           @map("storage_path") @db.VarChar(255)
+  mimeType         String           @map("mime_type") @db.VarChar(50)
+  fileSize         Int              @map("file_size")
+  magicBytes       String           @map("magic_bytes") @db.VarChar(50)
+  createdAt        DateTime         @default(now()) @map("created_at")
+
+  submission       DesignSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@map("design_artwork_files")
+}
+
+model DesignProof {
+  id               String           @id @default(uuid())
+  submissionId     String           @map("submission_id") @db.VarChar(36)
+  currentVersion   Int              @default(1) @map("current_version")
+  status           ProofStatus      @default(PENDING_CUSTOMER_REVIEW)
+  isLocked         Boolean          @default(false) @map("is_locked")
+  approvedAt       DateTime?        @map("approved_at")
+  approvedByUserId String?          @map("approved_by_user_id") @db.VarChar(36)
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  submission       DesignSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  revisions        ProofRevision[]
+  auditLogs        ProofAuditLog[]
+  orders           Order[]
+
+  @@map("design_proofs")
+}
+
+model ProofRevision {
+  id            String         @id @default(uuid())
+  proofId       String         @map("proof_id") @db.VarChar(36)
+  version       Int
+  proofFilePath String         @map("proof_file_path") @db.VarChar(255)
+  adminNotes    String?        @map("admin_notes") @db.Text
+  customerNotes String?        @map("customer_notes") @db.Text
+  status        RevisionStatus @default(ACTIVE)
+  createdAt     DateTime       @default(now()) @map("created_at")
+
+  proof         DesignProof    @relation(fields: [proofId], references: [id], onDelete: Cascade)
+
+  @@unique([proofId, version])
+  @@map("proof_revisions")
+}
+
+model ProofAuditLog {
+  id        String   @id @default(uuid())
+  proofId   String   @map("proof_id") @db.VarChar(36)
+  version   Int
+  userId    String   @map("user_id") @db.VarChar(36)
+  action    String   @db.VarChar(50)
+  ipAddress String?  @map("ip_address") @db.VarChar(45)
+  userAgent String?  @map("user_agent") @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  proof     DesignProof @relation(fields: [proofId], references: [id], onDelete: Cascade)
+
+  @@map("proof_audit_logs")
+}
+
+// ==========================================
+// QUOTATIONS & PRICE SNAPSHOTS
+// ==========================================
+
+model Quotation {
+  id                 String            @id @default(uuid())
+  quotationNumber    String            @unique @map("quotation_number") @db.VarChar(50)
+  businessId         String            @map("business_id") @db.VarChar(36)
+  designSubmissionId String?           @map("design_submission_id") @db.VarChar(36)
+  subtotal           Decimal           @db.Decimal(12, 2)
+  taxRatePercent     Decimal           @default(5.00) @map("tax_rate_percent") @db.Decimal(5, 2)
+  taxTotal           Decimal           @map("tax_total") @db.Decimal(12, 2)
+  shippingFee        Decimal           @default(0.00) @map("shipping_fee") @db.Decimal(12, 2)
+  samplingFee        Decimal           @default(0.00) @map("sampling_fee") @db.Decimal(12, 2)
+  setupFee           Decimal           @default(0.00) @map("setup_fee") @db.Decimal(12, 2)
+  grandTotal         Decimal           @map("grand_total") @db.Decimal(12, 2)
+  status             String            @default("DRAFT") @db.VarChar(30) // DRAFT, SENT, ACCEPTED, REJECTED, EXPIRED
+  rejectionReason    String?           @map("rejection_reason") @db.Text
+  validUntil         DateTime          @map("valid_until")
+  acceptedAt         DateTime?         @map("accepted_at")
+  notes              String?           @db.Text
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+
+  business           Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  designSubmission   DesignSubmission? @relation(fields: [designSubmissionId], references: [id], onDelete: SetNull)
+  items              QuotationItem[]
+  orders             Order[]
+
+  @@map("quotations")
+}
+
+model QuotationItem {
+  id          String    @id @default(uuid())
+  quotationId String    @map("quotation_id") @db.VarChar(36)
+  description String    @db.VarChar(255)
+  quantity    Int
+  unitPrice   Decimal   @map("unit_price") @db.Decimal(10, 2)
+  totalPrice  Decimal   @map("total_price") @db.Decimal(12, 2)
+  notes       String?   @db.Text
+
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@map("quotation_items")
+}
+
+// ==========================================
+// ORDERS & PRICE SNAPSHOTS
+// ==========================================
+
+model Order {
+  id                   String               @id @default(uuid())
+  orderNumber          String               @unique @map("order_number") @db.VarChar(50)
+  businessId           String               @map("business_id") @db.VarChar(36)
+  quotationId          String?              @map("quotation_id") @db.VarChar(36)
+  designSubmissionId   String?              @map("design_submission_id") @db.VarChar(36)
+  designProofId        String?              @map("design_proof_id") @db.VarChar(36)
+  catalogueType        CatalogueType        @map("catalogue_type")
+  orderStatus          OrderStatus          @default(ORDER_RECEIVED) @map("order_status")
+  paymentStatus        PaymentStatus        @default(UNPAID) @map("payment_status")
+  totalQuantity        Int                  @map("total_quantity")
+  subtotal             Decimal              @db.Decimal(12, 2)
+  taxTotal             Decimal              @map("tax_total") @db.Decimal(12, 2)
+  grandTotal           Decimal              @map("grand_total") @db.Decimal(12, 2)
+  advanceAmount        Decimal              @map("advance_amount") @db.Decimal(12, 2)
+  balanceAmount        Decimal              @map("balance_amount") @db.Decimal(12, 2)
+  advancePaid          Decimal              @default(0.00) @map("advance_paid") @db.Decimal(12, 2)
+  balancePaid          Decimal              @default(0.00) @map("balance_paid") @db.Decimal(12, 2)
+  shippingAddressLine1 String               @map("shipping_address_line1") @db.VarChar(200)
+  shippingAddressLine2 String?              @map("shipping_address_line2") @db.VarChar(200)
+  shippingCity         String               @map("shipping_city") @db.VarChar(100)
+  shippingState        String               @map("shipping_state") @db.VarChar(100)
+  shippingPostalCode   String               @map("shipping_postal_code") @db.VarChar(20)
+  trackingCourier      String?              @map("tracking_courier") @db.VarChar(100)
+  trackingNumber       String?              @map("tracking_number") @db.VarChar(100)
+  dispatchedAt         DateTime?            @map("dispatched_at")
+  deliveredAt          DateTime?            @map("delivered_at")
+  idempotencyKey       String?              @unique @map("idempotency_key") @db.VarChar(100)
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+
+  business             Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  quotation            Quotation?           @relation(fields: [quotationId], references: [id], onDelete: SetNull)
+  designSubmission     DesignSubmission?    @relation(fields: [designSubmissionId], references: [id], onDelete: SetNull)
+  designProof          DesignProof?         @relation(fields: [designProofId], references: [id], onDelete: SetNull)
+  items                OrderItem[]
+  statusHistory        OrderStatusHistory[]
+  invoices             Invoice[]
+  payments             Payment[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id                   String   @id @default(uuid())
+  orderId              String   @map("order_id") @db.VarChar(36)
+  productId            String?  @map("product_id") @db.VarChar(36)
+  productTitleSnapshot String   @map("product_title_snapshot") @db.VarChar(150)
+  skuSnapshot          String?  @map("sku_snapshot") @db.VarChar(50)
+  size                 String   @db.VarChar(20)
+  color                String   @db.VarChar(50)
+  quantity             Int
+  unitPriceSnapshot    Decimal  @map("unit_price_snapshot") @db.Decimal(10, 2)
+  totalPriceSnapshot   Decimal  @map("total_price_snapshot") @db.Decimal(12, 2)
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  order                Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product              Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id              String      @id @default(uuid())
+  orderId         String      @map("order_id") @db.VarChar(36)
+  fromStatus      OrderStatus @map("from_status")
+  toStatus        OrderStatus @map("to_status")
+  changedByUserId String      @map("changed_by_user_id") @db.VarChar(36)
+  changeReason    String?     @map("change_reason") @db.Text
+  createdAt       DateTime    @default(now()) @map("created_at")
+
+  order           Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_status_history")
+}
+
+// ==========================================
+// ADDENDUM A: UPI QR ASSETS, INVOICES & PAYMENTS
+// ==========================================
+
+model PaymentQrAsset {
+  id               String   @id @default(uuid())
+  version          Int      @unique
+  storagePath      String   @map("storage_path") @db.VarChar(255)
+  originalFilename String   @map("original_filename") @db.VarChar(255)
+  mimeType         String   @map("mime_type") @db.VarChar(50)
+  fileSize         Int      @map("file_size")
+  width            Int
+  height           Int
+  isActive         Boolean  @default(true) @map("is_active")
+  uploadedByUserId String   @map("uploaded_by_user_id") @db.VarChar(36)
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@map("payment_qr_assets")
+}
+
+model Invoice {
+  id                         String        @id @default(uuid())
+  invoiceNumber              String        @unique @map("invoice_number") @db.VarChar(50)
+  orderId                    String        @map("order_id") @db.VarChar(36)
+  businessId                 String        @map("business_id") @db.VarChar(36)
+  totalAmount                Decimal       @map("total_amount") @db.Decimal(12, 2)
+  advanceAmount              Decimal       @map("advance_amount") @db.Decimal(12, 2)
+  balanceAmount              Decimal       @map("balance_amount") @db.Decimal(12, 2)
+  advancePaid                Decimal       @default(0.00) @map("advance_paid") @db.Decimal(12, 2)
+  balancePaid                Decimal       @default(0.00) @map("balance_paid") @db.Decimal(12, 2)
+  status                     InvoiceStatus @default(ISSUED)
+  
+  // Immutable UPI Snapshots at Generation
+  snapshotQrAssetVersionId   String?       @map("snapshot_qr_asset_version_id") @db.VarChar(36)
+  snapshotPayeeName          String        @map("snapshot_payee_name") @db.VarChar(100)
+  snapshotUpiId              String        @map("snapshot_upi_id") @db.VarChar(100)
+  snapshotInstructions       String        @map("snapshot_instructions") @db.Text
+  snapshotAdvancePercentage  Int           @map("snapshot_advance_percentage")
+  snapshotBalancePercentage  Int           @map("snapshot_balance_percentage")
+  
+  pdfStoragePath             String?       @map("pdf_storage_path") @db.VarChar(255)
+  issuedAt                   DateTime      @default(now()) @map("issued_at")
+  createdAt                  DateTime      @default(now()) @map("created_at")
+  updatedAt                  DateTime      @updatedAt @map("updated_at")
+
+  order                      Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  business                   Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  payments                   Payment[]
+
+  @@map("invoices")
+}
+
+model Payment {
+  id               String              @id @default(uuid())
+  invoiceId        String              @map("invoice_id") @db.VarChar(36)
+  orderId          String              @map("order_id") @db.VarChar(36)
+  businessId       String              @map("business_id") @db.VarChar(36)
+  enteredAmount    Decimal             @map("entered_amount") @db.Decimal(12, 2)
+  verifiedAmount   Decimal?            @map("verified_amount") @db.Decimal(12, 2)
+  utrNumber        String              @map("utr_number") @db.VarChar(50)
+  paymentDate      DateTime            @map("payment_date")
+  screenshotPath   String              @map("screenshot_path") @db.VarChar(255)
+  status           PaymentRecordStatus @default(PENDING_VERIFICATION)
+  rejectionReason  String?             @map("rejection_reason") @db.Text
+  notes            String?             @db.Text
+  verifiedAt       DateTime?           @map("verified_at")
+  verifiedByUserId String?             @map("verified_by_user_id") @db.VarChar(36)
+  idempotencyKey   String?             @unique @map("idempotency_key") @db.VarChar(100)
+  createdAt        DateTime            @default(now()) @map("created_at")
+  updatedAt        DateTime            @updatedAt @map("updated_at")
+
+  invoice          Invoice             @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  order            Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  business         Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, invoiceId, utrNumber])
+  @@map("payments")
+}
+
+// ==========================================
+// SYSTEM SETTINGS & AUDIT LOGS
+// ==========================================
+
+model WebsiteSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique @db.VarChar(100)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("website_settings")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?  @map("user_id") @db.VarChar(36)
+  action    String   @db.VarChar(50)
+  module    String   @db.VarChar(50)
+  recordId  String?  @map("record_id") @db.VarChar(36)
+  details   Json?
+  ipAddress String?  @map("ip_address") @db.VarChar(45)
+  userAgent String?  @map("user_agent") @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}
+
+model ContactInquiry {
+  id        String   @id @default(uuid())
+  name      String   @db.VarChar(100)
+  email     String   @db.VarChar(150)
+  phone     String?  @db.VarChar(30)
+  subject   String?  @db.VarChar(150)
+  message   String   @db.Text
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("contact_inquiries")
+}

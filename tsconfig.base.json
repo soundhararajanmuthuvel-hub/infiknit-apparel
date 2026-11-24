@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "declarationMap": true,
+    "baseUrl": ".",
+    "paths": {
+      "@infiknit/shared": ["packages/shared/src/index.ts"],
+      "@infiknit/shared/*": ["packages/shared/src/*"],
+      "@infiknit/database": ["packages/database/src/index.ts"],
+      "@infiknit/database/*": ["packages/database/src/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist", ".next"]
+}
