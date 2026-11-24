@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+	<meta charset="UTF-8" />
+	<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{"analytics_storage":"denied","ad_storage":"denied","ad_user_data":"denied","ad_personalization":"denied"});
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name='robots' content='max-image-preview:large' />
+<script>Object.defineProperty(window,"angiePlugin",{value:{"schemaVersion":1,"available":true,"version":"1.1.19"},writable:false,configurable:false});</script><script id="cc-blocked-scripts" type="application/json">
+{"until_consent":{"analytics":{"files":["https:\/\/infiknitapparel.in\/wp-content\/plugins\/woocommerce\/assets\/js\/frontend\/order-attribution.min.js"],"inline":[]}}}
+</script>
+<script>
+(function() {
+	const dataTag = document.getElementById('cc-blocked-scripts');
+
+	if (!dataTag) {
+		return;
+	}
+
+	const blockedScripts = JSON.parse(dataTag.textContent);
+	const cookieName = 'cookiez-user-consent';
+
+	const readConsent = () => {
+		const match = document.cookie.match(new RegExp('(?:^|;\\s*)' + cookieName + '=([^;]*)'));
+
+		if (!match) {
+			return {};
+		}
+
+		try {
+			const parsed = JSON.parse(decodeURIComponent(match[1]));
+
+			return (parsed.data && parsed.data.consent) || {};
+		} catch (e) {
+			return {};
+		}
+	};
+
+	const consent = readConsent();
+	const ALWAYS_MODE = 'always';
+	const IGNORED_PATTERNS = ["plugins\/cookiez\/assets\/build\/banner.js","plugins\/cookiez\/assets\/build\/gutenberg-blocks\/preferences-link\/frontend.js"];
+	const GOOGLE_BYPASS_PATTERNS = [];
+	const FILE_TYPE = 'file';
+	const INLINE_TYPE = 'inline';
+	const usedPatterns = new Set();
+
+	const matchesPatterns = (src, outerHtml, patterns) =>
+		patterns.some((pattern) => (src && src.indexOf(pattern) !== -1) || outerHtml.indexOf(pattern) !== -1);
+
+	const findUnusedPattern = (type, haystack, patterns) => {
+		for (let i = 0; i < patterns.length; i++) {
+			const pattern = patterns[i];
+
+			if (usedPatterns.has(type + ':' + pattern)) {
+				continue;
+			}
+
+			if (haystack.indexOf(pattern) !== -1) {
+				return pattern;
+			}
+		}
+
+		return null;
+	};
+
+	const blockScript = (script) => {
+		if (script.type === 'application/json' || script.type === 'text/plain') {
+			return;
+		}
+
+		const src = script.getAttribute('src');
+
+		if (src && IGNORED_PATTERNS.some((pattern) => src.indexOf(pattern) !== -1)) {
+			return;
+		}
+
+		const outerHtml = script.outerHTML || '';
+		const isGoogleScript = matchesPatterns(src, outerHtml, GOOGLE_BYPASS_PATTERNS);
+
+		for (const mode in blockedScripts) {
+			const isBypassed = mode !== ALWAYS_MODE && isGoogleScript;
+			const categories = blockedScripts[mode];
+
+			for (const category in categories) {
+				if (mode !== ALWAYS_MODE && consent[category] === true) {
+					continue;
+				}
+
+				const { files = [], inline = [] } = categories[category];
+				const matchedFile = src ? findUnusedPattern(FILE_TYPE, src, files) : null;
+
+				if (matchedFile !== null) {
+					if (isBypassed) {
+						return;
+					}
+
+					usedPatterns.add(FILE_TYPE + ':' + matchedFile);
+					script.setAttribute('data-cc-src', src);
+					script.removeAttribute('src');
+					script.type = 'text/plain';
+					script.setAttribute('data-cc-category', category);
+					script.setAttribute('data-cc-mode', mode);
+
+					return;
+				}
+
+				const matchedInline = findUnusedPattern(INLINE_TYPE, outerHtml, inline);
+
+				if (matchedInline !== null) {
+					if (isBypassed) {
+						return;
+					}
+
+					usedPatterns.add(INLINE_TYPE + ':' + matchedInline);
+					script.type = 'text/plain';
+					script.setAttribute('data-cc-category', category);
+					script.setAttribute('data-cc-mode', mode);
+
+					return;
+				}
+			}
+		}
+	};
+
+	new MutationObserver((mutations) => {
+		mutations.forEach((mutation) => {
+			mutation.addedNodes.forEach((node) => {
+				if (node.nodeName === 'SCRIPT') {
+					blockScript(node);
+				}
+			});
+		});
+	}).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<title>Home &#8211; Catalog goods with clear details and direct ordering.</title>
+<link rel='dns-prefetch' href='//cdn-reach.hostinger.com' />
+<link rel='dns-prefetch' href='//cdn.elementor.com' />
+<link rel="alternate" type="application/rss+xml" title="WooCommerce &raquo; Feed" href="https://infiknitapparel.in/feed/" />
+<link rel="alternate" type="application/rss+xml" title="WooCommerce &raquo; Comments Feed" href="https://infiknitapparel.in/comments/feed/" />
+<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://infiknitapparel.in/wp-json/oembed/1.0/embed?url=https%3A%2F%2Finfiknitapparel.in%2F" />
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://infiknitapparel.in/wp-json/oembed/1.0/embed?url=https%3A%2F%2Finfiknitapparel.in%2F&#038;format=xml" />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<style id="wp-block-site-logo-inline-css">
+.wp-block-site-logo{box-sizing:border-box;line-height:0}.wp-block-site-logo a{display:inline-block;line-height:0}.wp-block-site-logo.is-default-size img{height:auto;width:120px}.wp-block-site-logo img{height:auto;max-width:100%}.wp-block-site-logo a,.wp-block-site-logo img{border-radius:inherit}.wp-block-site-logo.aligncenter{margin-left:auto;margin-right:auto;text-align:center}:root :where(.wp-block-site-logo.is-style-rounded){border-radius:9999px}
+/*# sourceURL=https://infiknitapparel.in/wp-includes/blocks/site-logo/style.min.css */
+</style>
+<style id="wp-block-site-title-inline-css">
+.wp-block-site-title{box-sizing:border-box}.wp-block-site-title :where(a){color:inherit;font-family:inherit;font-size:inherit;font-style:inherit;font-weight:inherit;letter-spacing:inherit;line-height:inherit;text-decoration:inherit}
+/*# sourceURL=https://infiknitapparel.in/wp-includes/blocks/site-title/style.min.css */
+</style>
+<style id="wp-block-group-inline-css">
+.wp-block-group{box-sizing:border-box}:where(.wp-block-group.wp-block-group-is-layout-constrained){position:relative}
+/*# sourceURL=https://infiknitapparel.in/wp-includes/blocks/group/style.min.css */
+</style>
+<style id="wp-block-navigation-link-inline-css">
+.wp-block-navigation .wp-block-navigation-item__label{overflow-wrap:break-word}.wp-block-navigation .wp-block-navigation-item__description{display:none}.link-ui-tools{outline:1px solid #f0f0f0;padding:8px}.link-ui-block-inserter{padding-top:8px}.link-ui-block-inserter__back{margin-left:8px;text-transform:uppercase}
+/*# sourceURL=https://infiknitapparel.in/wp-includes/blocks/navigation-link/style.min.css */
+</style>
+<link rel='stylesheet' id='wp-block-navigation-css' href='https://infiknitapparel.in/wp-includes/blocks/navigation/style.min.css?ver=7.1.5' media='all' />
+<style id="woocommerce-customer-account-style-inline-css">
+@keyframes wc-skeleton-shimmer{to{transform:translateX(100%)}}.is-layout-constrained>.wp-block-woocommerce-customer-account.alignright{float:none;justify-content:flex-end}.is-layout-constrained>.wp-block-woocommerce-customer-account.alignleft{float:none;justify-content:flex-start}.is-layout-constrained>.wp-block-woocommerce-customer-account.aligncenter{float:none;justify-content:center}:where(.wp-block-woocommerce-customer-account){--wc-customer-account-viewport-gutter:var(--wp--preset--spacing--20,16px);--wc-customer-account-dropdown-padding-inline:var( --wp--preset--spacing--30,16px );--wc-customer-account-dropdown-padding-block:var( --wp--preset--spacing--20,8px );--wc-customer-account-dropdown-surface:var( --wp--preset--color--base,#fff );--wc-customer-account-dropdown-border-color:color-mix(in srgb,currentColor 20%,transparent);--wc-customer-account-dropdown-item-hover-bg:color-mix(in srgb,currentColor 10%,transparent)}:where(.wp-block-woocommerce-customer-account .wc-block-customer-account__link),:where(.wp-block-woocommerce-customer-account.wc-block-customer-account--has-dropdown .wc-block-customer-account__toggle){align-items:center;color:inherit;display:flex;font-family:inherit;font-size:inherit;font-weight:inherit;line-height:1;padding:.5em;text-decoration:none;white-space:nowrap}:where(.wp-block-woocommerce-customer-account .wc-block-customer-account__link):hover,:where(.wp-block-woocommerce-customer-account.wc-block-customer-account--has-dropdown .wc-block-customer-account__toggle):hover{text-decoration:underline}:where(.wp-block-woocommerce-customer-account .wc-block-customer-account__link) :where(.wc-block-customer-account__visual+.label),:where(.wp-block-woocommerce-customer-account.wc-block-customer-account--has-dropdown .wc-block-customer-account__toggle) :where(.wc-block-customer-account__visual+.label){padding-left:.25em}:where(.wp-block-woocommerce-customer-account .wc-block-customer-account__link) .wc-block-customer-account__account-icon,:where(.wp-block-woocommerce-customer-account .wc-block-customer-account__link) :where(.wc-block-customer-account__visual>svg),:where(.wp-block-woocommerce-customer-account.wc-block-customer-account--has-dropdown .wc-block-customer-account__toggle) .wc-block-customer-account__account-icon,:where(.wp-block-woocommerce-customer-account.wc-block-customer-account--has-dropdown .wc-block-customer-account__toggle) :where(.wc-block-customer-account__visual>svg){display:block;height:1.5em;width:1.5em}:where(.wp-block-woocommerce-customer-account .wc-block-customer-account__link) :where(.wc-block-customer-account__avatar),:where(.wp-block-woocommerce-customer-account.wc-block-customer-account--has-dropdown .wc-block-customer-account__toggle) :where(.wc-block-customer-account__avatar){border-radius:50%;display:block;height:1.5em;object-fit:cover;width:1.5em}:where(.wp-block-woocommerce-customer-account) .wc-block-customer-account__caret{height:.375em;margin-left:.25em;transition:transform .2s ease;width:.625em}:where(.wp-block-woocommerce-customer-account).wc-block-customer-account--has-dropdown{position:relative}:where(.wp-block-woocommerce-customer-account).wc-block-customer-account--has-dropdown .wc-block-customer-account__toggle{background:none;border:none;cursor:pointer;font:inherit}:where(.wp-block-woocommerce-customer-account).wc-block-customer-account--has-dropdown.wc-block-customer-account--is-dropdown-open .wc-block-customer-account__caret{transform:rotate(180deg)}:where(.wp-block-woocommerce-customer-account).wc-block-customer-account--has-dropdown .wc-block-customer-account__dropdown{background:var(--wc-customer-account-dropdown-surface);border:1px solid var(--wc-customer-account-dropdown-border-color);border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.12);left:0;max-width:calc(100vw - var(--wc-customer-account-viewport-gutter)*2);min-width:200px;position:absolute;top:100%;z-index:100}:where(.wp-block-woocommerce-customer-account).wc-block-customer-account--has-dropdown .wc-block-customer-account__dropdown[hidden]{display:none}:where(.wp-block-woocommerce-customer-account).wc-block-customer-account--has-dropdown.wc-block-customer-account--show-above .wc-block-customer-account__dropdown{bottom:100%;top:auto}:where(.wp-block-woocommerce-customer-account).wc-block-customer-account--has-dropdown.wc-block-customer-account--align-right .wc-block-customer-account__dropdown{left:auto;right:0}:where(.wp-block-woocommerce-customer-account).wc-block-customer-account--has-dropdown .wc-block-customer-account__dropdown-divider{background:var(--wc-customer-account-dropdown-border-color);height:1px}:where(.wp-block-woocommerce-customer-account).wc-block-customer-account--has-dropdown .wc-block-customer-account__dropdown-item{color:inherit;display:block;font-size:var(--wp--preset--font-size--small);line-height:1.5;padding:calc(var(--wc-customer-account-dropdown-padding-block)/2) var(--wc-customer-account-dropdown-padding-block);text-decoration:none;white-space:nowrap}:where(.wp-block-woocommerce-customer-account).wc-block-customer-account--has-dropdown .wc-block-customer-account__dropdown-item:focus,:where(.wp-block-woocommerce-customer-account).wc-block-customer-account--has-dropdown .wc-block-customer-account__dropdown-item:hover{background:var(--wc-customer-account-dropdown-item-hover-bg);text-decoration:none}:where(.wp-block-woocommerce-customer-account).wc-block-customer-account--has-dropdown .wc-block-customer-account__dropdown-item:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+
+/*# sourceURL=https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/client/blocks/woocommerce/customer-account-style.css */
+</style>
+<style id="wp-block-heading-inline-css">
+h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-background,h3:where(.wp-block-heading).has-background,h4:where(.wp-block-heading).has-background,h5:where(.wp-block-heading).has-background,h6:where(.wp-block-heading).has-background{padding:1.25em 2.375em}h1.has-text-align-left[style*=writing-mode]:where([style*=vertical-lr]),h1.has-text-align-right[style*=writing-mode]:where([style*=vertical-rl]),h2.has-text-align-left[style*=writing-mode]:where([style*=vertical-lr]),h2.has-text-align-right[style*=writing-mode]:where([style*=vertical-rl]),h3.has-text-align-left[style*=writing-mode]:where([style*=vertical-lr]),h3.has-text-align-right[style*=writing-mode]:where([style*=vertical-rl]),h4.has-text-align-left[style*=writing-mode]:where([style*=vertical-lr]),h4.has-text-align-right[style*=writing-mode]:where([style*=vertical-rl]),h5.has-text-align-left[style*=writing-mode]:where([style*=vertical-lr]),h5.has-text-align-right[style*=writing-mode]:where([style*=vertical-rl]),h6.has-text-align-left[style*=writing-mode]:where([style*=vertical-lr]),h6.has-text-align-right[style*=writing-mode]:where([style*=vertical-rl]){rotate:180deg}
+/*# sourceURL=https://infiknitapparel.in/wp-includes/blocks/heading/style.min.css */
+</style>
+<style id="wp-block-button-inline-css">
+.wp-block-button__link{align-content:center;box-sizing:border-box;cursor:pointer;display:inline-block;height:100%;text-align:center;word-break:break-word}.wp-block-button__link.aligncenter{text-align:center}.wp-block-button__link.alignright{text-align:right}:where(.wp-block-button__link){border-radius:9999px;box-shadow:none;padding:calc(.667em + 2px) calc(1.333em + 2px);text-decoration:none}.wp-block-button[style*=text-decoration] .wp-block-button__link{text-decoration:inherit}.wp-block-buttons>.wp-block-button.has-custom-width{max-width:none}.wp-block-buttons>.wp-block-button.has-custom-width .wp-block-button__link{width:100%}.wp-block-buttons>.wp-block-button.has-custom-font-size .wp-block-button__link{font-size:inherit}.wp-block-buttons>.wp-block-button[class*=wp-block-button__width]{width:calc(var(--wp--block-button--width)*1% - var(--wp--style--block-gap, .5em)*(1 - var(--wp--block-button--width)/100))}.wp-block-buttons>.wp-block-button.wp-block-button__width-25{width:calc(25% - var(--wp--style--block-gap, .5em)*.75)}.wp-block-buttons>.wp-block-button.wp-block-button__width-50{width:calc(50% - var(--wp--style--block-gap, .5em)*.5)}.wp-block-buttons>.wp-block-button.wp-block-button__width-75{width:calc(75% - var(--wp--style--block-gap, .5em)*.25)}.wp-block-buttons>.wp-block-button.wp-block-button__width-100{flex-basis:100%;width:100%}.wp-block-buttons.is-vertical>.wp-block-button[class*=wp-block-button__width]{width:calc(var(--wp--block-button--width)*1%)}.wp-block-buttons.is-vertical>.wp-block-button.wp-block-button__width-25{width:25%}.wp-block-buttons.is-vertical>.wp-block-button.wp-block-button__width-50{width:50%}.wp-block-buttons.is-vertical>.wp-block-button.wp-block-button__width-75{width:75%}.wp-block-button.is-style-squared,.wp-block-button__link.wp-block-button.is-style-squared{border-radius:0}.wp-block-button.no-border-radius,.wp-block-button__link.no-border-radius{border-radius:0!important}:root :where(.wp-block-button .wp-block-button__link.is-style-outline),:root :where(.wp-block-button.is-style-outline>.wp-block-button__link){border:2px solid;padding:.667em 1.333em}:root :where(.wp-block-button .wp-block-button__link.is-style-outline:not(.has-text-color)),:root :where(.wp-block-button.is-style-outline>.wp-block-button__link:not(.has-text-color)){color:currentColor}:root :where(.wp-block-button .wp-block-button__link.is-style-outline:not(.has-background)),:root :where(.wp-block-button.is-style-outline>.wp-block-button__link:not(.has-background)){background-color:transparent;background-image:none}
+/*# sourceURL=https://infiknitapparel.in/wp-includes/blocks/button/style.min.css */
+</style>
+<link rel='stylesheet' id='wc-blocks-style-css' href='https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/client/blocks/wc-blocks.css?ver=wc-11.3.1' media='all' />
+<style id="wc-blocks-style-inline-css">
+:root { --drawer-width: 480px; --neg-drawer-width: calc(var(--drawer-width) * -1); }
+/*# sourceURL=wc-blocks-style-inline-css */
+</style>
+<link rel='stylesheet' id='wc-blocks-style-mini-cart-contents-css' href='https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/client/blocks/mini-cart-contents.css?ver=wc-11.3.1' media='all' />
+<link rel='stylesheet' id='wc-blocks-packages-style-css' href='https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/client/blocks/packages-style.css?ver=wc-11.3.1' media='all' />
+<style id="wp-interactivity-router-animations-inline-css">
+			.wp-interactivity-router-loading-bar {
+				position: fixed;
+				top: 0;
+				left: 0;
+				margin: 0;
+				padding: 0;
+				width: 100vw;
+				max-width: 100vw !important;
+				height: 4px;
+				background-color: #000;
+				opacity: 0
+			}
+			.wp-interactivity-router-loading-bar.start-animation {
+				animation: wp-interactivity-router-loading-bar-start-animation 30s cubic-bezier(0.03, 0.5, 0, 1) forwards
+			}
+			.wp-interactivity-router-loading-bar.finish-animation {
+				animation: wp-interactivity-router-loading-bar-finish-animation 300ms ease-in
+			}
+			@keyframes wp-interactivity-router-loading-bar-start-animation {
+				0% { transform: scaleX(0); transform-origin: 0 0; opacity: 1 }
+				100% { transform: scaleX(1); transform-origin: 0 0; opacity: 1 }
+			}
+			@keyframes wp-interactivity-router-loading-bar-finish-animation {
+				0% { opacity: 1 }
+				50% { opacity: 1 }
+				100% { opacity: 0 }
+			}
+/*# sourceURL=wp-interactivity-router-animations-inline-css */
+</style>
+<style id="woocommerce-mini-cart-style-inline-css">
+@keyframes wc-skeleton-shimmer{to{transform:translateX(100%)}}.wc-block-mini-cart__quantity-badge{align-items:center;display:flex;position:relative}.wc-block-mini-cart__quantity-badge:empty{display:none}.wc-block-mini-cart__badge{align-items:center;border-radius:1em;box-sizing:border-box;display:flex;font-size:.875em;height:1.4285714286em;justify-content:center;left:100%;margin-left:-44%;min-width:1.4285714286em;padding:0 .25em;position:absolute;transform:translateY(-50%);white-space:nowrap;z-index:1}.wc-block-mini-cart__badge[hidden]{display:none}:where(.wc-block-mini-cart__badge){background-color:transparent;color:transparent}.wc-block-mini-cart__badge:empty{opacity:0}.wc-block-mini-cart__icon{display:block;height:2em;margin:-.25em;width:2em}html[dir=rtl] .wc-block-mini-cart__icon{transform:scaleX(-1)}.wc-block-mini-cart{display:inline-block}.wc-block-mini-cart__button{align-items:center;background-color:transparent;border:none;color:inherit;display:flex;font-family:inherit;font-size:inherit;font-weight:inherit;gap:.5em;line-height:1;padding:.5em;white-space:nowrap}.wc-block-mini-cart__button:hover:not([disabled]){cursor:pointer}.wc-block-mini-cart__button .wc-block-mini-cart__icon{height:1.5em;margin:0;width:1.5em}.wc-block-mini-cart--preview .wc-block-mini-cart__amount{display:initial}.wc-block-mini-cart__tax-label{margin-right:.5em}@media screen and (min-width:768px){.wc-block-mini-cart__amount{display:initial;font-size:inherit;font-weight:inherit}}.drawer-open .wc-block-mini-cart__button{pointer-events:none}
+
+/*# sourceURL=https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/client/blocks/woocommerce/mini-cart-style.css */
+</style>
+<link rel='stylesheet' id='elementor-post-23-css' href='https://infiknitapparel.in/wp-content/uploads/elementor/css/post-23.css?ver=1795153798' media='all' />
+<style id="wp-block-post-content-inline-css">
+.wp-block-post-content{display:flow-root}
+/*# sourceURL=https://infiknitapparel.in/wp-includes/blocks/post-content/style.min.css */
+</style>
+<style id="wp-block-paragraph-inline-css">
+.is-small-text{font-size:.875em}.is-regular-text{font-size:1em}.is-large-text{font-size:2.25em}.is-larger-text{font-size:3em}.has-drop-cap:not(:focus):first-letter{float:left;font-size:8.4em;font-style:normal;font-weight:100;line-height:.68;margin:.05em .1em 0 0;text-transform:uppercase}body.rtl .has-drop-cap:not(:focus):first-letter{float:none;margin-left:.1em}p.has-drop-cap.has-background{overflow:hidden}:root :where(p.has-background){padding:1.25em 2.375em}:where(p.has-text-color:not(.has-link-color)) a{color:inherit}p.has-text-align-left[style*="writing-mode:vertical-lr"],p.has-text-align-right[style*="writing-mode:vertical-rl"]{rotate:180deg}
+/*# sourceURL=https://infiknitapparel.in/wp-includes/blocks/paragraph/style.min.css */
+</style>
+<style id="wp-block-social-links-inline-css">
+.wp-block-social-links{background:none;box-sizing:border-box;margin-left:0;padding-left:0;padding-right:0;text-indent:0}.wp-block-social-links .wp-social-link a,.wp-block-social-links .wp-social-link a:hover{border-bottom:0;box-shadow:none;text-decoration:none}.wp-block-social-links .wp-social-link svg{height:1em;width:1em}.wp-block-social-links .wp-social-link span:not(.screen-reader-text){font-size:.65em;margin-left:.5em;margin-right:.5em}.wp-block-social-links.has-small-icon-size{font-size:16px}.wp-block-social-links,.wp-block-social-links.has-normal-icon-size{font-size:24px}.wp-block-social-links.has-large-icon-size{font-size:36px}.wp-block-social-links.has-huge-icon-size{font-size:48px}.wp-block-social-links.aligncenter{display:flex;justify-content:center}.wp-block-social-links.alignright{justify-content:flex-end}.wp-block-social-link{border-radius:9999px;display:block}@media not (prefers-reduced-motion){.wp-block-social-link{transition:transform .1s ease}}.wp-block-social-link{height:auto}.wp-block-social-link a{align-items:center;display:flex;line-height:0}.wp-block-social-link:hover{transform:scale(1.1)}.wp-block-social-links .wp-block-social-link.wp-social-link{display:inline-block;margin:0;padding:0}.wp-block-social-links .wp-block-social-link.wp-social-link .wp-block-social-link-anchor,.wp-block-social-links .wp-block-social-link.wp-social-link .wp-block-social-link-anchor svg,.wp-block-social-links .wp-block-social-link.wp-social-link .wp-block-social-link-anchor:active,.wp-block-social-links .wp-block-social-link.wp-social-link .wp-block-social-link-anchor:hover,.wp-block-social-links .wp-block-social-link.wp-social-link .wp-block-social-link-anchor:visited{fill:currentColor;color:currentColor}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link{background-color:#f0f0f0;color:#444}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-amazon{background-color:#f90;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-bandcamp{background-color:#1ea0c3;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-behance{background-color:#0757fe;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-bluesky{background-color:#0a7aff;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-codepen{background-color:#1e1f26;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-deviantart{background-color:#02e49b;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-discord{background-color:#5865f2;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-dribbble{background-color:#e94c89;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-dropbox{background-color:#4280ff;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-etsy{background-color:#f45800;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-facebook{background-color:#0866ff;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-fivehundredpx{background-color:#000;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-flickr{background-color:#0461dd;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-foursquare{background-color:#e65678;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-github{background-color:#24292d;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-goodreads{background-color:#eceadd;color:#382110}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-google{background-color:#ea4434;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-gravatar{background-color:#1d4fc4;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-instagram{background-color:#f00075;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-lastfm{background-color:#e21b24;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-linkedin{background-color:#0d66c2;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-mastodon{background-color:#3288d4;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-medium{background-color:#000;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-meetup{background-color:#f6405f;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-patreon{background-color:#000;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-pinterest{background-color:#e60122;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-pocket{background-color:#ef4155;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-reddit{background-color:#ff4500;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-skype{background-color:#0478d7;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-snapchat{stroke:#000;background-color:#fefc00;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-soundcloud{background-color:#ff5600;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-spotify{background-color:#1bd760;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-telegram{background-color:#2aabee;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-threads{background-color:#000;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-tiktok{background-color:#000;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-tumblr{background-color:#011835;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-twitch{background-color:#6440a4;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-twitter{background-color:#1da1f2;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-vimeo{background-color:#1eb7ea;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-vk{background-color:#4680c2;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-wordpress{background-color:#3499cd;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-whatsapp{background-color:#25d366;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-x{background-color:#000;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-yelp{background-color:#d32422;color:#fff}:where(.wp-block-social-links:not(.is-style-logos-only)) .wp-social-link-youtube{background-color:red;color:#fff}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link{background:none}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link svg{height:1.25em;width:1.25em}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-amazon{color:#f90}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-bandcamp{color:#1ea0c3}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-behance{color:#0757fe}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-bluesky{color:#0a7aff}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-codepen{color:#1e1f26}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-deviantart{color:#02e49b}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-discord{color:#5865f2}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-dribbble{color:#e94c89}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-dropbox{color:#4280ff}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-etsy{color:#f45800}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-facebook{color:#0866ff}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-fivehundredpx{color:#000}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-flickr{color:#0461dd}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-foursquare{color:#e65678}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-github{color:#24292d}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-goodreads{color:#382110}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-google{color:#ea4434}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-gravatar{color:#1d4fc4}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-instagram{color:#f00075}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-lastfm{color:#e21b24}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-linkedin{color:#0d66c2}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-mastodon{color:#3288d4}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-medium{color:#000}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-meetup{color:#f6405f}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-patreon{color:#000}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-pinterest{color:#e60122}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-pocket{color:#ef4155}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-reddit{color:#ff4500}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-skype{color:#0478d7}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-snapchat{stroke:#000;color:#fff}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-soundcloud{color:#ff5600}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-spotify{color:#1bd760}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-telegram{color:#2aabee}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-threads{color:#000}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-tiktok{color:#000}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-tumblr{color:#011835}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-twitch{color:#6440a4}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-twitter{color:#1da1f2}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-vimeo{color:#1eb7ea}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-vk{color:#4680c2}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-whatsapp{color:#25d366}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-wordpress{color:#3499cd}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-x{color:#000}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-yelp{color:#d32422}:where(.wp-block-social-links.is-style-logos-only) .wp-social-link-youtube{color:red}.wp-block-social-links.is-style-pill-shape .wp-social-link{width:auto}:root :where(.wp-block-social-links .wp-social-link a){padding:.25em}:root :where(.wp-block-social-links.is-style-logos-only .wp-social-link a){padding:0}:root :where(.wp-block-social-links.is-style-pill-shape .wp-social-link a){padding-left:.6666666667em;padding-right:.6666666667em}.wp-block-social-links:not(.has-icon-color):not(.has-icon-background-color) .wp-social-link-snapchat .wp-block-social-link-label{color:#000}
+/*# sourceURL=https://infiknitapparel.in/wp-includes/blocks/social-links/style.min.css */
+</style>
+<link rel='stylesheet' id='hostinger-reach-subscription-block-css' href='https://infiknitapparel.in/wp-content/plugins/hostinger-reach/frontend/dist/blocks/subscription.css?ver=1794393471' media='all' />
+<style id="wp-block-columns-inline-css">
+.wp-block-columns{box-sizing:border-box;display:flex;flex-wrap:wrap!important}@media (min-width:782px){.wp-block-columns{flex-wrap:nowrap!important}}.wp-block-columns{align-items:normal!important}.wp-block-columns.are-vertically-aligned-top{align-items:flex-start}.wp-block-columns.are-vertically-aligned-center{align-items:center}.wp-block-columns.are-vertically-aligned-bottom{align-items:flex-end}@media (max-width:781px){.wp-block-columns:not(.is-not-stacked-on-mobile)>.wp-block-column{flex-basis:100%!important}}@media (min-width:782px){.wp-block-columns:not(.is-not-stacked-on-mobile)>.wp-block-column{flex-basis:0;flex-grow:1}.wp-block-columns:not(.is-not-stacked-on-mobile)>.wp-block-column[style*=flex-basis]{flex-grow:0}}.wp-block-columns.is-not-stacked-on-mobile{flex-wrap:nowrap!important}.wp-block-columns.is-not-stacked-on-mobile>.wp-block-column{flex-basis:0;flex-grow:1}.wp-block-columns.is-not-stacked-on-mobile>.wp-block-column[style*=flex-basis]{flex-grow:0}:where(.wp-block-columns){margin-bottom:1.75em}:where(.wp-block-columns.has-background){padding:1.25em 2.375em}.wp-block-column{flex-grow:1;min-width:0;overflow-wrap:break-word;word-break:break-word}.wp-block-column.is-vertically-aligned-top{align-self:flex-start}.wp-block-column.is-vertically-aligned-center{align-self:center}.wp-block-column.is-vertically-aligned-bottom{align-self:flex-end}.wp-block-column.is-vertically-aligned-stretch{align-self:stretch}.wp-block-column.is-vertically-aligned-bottom,.wp-block-column.is-vertically-aligned-center,.wp-block-column.is-vertically-aligned-top{width:100%}
+/*# sourceURL=https://infiknitapparel.in/wp-includes/blocks/columns/style.min.css */
+</style>
+<link rel='stylesheet' id='elementor-frontend-css' href='https://infiknitapparel.in/wp-content/plugins/elementor/assets/css/frontend.min.css?ver=4.3.6' media='all' />
+<style id="elementor-frontend-inline-css">
+.hostinger-elementor-aos { opacity: 0; } .hostinger-elementor-aos.aos-animate { opacity: 1; }
+.e-heading-base a, .e-paragraph-base a { all: unset; cursor: pointer; }form[data-element_type="e-form"].form-state-success [data-element_type="e-form-success-message"],form[data-element_type="e-form"].form-state-error [data-element_type="e-form-error-message"]{ display: block; }.elementor-edit-mode [data-element_type="e-form-success-message"]:is(.elementor-element-editable, :has(.elementor-element-editable), :has(> .elementor-empty-view)),.elementor-edit-mode [data-element_type="e-form-error-message"]:is(.elementor-element-editable, :has(.elementor-element-editable), :has(> .elementor-empty-view)){ display: block; }.e-background-video { position: relative; overflow: hidden; }.e-background-video__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: 0; }.e-background-video__content { position: relative; z-index: 1; flex: 1 1 auto; }.elementor-edit-mode .e-background-video__content.e-atomic-element:has(> .elementor-empty-view) { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }.elementor-edit-mode .e-background-video__content.e-atomic-element:has(> .elementor-empty-view) > .elementor-empty-view.elementor-empty-view { position: relative; flex: 1 1 auto; min-height: 120px; height: auto; width: 100%; }.elementor-edit-mode .e-background-video__content.e-atomic-element:has(> .elementor-empty-view) > .elementor-empty-view > .elementor-first-add { position: absolute; inset: 0; width: 100%; height: 100%; }.e-background-video__controls { z-index: 2; }.e-background-video__play, .e-background-video__pause { appearance: none; -webkit-appearance: none; }.e-background-video.e-background-video--playing .e-background-video__play { display: none; }.e-background-video.e-background-video--paused .e-background-video__pause { display: none; }.e-background-video:not(.e-background-video--playing):not(.e-background-video--paused) .e-background-video__controls,.e-background-video:not(.e-background-video--playing):not(.e-background-video--paused) .e-background-video__play,.e-background-video:not(.e-background-video--playing):not(.e-background-video--paused) .e-background-video__pause { display: none; }.e-accordion-item-header-base { list-style: none; }.e-accordion-item-header-base::-webkit-details-marker { display: none; }.e-accordion-item-base { interpolate-size: allow-keywords; }.e-accordion-item-base::details-content {block-size: 0; overflow: hidden;transition: block-size .3s ease, content-visibility .3s ease allow-discrete;}.e-accordion-item-base[open]::details-content { block-size: auto; }.e-accordion-item-icon-base.e-accordion-item-icon-base .e-svg-base { width: auto; height: 100%; max-width: 100%; }.e-accordion-item-icon-base.e-accordion-item-icon-base .e-svg-base svg { width: auto !important; }.e-accordion-item-icon-base svg { transition: transform .3s ease; }.e-accordion-item-base[open] > summary .e-accordion-item-icon-base svg { transform: rotate(180deg); }
+/*# sourceURL=elementor-frontend-inline-css */
+</style>
+<link rel='stylesheet' id='widget-heading-css' href='https://infiknitapparel.in/wp-content/plugins/elementor/assets/css/widget-heading.min.css?ver=4.3.6' media='all' />
+<link rel='stylesheet' id='widget-image-css' href='https://infiknitapparel.in/wp-content/plugins/elementor/assets/css/widget-image.min.css?ver=4.3.6' media='all' />
+<link rel='stylesheet' id='widget-nested-accordion-css' href='https://infiknitapparel.in/wp-content/plugins/elementor/assets/css/widget-nested-accordion.min.css?ver=4.3.6' media='all' />
+<style id="wp-emoji-styles-inline-css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+/*# sourceURL=wp-emoji-styles-inline-css */
+</style>
+<style id="wp-block-library-inline-css">
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}.has-fit-text{white-space:nowrap!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{word-wrap:normal!important;border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}
+/*# sourceURL=/wp-includes/css/dist/block-library/common.min.css */
+</style>
+<link rel='stylesheet' id='woocommerce-blocktheme-css' href='https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/css/woocommerce-blocktheme.css?ver=11.3.1' media='all' />
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--color--color-1: #fbfaf8;--wp--preset--color--color-2: #191a1c;--wp--preset--color--color-3: #2b303a;--wp--preset--color--light: #fbfaf8;--wp--preset--color--dark: #191a1c;--wp--preset--color--grey: #686869;--wp--preset--color--base: #fbfaf8;--wp--preset--color--contrast: #191a1c;--wp--preset--color--surface: #fbfaf8;--wp--preset--color--surface-alt: #e8e8e6;--wp--preset--color--ink: #191a1c;--wp--preset--color--ink-soft: #686869;--wp--preset--color--ink-inverse: #fbfaf8;--wp--preset--color--primary: #2b303a;--wp--preset--color--primary-soft: #9d9fa2;--wp--preset--color--accent: #8c7a6b;--wp--preset--color--accent-soft: #c9c0b8;--wp--preset--color--page-background: #fbfaf8;--wp--preset--color--page-text: #191a1c;--wp--preset--color--button-text: #fbfaf8;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--gradient--gradient-one: linear-gradient(135deg, var(--wp--preset--color--primary) 0%, var(--wp--preset--color--accent) 100%);--wp--preset--font-size--small: 12px;--wp--preset--font-size--medium: 16px;--wp--preset--font-size--large: clamp(24px, 1.5rem + ((1vw - 3.2px) * 1.026), 32px);--wp--preset--font-size--x-large: clamp(32px, 2rem + ((1vw - 3.2px) * 1.538), 44px);--wp--preset--font-size--xx-large: clamp(44px, 2.75rem + ((1vw - 3.2px) * 2.564), 64px);--wp--preset--font-family--system: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;--wp--preset--font-family--serif: "Times New Roman","New York",Times,"Noto Serif",serif;--wp--preset--font-family--monospace: Consolas,Menlo,Monaco,"SF Mono","DejaVu Sans Mono","Roboto Mono","Courier New",Courier,monospace;--wp--preset--font-family--dmsans: DMSans, sans-serif;--wp--preset--font-family--caudex: Caudex, serif;--wp--preset--font-family--cormorant: Cormorant, serif;--wp--preset--font-family--dmserif-display: DMSerifDisplay, serif;--wp--preset--font-family--firasans: FiraSans, sans-serif;--wp--preset--font-family--gruppo: Gruppo, sans-serif;--wp--preset--font-family--junge: Junge, serif;--wp--preset--font-family--montserrat: Montserrat, sans-serif;--wp--preset--font-family--nunitosans: NunitoSans, sans-serif;--wp--preset--font-family--playfairdisplay: PlayfairDisplay, serif;--wp--preset--font-family--poppins: Poppins, sans-serif;--wp--preset--font-family--prompt: Prompt, sans-serif;--wp--preset--font-family--prostoone: ProstoOne, sans-serif;--wp--preset--font-family--roboto: Roboto, sans-serif;--wp--preset--font-family--titilliumweb: TitilliumWeb, sans-serif;--wp--preset--font-family--trirong: Trirong, serif;--wp--preset--font-family--lato: Lato, sans-serif;--wp--preset--font-family--ibm-plex-mono: IBM Plex Mono, monospace, sans-serif;--wp--preset--font-family--prata: Prata, serif;--wp--preset--font-family--catamaran: Catamaran, sans-serif;--wp--preset--font-family--open-sans: Open Sans, sans-serif;--wp--preset--font-family--manrope: Manrope, sans-serif;--wp--preset--spacing--20: 8px;--wp--preset--spacing--30: 8px;--wp--preset--spacing--40: 16px;--wp--preset--spacing--50: 24px;--wp--preset--spacing--60: 32px;--wp--preset--spacing--70: 48px;--wp--preset--spacing--80: 64px;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);--wp--preset--shadow--sm: 0 1px 2px rgba(17, 17, 17, 0.06);--wp--preset--shadow--md: 0 4px 10px rgba(17, 17, 17, 0.08);--wp--preset--shadow--lg: 0 12px 22px rgba(17, 17, 17, 0.1);--wp--preset--shadow--xl: 0 18px 34px rgba(17, 17, 17, 0.12);--wp--preset--shadow--xxl: 0 30px 55px rgba(17, 17, 17, 0.16);--wp--custom--border-radius: 8px;--wp--custom--form-field-border-color: var(--wp--preset--color--grey, #DADCE0);--wp--custom--form-field-background: #ffffff;}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:root { --wp--style--global--content-size: 700px;--wp--style--global--wide-size: 1100px; }:where(body) { margin: 0; }.wp-site-blocks { padding-top: var(--wp--style--root--padding-top); padding-bottom: var(--wp--style--root--padding-bottom); }.has-global-padding { padding-right: var(--wp--style--root--padding-right); padding-left: var(--wp--style--root--padding-left); }.has-global-padding > .alignfull { margin-right: calc(var(--wp--style--root--padding-right) * -1); margin-left: calc(var(--wp--style--root--padding-left) * -1); }.has-global-padding :where(:not(.alignfull.is-layout-flow) > .has-global-padding:not(.wp-block-block, .alignfull)) { padding-right: 0; padding-left: 0; }.has-global-padding :where(:not(.alignfull.is-layout-flow) > .has-global-padding:not(.wp-block-block, .alignfull)) > .alignfull { margin-left: 0; margin-right: 0; }.wp-site-blocks > .alignleft { float: left; margin-right: 2em; }.wp-site-blocks > .alignright { float: right; margin-left: 2em; }.wp-site-blocks > .aligncenter { justify-content: center; margin-left: auto; margin-right: auto; }:where(.wp-site-blocks) > * { margin-block-start: 40px; margin-block-end: 0; }:where(.wp-site-blocks) > :first-child { margin-block-start: 0; }:where(.wp-site-blocks) > :last-child { margin-block-end: 0; }:root { --wp--style--block-gap: 40px; }:root :where(.is-layout-flow) > :first-child{margin-block-start: 0;}:root :where(.is-layout-flow) > :last-child{margin-block-end: 0;}:root :where(.is-layout-flow) > *{margin-block-start: 40px;margin-block-end: 0;}:root :where(.is-layout-constrained) > :first-child{margin-block-start: 0;}:root :where(.is-layout-constrained) > :last-child{margin-block-end: 0;}:root :where(.is-layout-constrained) > *{margin-block-start: 40px;margin-block-end: 0;}:root :where(.is-layout-flex){gap: 40px;}:root :where(.is-layout-grid){gap: 40px;}.is-layout-flow > .alignleft{float: left;margin-inline-start: 0;margin-inline-end: 2em;}.is-layout-flow > .alignright{float: right;margin-inline-start: 2em;margin-inline-end: 0;}.is-layout-flow > .aligncenter{margin-left: auto !important;margin-right: auto !important;}.is-layout-constrained > .alignleft{float: left;margin-inline-start: 0;margin-inline-end: 2em;}.is-layout-constrained > .alignright{float: right;margin-inline-start: 2em;margin-inline-end: 0;}.is-layout-constrained > .aligncenter{margin-left: auto !important;margin-right: auto !important;}.is-layout-constrained > :where(:not(.alignleft):not(.alignright):not(.alignfull)){max-width: var(--wp--style--global--content-size);margin-left: auto !important;margin-right: auto !important;}.is-layout-constrained > .alignwide{max-width: var(--wp--style--global--wide-size);}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{background-color: var(--wp--preset--color--page-background);color: var(--wp--preset--color--page-text);font-family: var(--wp--preset--font-family--lato);font-size: var(--wp--preset--font-size--medium);line-height: 1.5;--wp--style--root--padding-top: 0px;--wp--style--root--padding-right: clamp(40px, 6vw, 104px);--wp--style--root--padding-bottom: 0px;--wp--style--root--padding-left: clamp(40px, 6vw, 104px);}a:where(:not(.wp-element-button)){color: var(--wp--preset--color--contrast);}:root :where(a:where(:not(.wp-element-button)):hover){color: var(--wp--preset--color--contrast);text-decoration: none;}:root :where(a:where(:not(.wp-element-button)):focus){color: var(--wp--preset--color--contrast);}:root :where(a:where(:not(.wp-element-button)):active){color: var(--wp--preset--color--contrast);}h1, h2, h3, h4, h5, h6{font-family: var(--wp--preset--font-family--lato);font-weight: 500;}h1{font-weight: 500;}h2{font-weight: 500;}h3{font-weight: 500;}h4{font-size: clamp(18px,calc(18px + (20 - 18) * ((100vw - 320px) / 1280)),20px);font-weight: 500;}h5{font-size: clamp(18px,calc(18px + (20 - 18) * ((100vw - 320px) / 1280)),20px);font-weight: 500;}h6{font-size: clamp(18px,calc(18px + (20 - 18) * ((100vw - 320px) / 1280)),20px);font-weight: 500;}:root :where(.wp-element-button, .wp-block-button__link){background-color: var(--wp--preset--color--primary);border-radius: 8px;border-color: transparent;border-width: 2px;border-style: solid;color: #fbfaf8;font-family: inherit;font-size: var(--wp--preset--font-size--medium);font-style: inherit;font-weight: 500;letter-spacing: inherit;line-height: 1.5;padding-top: 8px;padding-right: 16px;padding-bottom: 8px;padding-left: 16px;text-decoration: none;text-transform: inherit;}:root :where(.wp-element-button:hover, .wp-block-button__link:hover){border-color: var(--wp--preset--color--secondary);}:root :where(.wp-element-caption, .wp-block-audio figcaption, .wp-block-embed figcaption, .wp-block-gallery figcaption, .wp-block-image figcaption, .wp-block-table figcaption, .wp-block-video figcaption){color: var(--wp--preset--color--primary);font-size: max(12px,0.8125em);}cite{color: var(--wp--preset--color--primary);font-size: max(12px,0.65em);}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-color-1-color{color: var(--wp--preset--color--color-1) !important;}.has-color-2-color{color: var(--wp--preset--color--color-2) !important;}.has-color-3-color{color: var(--wp--preset--color--color-3) !important;}.has-light-color{color: var(--wp--preset--color--light) !important;}.has-dark-color{color: var(--wp--preset--color--dark) !important;}.has-grey-color{color: var(--wp--preset--color--grey) !important;}.has-base-color{color: var(--wp--preset--color--base) !important;}.has-contrast-color{color: var(--wp--preset--color--contrast) !important;}.has-surface-color{color: var(--wp--preset--color--surface) !important;}.has-surface-alt-color{color: var(--wp--preset--color--surface-alt) !important;}.has-ink-color{color: var(--wp--preset--color--ink) !important;}.has-ink-soft-color{color: var(--wp--preset--color--ink-soft) !important;}.has-ink-inverse-color{color: var(--wp--preset--color--ink-inverse) !important;}.has-primary-color{color: var(--wp--preset--color--primary) !important;}.has-primary-soft-color{color: var(--wp--preset--color--primary-soft) !important;}.has-accent-color{color: var(--wp--preset--color--accent) !important;}.has-accent-soft-color{color: var(--wp--preset--color--accent-soft) !important;}.has-page-background-color{color: var(--wp--preset--color--page-background) !important;}.has-page-text-color{color: var(--wp--preset--color--page-text) !important;}.has-button-text-color{color: var(--wp--preset--color--button-text) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-color-1-background-color{background-color: var(--wp--preset--color--color-1) !important;}.has-color-2-background-color{background-color: var(--wp--preset--color--color-2) !important;}.has-color-3-background-color{background-color: var(--wp--preset--color--color-3) !important;}.has-light-background-color{background-color: var(--wp--preset--color--light) !important;}.has-dark-background-color{background-color: var(--wp--preset--color--dark) !important;}.has-grey-background-color{background-color: var(--wp--preset--color--grey) !important;}.has-base-background-color{background-color: var(--wp--preset--color--base) !important;}.has-contrast-background-color{background-color: var(--wp--preset--color--contrast) !important;}.has-surface-background-color{background-color: var(--wp--preset--color--surface) !important;}.has-surface-alt-background-color{background-color: var(--wp--preset--color--surface-alt) !important;}.has-ink-background-color{background-color: var(--wp--preset--color--ink) !important;}.has-ink-soft-background-color{background-color: var(--wp--preset--color--ink-soft) !important;}.has-ink-inverse-background-color{background-color: var(--wp--preset--color--ink-inverse) !important;}.has-primary-background-color{background-color: var(--wp--preset--color--primary) !important;}.has-primary-soft-background-color{background-color: var(--wp--preset--color--primary-soft) !important;}.has-accent-background-color{background-color: var(--wp--preset--color--accent) !important;}.has-accent-soft-background-color{background-color: var(--wp--preset--color--accent-soft) !important;}.has-page-background-background-color{background-color: var(--wp--preset--color--page-background) !important;}.has-page-text-background-color{background-color: var(--wp--preset--color--page-text) !important;}.has-button-text-background-color{background-color: var(--wp--preset--color--button-text) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-color-1-border-color{border-color: var(--wp--preset--color--color-1) !important;}.has-color-2-border-color{border-color: var(--wp--preset--color--color-2) !important;}.has-color-3-border-color{border-color: var(--wp--preset--color--color-3) !important;}.has-light-border-color{border-color: var(--wp--preset--color--light) !important;}.has-dark-border-color{border-color: var(--wp--preset--color--dark) !important;}.has-grey-border-color{border-color: var(--wp--preset--color--grey) !important;}.has-base-border-color{border-color: var(--wp--preset--color--base) !important;}.has-contrast-border-color{border-color: var(--wp--preset--color--contrast) !important;}.has-surface-border-color{border-color: var(--wp--preset--color--surface) !important;}.has-surface-alt-border-color{border-color: var(--wp--preset--color--surface-alt) !important;}.has-ink-border-color{border-color: var(--wp--preset--color--ink) !important;}.has-ink-soft-border-color{border-color: var(--wp--preset--color--ink-soft) !important;}.has-ink-inverse-border-color{border-color: var(--wp--preset--color--ink-inverse) !important;}.has-primary-border-color{border-color: var(--wp--preset--color--primary) !important;}.has-primary-soft-border-color{border-color: var(--wp--preset--color--primary-soft) !important;}.has-accent-border-color{border-color: var(--wp--preset--color--accent) !important;}.has-accent-soft-border-color{border-color: var(--wp--preset--color--accent-soft) !important;}.has-page-background-border-color{border-color: var(--wp--preset--color--page-background) !important;}.has-page-text-border-color{border-color: var(--wp--preset--color--page-text) !important;}.has-button-text-border-color{border-color: var(--wp--preset--color--button-text) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-gradient-one-gradient-background{background: var(--wp--preset--gradient--gradient-one) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}.has-xx-large-font-size{font-size: var(--wp--preset--font-size--xx-large) !important;}.has-system-font-family{font-family: var(--wp--preset--font-family--system) !important;}.has-serif-font-family{font-family: var(--wp--preset--font-family--serif) !important;}.has-monospace-font-family{font-family: var(--wp--preset--font-family--monospace) !important;}.has-dmsans-font-family{font-family: var(--wp--preset--font-family--dmsans) !important;}.has-caudex-font-family{font-family: var(--wp--preset--font-family--caudex) !important;}.has-cormorant-font-family{font-family: var(--wp--preset--font-family--cormorant) !important;}.has-dmserif-display-font-family{font-family: var(--wp--preset--font-family--dmserif-display) !important;}.has-firasans-font-family{font-family: var(--wp--preset--font-family--firasans) !important;}.has-gruppo-font-family{font-family: var(--wp--preset--font-family--gruppo) !important;}.has-junge-font-family{font-family: var(--wp--preset--font-family--junge) !important;}.has-montserrat-font-family{font-family: var(--wp--preset--font-family--montserrat) !important;}.has-nunitosans-font-family{font-family: var(--wp--preset--font-family--nunitosans) !important;}.has-playfairdisplay-font-family{font-family: var(--wp--preset--font-family--playfairdisplay) !important;}.has-poppins-font-family{font-family: var(--wp--preset--font-family--poppins) !important;}.has-prompt-font-family{font-family: var(--wp--preset--font-family--prompt) !important;}.has-prostoone-font-family{font-family: var(--wp--preset--font-family--prostoone) !important;}.has-roboto-font-family{font-family: var(--wp--preset--font-family--roboto) !important;}.has-titilliumweb-font-family{font-family: var(--wp--preset--font-family--titilliumweb) !important;}.has-trirong-font-family{font-family: var(--wp--preset--font-family--trirong) !important;}.has-lato-font-family{font-family: var(--wp--preset--font-family--lato) !important;}.has-ibm-plex-mono-font-family{font-family: var(--wp--preset--font-family--ibm-plex-mono) !important;}.has-prata-font-family{font-family: var(--wp--preset--font-family--prata) !important;}.has-catamaran-font-family{font-family: var(--wp--preset--font-family--catamaran) !important;}.has-open-sans-font-family{font-family: var(--wp--preset--font-family--open-sans) !important;}.has-manrope-font-family{font-family: var(--wp--preset--font-family--manrope) !important;}
+:root :where(.wp-block-woocommerce-product-filter-chips-is-layout-flow) > :first-child{margin-block-start: 0;}:root :where(.wp-block-woocommerce-product-filter-chips-is-layout-flow) > :last-child{margin-block-end: 0;}:root :where(.wp-block-woocommerce-product-filter-chips-is-layout-flow) > *{margin-block-start: 0.5em;margin-block-end: 0;}:root :where(.wp-block-woocommerce-product-filter-chips-is-layout-constrained) > :first-child{margin-block-start: 0;}:root :where(.wp-block-woocommerce-product-filter-chips-is-layout-constrained) > :last-child{margin-block-end: 0;}:root :where(.wp-block-woocommerce-product-filter-chips-is-layout-constrained) > *{margin-block-start: 0.5em;margin-block-end: 0;}:root :where(.wp-block-woocommerce-product-filter-chips-is-layout-flex){gap: 0.5em;}:root :where(.wp-block-woocommerce-product-filter-chips-is-layout-grid){gap: 0.5em;}
+:root :where(.wp-block-heading){line-height: 1.2;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+<style id="core-block-supports-inline-css">
+.wp-elements-1 a:where(:not(.wp-element-button)){color:var(--wp--preset--color--page-text);}.wp-elements-2 a:where(:not(.wp-element-button)){color:var(--wp--preset--color--page-text);}.wp-elements-2 a:where(:not(.wp-element-button)):hover{color:var(--wp--preset--color--page-text);}.wp-container-core-group-is-layout-7094c525{flex-wrap:nowrap;}.wp-elements-3 a:where(:not(.wp-element-button)){color:var(--wp--preset--color--page-text);}.wp-container-core-group-is-layout-8f614a2c{flex-wrap:nowrap;justify-content:flex-end;}.wp-container-core-group-is-layout-46703f0f{grid-template-columns:repeat(2, minmax(0, 1fr));}.wp-elements-4 a:where(:not(.wp-element-button)){color:var(--wp--preset--color--light);}.wp-container-core-navigation-is-layout-55b6a12f{gap:var(--wp--preset--spacing--30);flex-direction:column;align-items:flex-start;}.wp-elements-5 a:where(:not(.wp-element-button)){color:var(--wp--preset--color--light);}.wp-elements-6 a:where(:not(.wp-element-button)){color:var(--wp--preset--color--light);}.wp-elements-7 a:where(:not(.wp-element-button)){color:var(--wp--preset--color--light);}.wp-container-core-social-links-is-layout-87452e7f{gap:40px var(--wp--preset--spacing--20);}.wp-elements-8 a:where(:not(.wp-element-button)){color:var(--wp--preset--color--light);}.wp-container-core-columns-is-layout-7094c525{flex-wrap:nowrap;}.wp-elements-9 a:where(:not(.wp-element-button)){color:var(--wp--preset--color--light);}.wp-elements-10 a:where(:not(.wp-element-button)){color:var(--wp--preset--color--light);}.wp-elements-11 a:where(:not(.wp-element-button)){color:var(--wp--preset--color--light);}.wp-container-core-group-is-layout-93f66d02{gap:var(--wp--preset--spacing--20);justify-content:center;}
+/*# sourceURL=core-block-supports-inline-css */
+</style>
+<link rel='stylesheet' id='woocommerce-layout-css' href='https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/css/woocommerce-layout.css?ver=11.3.1' media='all' />
+<link rel='stylesheet' id='woocommerce-smallscreen-css' href='https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/css/woocommerce-smallscreen.css?ver=11.3.1' media='only screen and (max-width: 768px)' />
+<link rel='stylesheet' id='woocommerce-general-css' href='https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/css/woocommerce.css?ver=11.3.1' media='all' />
+<style id="woocommerce-inline-inline-css">
+.woocommerce form .form-row .required { visibility: visible; }
+/*# sourceURL=woocommerce-inline-inline-css */
+</style>
+<link rel='stylesheet' id='ea11y-widget-fonts-css' href='https://infiknitapparel.in/wp-content/plugins/pojo-accessibility/assets/build/fonts.css?ver=4.1.4' media='all' />
+<link rel='stylesheet' id='ea11y-skip-link-css' href='https://infiknitapparel.in/wp-content/plugins/pojo-accessibility/assets/build/skip-link.css?ver=4.1.4' media='all' />
+<link rel='stylesheet' id='hostinger-ai-style-css' href='https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/css/style.min.css?ver=2.1.16' media='all' />
+<style id="hostinger-ai-style-inline-css">
+.hostinger-ai-fade-up { opacity: 0; }
+.hostinger-ai-font-title { font-family: Lato, sans-serif; } body.elementor-page { font-family: Lato, sans-serif; }
+/*# sourceURL=hostinger-ai-style-inline-css */
+</style>
+<link rel='stylesheet' id='elementor-post-10-css' href='https://infiknitapparel.in/wp-content/uploads/elementor/css/post-10.css?ver=1795153798' media='all' />
+<link rel='stylesheet' id='base-desktop-css' href='https://infiknitapparel.in/wp-content/uploads/elementor/css/base-desktop.css?ver=6affdf863aae2' media='all' />
+<link rel='stylesheet' id='base-mobile-css' href='https://infiknitapparel.in/wp-content/uploads/elementor/css/base-mobile.css?ver=6affdf863aae2' media='(max-width:767px)' />
+<link rel='stylesheet' id='elementor-gf-lato-css' href='https://fonts.googleapis.com/css?family=Lato:100,100italic,200,200italic,300,300italic,400,400italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic&#038;display=swap' media='all' />
+<link rel='stylesheet' id='elementor-gf-roboto-css' href='https://fonts.googleapis.com/css?family=Roboto:100,100italic,200,200italic,300,300italic,400,400italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic&#038;display=swap' media='all' />
+<link rel='stylesheet' id='elementor-gf-robotoslab-css' href='https://fonts.googleapis.com/css?family=Roboto+Slab:100,100italic,200,200italic,300,300italic,400,400italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic&#038;display=swap' media='all' />
+<script id="jquery-core-js" src="https://infiknitapparel.in/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
+<script id="jquery-migrate-js" src="https://infiknitapparel.in/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1"></script>
+<script data-wp-strategy="defer" defer id="wc-jquery-blockui-js" src="https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/js/jquery-blockui/jquery.blockUI.min.js?ver=2.7.0-wc.11.3.1"></script>
+<script id="wc-add-to-cart-js-extra">
+var wc_add_to_cart_params = {"ajax_url":"/wp-admin/admin-ajax.php","wc_ajax_url":"/?wc-ajax=%%endpoint%%","i18n_view_cart":"View cart","cart_url":"https://infiknitapparel.in/cart-2/","is_cart":"","cart_redirect_after_add":"no"};
+//# sourceURL=wc-add-to-cart-js-extra
+</script>
+<script data-wp-strategy="defer" defer id="wc-add-to-cart-js" src="https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/js/frontend/add-to-cart.min.js?ver=11.3.1"></script>
+<script data-wp-strategy="defer" defer id="wc-js-cookie-js" src="https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/js/js-cookie/js.cookie.min.js?ver=2.1.4-wc.11.3.1"></script>
+<script id="woocommerce-js-extra">
+var woocommerce_params = {"ajax_url":"/wp-admin/admin-ajax.php","wc_ajax_url":"/?wc-ajax=%%endpoint%%","i18n_password_show":"Show password","i18n_password_hide":"Hide password"};
+//# sourceURL=woocommerce-js-extra
+</script>
+<script data-wp-strategy="defer" defer id="woocommerce-js" src="https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/js/frontend/woocommerce.min.js?ver=11.3.1"></script>
+<link rel="https://api.w.org/" href="https://infiknitapparel.in/wp-json/" /><link rel="alternate" title="JSON" type="application/json" href="https://infiknitapparel.in/wp-json/wp/v2/pages/23" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://infiknitapparel.in/xmlrpc.php?rsd" />
+<meta name="generator" content="WordPress 7.1.5" />
+<meta name="generator" content="WooCommerce 11.3.1" />
+<link rel="canonical" href="https://infiknitapparel.in/" />
+<link rel='shortlink' href='https://infiknitapparel.in/' />
+<meta name="description" content="Catalog goods with clear details and direct ordering." />
+<link rel="describedby" href="https://infiknitapparel.in/llms.txt" />
+<script id="wp-importmap" type="importmap">
+{"imports":{"@wordpress/interactivity":"https://infiknitapparel.in/wp-includes/js/dist/script-modules/interactivity/index.min.js?ver=6a43cba92ed701f32cd9","@woocommerce/stores/store-notices":"https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/client/blocks/@woocommerce/stores/store-notices.js?ver=c1eae8d5e518e3fbcf40","@woocommerce/stores/woocommerce/cart":"https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/client/blocks/@woocommerce/stores/woocommerce/cart.js?ver=5c8d159af47606787178","@woocommerce/stores/woocommerce/products":"https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/client/blocks/@woocommerce/stores/woocommerce/products.js?ver=d2328963c7e9ed84708e","@wordpress/a11y":"https://infiknitapparel.in/wp-includes/js/dist/script-modules/a11y/index.min.js?ver=f62f48906198ea8abc60"}}
+</script>
+<script id="woocommerce/customer-account-js-module" src="https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/client/blocks/woocommerce/customer-account.js?ver=4d4c517c6dc2b50c4b86" type="module"></script>
+<script id="woocommerce/mini-cart-js-module" src="https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/client/blocks/woocommerce/mini-cart.js?ver=2812becc5ece345551d2" type="module"></script>
+<link rel="modulepreload" href="https://infiknitapparel.in/wp-includes/js/dist/script-modules/interactivity/index.min.js?ver=6a43cba92ed701f32cd9" id="@wordpress/interactivity-js-modulepreload" data-wp-fetchpriority="low">
+<link rel="modulepreload" href="https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/client/blocks/@woocommerce/stores/store-notices.js?ver=c1eae8d5e518e3fbcf40" id="@woocommerce/stores/store-notices-js-modulepreload">
+<link rel="modulepreload" href="https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/client/blocks/@woocommerce/stores/woocommerce/products.js?ver=d2328963c7e9ed84708e" id="@woocommerce/stores/woocommerce/products-js-modulepreload">
+<link rel="modulepreload" href="https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/client/blocks/@woocommerce/stores/woocommerce/cart.js?ver=5c8d159af47606787178" id="@woocommerce/stores/woocommerce/cart-js-modulepreload">
+	<noscript><style>.woocommerce-product-gallery{ opacity: 1 !important; }</style></noscript>
+	<meta name="generator" content="Elementor 4.3.6; features: e_font_icon_svg, additional_custom_breakpoints; settings: css_print_method-external, google_font-enabled, font_display-swap">
+			<style>
+				.e-con.e-parent:nth-of-type(n+4):not(.e-lazyloaded):not(.e-no-lazyload),
+				.e-con.e-parent:nth-of-type(n+4):not(.e-lazyloaded):not(.e-no-lazyload) * {
+					background-image: none !important;
+				}
+				@media screen and (max-height: 1024px) {
+					.e-con.e-parent:nth-of-type(n+3):not(.e-lazyloaded):not(.e-no-lazyload),
+					.e-con.e-parent:nth-of-type(n+3):not(.e-lazyloaded):not(.e-no-lazyload) * {
+						background-image: none !important;
+					}
+				}
+				@media screen and (max-height: 640px) {
+					.e-con.e-parent:nth-of-type(n+2):not(.e-lazyloaded):not(.e-no-lazyload),
+					.e-con.e-parent:nth-of-type(n+2):not(.e-lazyloaded):not(.e-no-lazyload) * {
+						background-image: none !important;
+					}
+				}
+			</style>
+			<style class="wp-fonts-local">
+@font-face{font-family:DMSans;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/DMSans-Regular.ttf') format('truetype');}
+@font-face{font-family:DMSans;font-style:italic;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/DMSans-Italic.ttf') format('truetype');}
+@font-face{font-family:DMSans;font-style:normal;font-weight:500;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/DMSans-Medium.ttf') format('truetype');}
+@font-face{font-family:DMSans;font-style:italic;font-weight:500;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/DMSans-MediumItalic.ttf') format('truetype');}
+@font-face{font-family:DMSans;font-style:normal;font-weight:700;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/DMSans-Bold.ttf') format('truetype');}
+@font-face{font-family:DMSans;font-style:italic;font-weight:700;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/DMSans-BoldItalic.ttf') format('truetype');}
+@font-face{font-family:Caudex;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/Caudex-Regular.ttf') format('truetype');}
+@font-face{font-family:Cormorant;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/Cormorant-Regular.ttf') format('truetype');}
+@font-face{font-family:DMSerifDisplay;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/DMSerifDisplay-Regular.ttf') format('truetype');}
+@font-face{font-family:FiraSans;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/FiraSans-Regular.ttf') format('truetype');}
+@font-face{font-family:Gruppo;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/Gruppo-Regular.ttf') format('truetype');}
+@font-face{font-family:Junge;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/Junge-Regular.ttf') format('truetype');}
+@font-face{font-family:Montserrat;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/Montserrat-Regular.ttf') format('truetype');}
+@font-face{font-family:NunitoSans;font-style:normal;font-weight:variable;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/NunitoSans-Variable.ttf') format('truetype');}
+@font-face{font-family:PlayfairDisplay;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/PlayfairDisplay-Regular.ttf') format('truetype');}
+@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/Poppins-Regular.ttf') format('truetype');}
+@font-face{font-family:Prompt;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/Prompt-Regular.ttf') format('truetype');}
+@font-face{font-family:ProstoOne;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/ProstoOne-Regular.ttf') format('truetype');}
+@font-face{font-family:Roboto;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/Roboto-Regular.ttf') format('truetype');}
+@font-face{font-family:TitilliumWeb;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/TitilliumWeb-Regular.ttf') format('truetype');}
+@font-face{font-family:Trirong;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/Trirong-Regular.ttf') format('truetype');}
+@font-face{font-family:Lato;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/Lato-Regular.ttf') format('truetype');}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/IBMPlexMono-Regular.ttf') format('truetype');}
+@font-face{font-family:Prata;font-style:normal;font-weight:400;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/Prata-Regular.ttf') format('truetype');}
+@font-face{font-family:Catamaran;font-style:normal;font-weight:variable;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/Catamaran-Variable.ttf') format('truetype');}
+@font-face{font-family:"Open Sans";font-style:normal;font-weight:variable;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/OpenSans-Variable.ttf') format('truetype');}
+@font-face{font-family:Manrope;font-style:normal;font-weight:variable;font-display:fallback;src:url('https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/fonts/Manrope-Variable.ttf') format('truetype');}
+</style>
+</head>
+
+<body class="home wp-singular page-template page-template-no-title page page-id-23 wp-custom-logo wp-embed-responsive wp-theme-hostinger-ai-theme theme-hostinger-ai-theme woocommerce-uses-block-theme woocommerce-block-theme-has-button-styles woocommerce-no-js eio-default angie-default ecc-default manage-default ally-default hostinger-ai-builder-elementor hostinger-ai-woocommerce-active elementor-default elementor-kit-10 elementor-page elementor-page-23">
+		<script>
+			const onSkipLinkClick = () => {
+				const htmlElement = document.querySelector('html');
+
+				htmlElement.style['scroll-behavior'] = 'smooth';
+
+				setTimeout( () => htmlElement.style['scroll-behavior'] = null, 1000 );
+			}
+			document.addEventListener("DOMContentLoaded", () => {
+				if (!document.querySelector('#content')) {
+					document.querySelector('.ea11y-skip-to-content-link').remove();
+				}
+			});
+		</script>
+		<nav aria-label="Skip to content navigation">
+			<a class="ea11y-skip-to-content-link"
+				href="#content"
+				tabindex="-1"
+				onclick="onSkipLinkClick()"
+			>
+				Skip to content
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" role="presentation">
+					<path d="M18 6V12C18 12.7956 17.6839 13.5587 17.1213 14.1213C16.5587 14.6839 15.7956 15 15 15H5M5 15L9 11M5 15L9 19"
+								stroke="black"
+								stroke-width="1.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+					/>
+				</svg>
+			</a>
+			<div class="ea11y-skip-to-content-backdrop"></div>
+		</nav>
+
+		
+<div class="wp-site-blocks"><header class="site-header wp-block-template-part">
+<div class="wp-block-group hostinger-ai-menu has-page-text-color has-page-background-background-color has-text-color has-background has-link-color wp-elements-1 has-global-padding is-layout-constrained wp-block-group-is-layout-constrained">
+    <div class="wp-block-group alignwide hostinger-ai-menu-wrapper is-layout-grid wp-container-core-group-is-layout-46703f0f wp-block-group-is-layout-grid" style="padding-top:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50)">
+        <div class="wp-block-group is-nowrap is-layout-flex wp-container-core-group-is-layout-7094c525 wp-block-group-is-layout-flex"><div class="wp-block-site-logo"><a href="https://infiknitapparel.in/" class="custom-logo-link" rel="home" aria-current="page"><img width="80" height="11" src="https://infiknitapparel.in/wp-content/uploads/2026/11/logo.avif" class="custom-logo" alt="logo" decoding="async" srcset="https://infiknitapparel.in/wp-content/uploads/2026/11/logo.avif 1024w, https://infiknitapparel.in/wp-content/uploads/2026/11/logo-300x44.avif 300w, https://infiknitapparel.in/wp-content/uploads/2026/11/logo-600x88.avif 600w" sizes="(max-width: 80px) 100vw, 80px" /></a></div>
+
+            <p class="has-link-color hostinger-ai-site-title wp-elements-2 wp-block-site-title has-text-color has-page-text-color has-large-font-size"><a href="https://infiknitapparel.in" target="_self" rel="home" aria-current="page">WooCommerce</a></p></div>
+        
+
+        
+        <div class="wp-block-group hostinger-ai-site-navigation-wrapper is-content-justification-right is-nowrap is-layout-flex wp-container-core-group-is-layout-8f614a2c wp-block-group-is-layout-flex"><nav class="has-text-color has-page-text-color has-medium-font-size is-responsive hostinger-ai-site-navigation wp-block-navigation is-horizontal is-layout-flex wp-block-navigation-is-layout-flex" aria-label="Main menu" 
+		 data-wp-interactive="core/navigation" data-wp-context='{"overlayOpenedBy":{"click":false,"hover":false,"focus":false},"type":"overlay","roleAttribute":"","ariaLabel":"Menu"}'><button aria-haspopup="dialog" aria-label="Open menu" class="wp-block-navigation__responsive-container-open" 
+				data-wp-on--click="actions.openMenuOnClick"
+				data-wp-on--keydown="actions.handleMenuKeydown"
+			><svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7.5h16v1.5H4z"></path><path d="M4 15h16v1.5H4z"></path></svg></button>
+				<div class="wp-block-navigation__responsive-container"  id="modal-1" 
+				data-wp-class--has-modal-open="state.isMenuOpen"
+				data-wp-class--is-menu-open="state.isMenuOpen"
+				data-wp-watch="callbacks.initMenu"
+				data-wp-on--keydown="actions.handleMenuKeydown"
+				data-wp-on--focusout="actions.handleMenuFocusout"
+				tabindex="-1"
+			>
+					<div class="wp-block-navigation__responsive-close" tabindex="-1">
+						<div class="wp-block-navigation__responsive-dialog" 
+				data-wp-bind--aria-modal="state.ariaModal"
+				data-wp-bind--aria-label="state.ariaLabel"
+				data-wp-bind--role="state.roleAttribute"
+			>
+							<button aria-label="Close menu" class="wp-block-navigation__responsive-container-close" 
+				data-wp-on--click="actions.closeMenuOnClick"
+			><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="m13.06 12 6.47-6.47-1.06-1.06L12 10.94 5.53 4.47 4.47 5.53 10.94 12l-6.47 6.47 1.06 1.06L12 13.06l6.47 6.47 1.06-1.06L13.06 12Z"></path></svg></button>
+							<div class="wp-block-navigation__responsive-container-content" 
+				data-wp-watch="callbacks.focusFirstElement"
+			 id="modal-1-content">
+								<ul class="wp-block-navigation__container has-text-color has-page-text-color has-medium-font-size is-responsive hostinger-ai-site-navigation wp-block-navigation"><li class="wp-block-navigation-item current-menu-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="https://infiknitapparel.in/" aria-current="page"><span class="wp-block-navigation-item__label">Home</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="https://infiknitapparel.in/product-category/shop/"><span class="wp-block-navigation-item__label">Shop</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="https://infiknitapparel.in/contact/"><span class="wp-block-navigation-item__label">Contact</span></a></li></ul>
+								
+							</div>
+						</div>
+					</div>
+				</div></nav><a class="hostinger-ecommerce-cart-icon" href="https://infiknitapparel.in/cart-3/" aria-label="Cart" style="display:inline-flex;align-items:center;"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M.998 1.877a1 1 0 1 0 0 2h1.56c.418 0 .784.282.891.687l2.775 10.518a2.92 2.92 0 0 0 2.825 2.176h8.945a1 1 0 1 0 0-2H9.049a.92.92 0 0 1-.891-.686l-.21-.798h9.632c.997 0 1.894-.606 2.266-1.532l1.911-4.765a2.44 2.44 0 0 0-2.265-3.35H5.402l-.02-.074a2.92 2.92 0 0 0-2.824-2.176zm4.932 4.25 1.49 5.647h10.16c.18 0 .342-.11.41-.277L19.9 6.733a.44.44 0 0 0-.41-.606zm12.151 14.27a1.725 1.725 0 1 1-3.45 0 1.725 1.725 0 0 1 3.45 0m-8.93 1.726a1.725 1.725 0 1 0 0-3.45 1.725 1.725 0 0 0 0 3.45" clip-rule="evenodd"></path></svg></a>
+
+            		<div data-block-name="woocommerce/customer-account" data-display-style="icon_only" data-icon-class="wc-block-customer-account__account-icon" data-icon-style="line" data-style="{&quot;spacing&quot;:{&quot;margin&quot;:{&quot;left&quot;:&quot;0.5em&quot;}},&quot;elements&quot;:{&quot;link&quot;:{&quot;color&quot;:{&quot;text&quot;:&quot;var:preset|color|page-text&quot;}}}}" data-text-color="page-text"
+			class="wp-block-woocommerce-customer-account has-text-color has-page-text-color wp-elements-3"
+			style="margin-left:0.5em;"
+		>	
+			<a
+				class="wc-block-customer-account__link"
+				href="https://infiknitapparel.in/my-account-2/"
+				 aria-label="Login"			>
+				<div class="wc-block-customer-account__visual"><svg class="wc-block-customer-account__account-icon" viewBox="1 1 29 29" fill="none" xmlns="http://www.w3.org/2000/svg">
+				<circle
+					cx="16"
+					cy="10.5"
+					r="3.5"
+					stroke="currentColor"
+					stroke-width="2"
+					fill="none"
+				/>
+				<path
+					fill-rule="evenodd"
+					clip-rule="evenodd"
+					d="M11.5 18.5H20.5C21.8807 18.5 23 19.6193 23 21V25.5H25V21C25 18.5147 22.9853 16.5 20.5 16.5H11.5C9.01472 16.5 7 18.5147 7 21V25.5H9V21C9 19.6193 10.1193 18.5 11.5 18.5Z"
+					fill="currentColor"
+				/>
+			</svg></div>							</a>
+		</div>
+		
+
+            
+			<div data-block-name="woocommerce/mini-cart" data-icon-color="{&quot;slug&quot;:&quot;page-text&quot;,&quot;color&quot;:&quot;var(--wp--preset--color--page-text)&quot;,&quot;name&quot;:&quot;Page text&quot;,&quot;class&quot;:&quot;has-page-text-product-count-color&quot;}" data-price-color="{&quot;slug&quot;:&quot;page-text&quot;,&quot;color&quot;:&quot;var(--wp--preset--color--page-text)&quot;,&quot;name&quot;:&quot;Page text&quot;,&quot;class&quot;:&quot;has-page-text-product-count-color&quot;}" data-product-count-color="{&quot;slug&quot;:&quot;color3&quot;,&quot;color&quot;:&quot;var(--wp--preset--color--color3)&quot;,&quot;name&quot;:&quot;Color 3 (Button background)&quot;,&quot;class&quot;:&quot;has-color-3-product-count-color&quot;}"
+				data-wp-interactive="woocommerce/mini-cart"
+				data-wp-init="callbacks.setupJQueryEventBridge"
+				data-wp-on-document--wc-blocks_added_to_cart="woocommerce::actions.refreshCartItems"
+				data-wp-on-document--wc-blocks_removed_from_cart="woocommerce::actions.refreshCartItems"
+								data-wp-watch="callbacks.disableScrollingOnBody"
+				data-wp-init---mark-as-hydrated="callbacks.markAsHydrated"
+								data-wp-context='{"productCountVisibility":"greater_than_zero"}'				class="wc-block-mini-cart wp-block-woocommerce-mini-cart "
+				style=""
+			>
+				<button aria-label="Number of items in the cart: 0"
+					data-wp-on--click="actions.openDrawer"
+					data-wp-bind--aria-label="state.buttonAriaLabel"
+					class="wc-block-mini-cart__button"
+									>
+					<span class="wc-block-mini-cart__quantity-badge">
+						<svg xmlns="http://www.w3.org/2000/svg" fill="var(--wp--preset--color--page-text)" class="wc-block-mini-cart__icon" viewBox="0 0 32 32"><circle cx="12.667" cy="24.667" r="2"/><circle cx="23.333" cy="24.667" r="2"/><path fill-rule="evenodd" d="M9.285 10.036a1 1 0 0 1 .776-.37h15.272a1 1 0 0 1 .99 1.142l-1.333 9.333A1 1 0 0 1 24 21H12a1 1 0 0 1-.98-.797L9.083 10.87a1 1 0 0 1 .203-.834m2.005 1.63L12.814 19h10.319l1.047-7.333z" clip-rule="evenodd"/><path fill-rule="evenodd" d="M5.667 6.667a1 1 0 0 1 1-1h2.666a1 1 0 0 1 .984.82l.727 4a1 1 0 1 1-1.967.359l-.578-3.18H6.667a1 1 0 0 1-1-1" clip-rule="evenodd"/></svg>															<span hidden
+									data-wp-style--background-color="state.badgeBackgroundColor"
+									data-wp-style--color="state.badgeTextColor"
+									data-wp-bind--hidden="!state.badgeIsVisible"
+									data-wp-text="state.totalItemsInCart"
+									class="wc-block-mini-cart__badge"
+									style="background:var(--wp--preset--color--color3);"
+								>0</span>
+											</span>
+									</button>
+			</div>
+			</div>
+        </div>
+    </div>
+
+</header>
+
+
+<main class="wp-block-group is-layout-flow wp-block-group-is-layout-flow" style="padding-top:0;padding-bottom:0">
+    <div class="entry-content wp-block-post-content has-global-padding is-layout-constrained wp-block-post-content-is-layout-constrained">		<div data-elementor-type="wp-page" data-elementor-id="23" class="elementor elementor-23">
+				<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00010 e-con-full e-flex e-con e-parent" data-id="hai00010" data-element_type="container" data-e-type="container" id="hero" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00009 e-flex e-con-boxed e-con e-child" data-id="hai00009" data-element_type="container" data-e-type="container">
+					<div class="e-con-inner">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00008 e-con-full e-flex e-con e-child" data-id="hai00008" data-element_type="container" data-e-type="container">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00005 e-con-full e-flex e-con e-child" data-id="hai00005" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-hai00001 elementor-widget elementor-widget-heading" data-id="hai00001" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<h1 class="elementor-heading-title elementor-size-default"><a href="https://infiknitapparel.in/">infiknitapparel.in  </a></h1>				</div>
+				</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00007 e-con-full e-flex e-con e-child" data-id="hai00007" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-hai00006 hostinger-ai-image hostinger-ai-aspect-portrait hostinger-ai-radius-small elementor-widget elementor-widget-image" data-id="hai00006" data-element_type="widget" data-e-type="widget" data-widget_type="image.default">
+															<img fetchpriority="high" fetchpriority="high" decoding="async" width="1024" height="150" src="https://infiknitapparel.in/wp-content/uploads/2026/11/logo.avif" class="attachment-large size-large wp-image-14" alt="logo" srcset="https://infiknitapparel.in/wp-content/uploads/2026/11/logo.avif 1024w, https://infiknitapparel.in/wp-content/uploads/2026/11/logo-300x44.avif 300w, https://infiknitapparel.in/wp-content/uploads/2026/11/logo-600x88.avif 600w" sizes="(max-width: 1024px) 100vw, 1024px" />															</div>
+				</div>
+				</div>
+					</div>
+				</div>
+				</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00032 e-con-full e-flex e-con e-parent" data-id="hai00032" data-element_type="container" data-e-type="container" id="features" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00031 e-flex e-con-boxed e-con e-child" data-id="hai00031" data-element_type="container" data-e-type="container">
+					<div class="e-con-inner">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00014 e-con-full e-flex e-con e-child" data-id="hai00014" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-hai00004 elementor-widget elementor-widget-button" data-id="hai00004" data-element_type="widget" data-e-type="widget" data-widget_type="button.default">
+										<a class="elementor-button elementor-button-link elementor-size-sm" href="/product-category/shop">
+						<span class="elementor-button-content-wrapper">
+									<span class="elementor-button-text">Browse the catalog</span>
+					</span>
+					</a>
+								</div>
+				<div class="elementor-element elementor-element-hai00003 elementor-widget elementor-widget-text-editor" data-id="hai00003" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
+									<h2 data-path-to-node="5">Brand Value Highlights</h2><ol><li><b style="text-wrap-mode: initial;" data-path-to-node="6,0,0,0" data-index-in-node="0">Ethically Manufactured:</b><span style="text-wrap-mode: initial;"> Crafted in industrial-grade garment facilities adhering to safety and quality standar<i>d</i></span></li></ol>								</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00013 e-con-full e-flex e-con e-child" data-id="hai00013" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-hai00011 elementor-widget elementor-widget-heading" data-id="hai00011" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<p class="elementor-heading-title elementor-size-default">How we sell</p>				</div>
+				<div class="elementor-element elementor-element-hai00012 elementor-widget elementor-widget-heading" data-id="hai00012" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<h2 class="elementor-heading-title elementor-size-default">Clear details, careful handling, dependable dispatch</h2>				</div>
+				</div>
+				</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00030 e-con-full e-flex e-con e-child" data-id="hai00030" data-element_type="container" data-e-type="container">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00019 e-con-full hostinger-ai-card e-flex e-con e-child" data-id="hai00019" data-element_type="container" data-e-type="container" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+				<div class="elementor-element elementor-element-hai00015 elementor-view-default elementor-widget elementor-widget-icon" data-id="hai00015" data-element_type="widget" data-e-type="widget" data-widget_type="icon.default">
+							<div class="elementor-icon-wrapper">
+			<div class="elementor-icon">
+			<svg aria-hidden="true" class="e-font-icon-svg e-fas-check-circle" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"></path></svg>			</div>
+		</div>
+						</div>
+		<div class="elementor-element elementor-element-hai00018 e-con-full hostinger-ai-card-content e-flex e-con e-child" data-id="hai00018" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-hai00016 elementor-widget elementor-widget-heading" data-id="hai00016" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<h3 class="elementor-heading-title elementor-size-default">Accurate descriptions</h3>				</div>
+				<div class="elementor-element elementor-element-hai00017 elementor-widget elementor-widget-text-editor" data-id="hai00017" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
+									<p>Each item lists its specifications, dimensions, and materials as supplied, so the details you read match what arrives.</p>								</div>
+				</div>
+				</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00024 e-con-full hostinger-ai-card e-flex e-con e-child" data-id="hai00024" data-element_type="container" data-e-type="container" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+				<div class="elementor-element elementor-element-hai00020 elementor-view-default elementor-widget elementor-widget-icon" data-id="hai00020" data-element_type="widget" data-e-type="widget" data-widget_type="icon.default">
+							<div class="elementor-icon-wrapper">
+			<div class="elementor-icon">
+			<svg aria-hidden="true" class="e-font-icon-svg e-fas-box-open" viewBox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M425.7 256c-16.9 0-32.8-9-41.4-23.4L320 126l-64.2 106.6c-8.7 14.5-24.6 23.5-41.5 23.5-4.5 0-9-.6-13.3-1.9L64 215v178c0 14.7 10 27.5 24.2 31l216.2 54.1c10.2 2.5 20.9 2.5 31 0L551.8 424c14.2-3.6 24.2-16.4 24.2-31V215l-137 39.1c-4.3 1.3-8.8 1.9-13.3 1.9zm212.6-112.2L586.8 41c-3.1-6.2-9.8-9.8-16.7-8.9L320 64l91.7 152.1c3.8 6.3 11.4 9.3 18.5 7.3l197.9-56.5c9.9-2.9 14.7-13.9 10.2-23.1zM53.2 41L1.7 143.8c-4.6 9.2.3 20.2 10.1 23l197.9 56.5c7.1 2 14.7-1 18.5-7.3L320 64 69.8 32.1c-6.9-.8-13.5 2.7-16.6 8.9z"></path></svg>			</div>
+		</div>
+						</div>
+		<div class="elementor-element elementor-element-hai00023 e-con-full hostinger-ai-card-content e-flex e-con e-child" data-id="hai00023" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-hai00021 elementor-widget elementor-widget-heading" data-id="hai00021" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<h3 class="elementor-heading-title elementor-size-default">Careful handling</h3>				</div>
+				<div class="elementor-element elementor-element-hai00022 elementor-widget elementor-widget-text-editor" data-id="hai00022" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
+									<p>Products are packed with care to protect them in transit, keeping each item in the condition shown in its photography.</p>								</div>
+				</div>
+				</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00029 e-con-full hostinger-ai-card e-flex e-con e-child" data-id="hai00029" data-element_type="container" data-e-type="container" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+				<div class="elementor-element elementor-element-hai00025 elementor-view-default elementor-widget elementor-widget-icon" data-id="hai00025" data-element_type="widget" data-e-type="widget" data-widget_type="icon.default">
+							<div class="elementor-icon-wrapper">
+			<div class="elementor-icon">
+			<svg aria-hidden="true" class="e-font-icon-svg e-fas-truck" viewBox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M624 352h-16V243.9c0-12.7-5.1-24.9-14.1-33.9L494 110.1c-9-9-21.2-14.1-33.9-14.1H416V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48v320c0 26.5 21.5 48 48 48h16c0 53 43 96 96 96s96-43 96-96h128c0 53 43 96 96 96s96-43 96-96h48c8.8 0 16-7.2 16-16v-32c0-8.8-7.2-16-16-16zM160 464c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm320 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm80-208H416V144h44.1l99.9 99.9V256z"></path></svg>			</div>
+		</div>
+						</div>
+		<div class="elementor-element elementor-element-hai00028 e-con-full hostinger-ai-card-content e-flex e-con e-child" data-id="hai00028" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-hai00026 elementor-widget elementor-widget-heading" data-id="hai00026" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<h3 class="elementor-heading-title elementor-size-default">Dependable dispatch</h3>				</div>
+				<div class="elementor-element elementor-element-hai00027 elementor-widget elementor-widget-text-editor" data-id="hai00027" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
+									<p>Orders move through a straightforward checkout and ship on the timeline stated at purchase, with availability reflected live.</p>								</div>
+				</div>
+				</div>
+				</div>
+					</div>
+				</div>
+				</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00039 e-con-full e-flex e-con e-parent" data-id="hai00039" data-element_type="container" data-e-type="container" id="cta" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00038 e-flex e-con-boxed e-con e-child" data-id="hai00038" data-element_type="container" data-e-type="container">
+					<div class="e-con-inner">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00037 e-con-full e-flex e-con e-child" data-id="hai00037" data-element_type="container" data-e-type="container">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-hai00036 e-con-full e-flex e-con e-child" data-id="hai00036" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-hai00033 elementor-widget elementor-widget-heading" data-id="hai00033" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<h2 class="elementor-heading-title elementor-size-default">Find the item that fits your needs</h2>				</div>
+				<div class="elementor-element elementor-element-hai00034 elementor-widget elementor-widget-text-editor" data-id="hai00034" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
+									<p>Browse the complete catalog, compare specifications, and check out when you are ready.</p>								</div>
+				<div class="elementor-element elementor-element-hai00035 elementor-widget elementor-widget-button" data-id="hai00035" data-element_type="widget" data-e-type="widget" data-widget_type="button.default">
+										<a class="elementor-button elementor-button-link elementor-size-sm" href="/product-category/shop">
+						<span class="elementor-button-content-wrapper">
+									<span class="elementor-button-text">Browse the catalog</span>
+					</span>
+					</a>
+								</div>
+				</div>
+				</div>
+					</div>
+				</div>
+				</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-631df486 e-con-full e-flex e-con e-parent" data-id="631df486" data-element_type="container" data-e-type="container" id="hero" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-4f0c81da e-flex e-con-boxed e-con e-child" data-id="4f0c81da" data-element_type="container" data-e-type="container">
+					<div class="e-con-inner">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-40a2e293 e-con-full e-flex e-con e-child" data-id="40a2e293" data-element_type="container" data-e-type="container">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-6672edfa e-con-full e-flex e-con e-child" data-id="6672edfa" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-17f25904 elementor-widget elementor-widget-heading" data-id="17f25904" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<h1 class="elementor-heading-title elementor-size-default"><a href="https://infiknitapparel.in/">infiknitapparel.in  </a></h1>				</div>
+				<div class="elementor-element elementor-element-6bd209d0 elementor-widget elementor-widget-text-editor" data-id="6bd209d0" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
+									<h3 data-path-to-node="5">Brand Value Highlights</h3><ul data-path-to-node="6"><li><p id="p-rc_b27ab9feb586c723-31" data-path-to-node="6,0,0"><span data-path-to-node="6,0,0,0"><b data-path-to-node="6,0,0,0" data-index-in-node="0">Ethically Manufactured:</b> Crafted in industrial-grade garment facilities adhering to safety and quality standard</span></p></li></ul>								</div>
+				<div class="elementor-element elementor-element-3233f839 elementor-widget elementor-widget-button" data-id="3233f839" data-element_type="widget" data-e-type="widget" data-widget_type="button.default">
+										<a class="elementor-button elementor-button-link elementor-size-sm" href="/product-category/shop">
+						<span class="elementor-button-content-wrapper">
+									<span class="elementor-button-text">Browse the catalog</span>
+					</span>
+					</a>
+								</div>
+				</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-1c77463 e-con-full e-flex e-con e-child" data-id="1c77463" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-4216d902 hostinger-ai-image hostinger-ai-aspect-portrait hostinger-ai-radius-small elementor-widget elementor-widget-image" data-id="4216d902" data-element_type="widget" data-e-type="widget" data-widget_type="image.default">
+															<img decoding="async" src="https://infiknitapparel.in" title="" alt="" loading="lazy" />															</div>
+				</div>
+				</div>
+					</div>
+				</div>
+				</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-39042ee7 e-con-full e-flex e-con e-parent" data-id="39042ee7" data-element_type="container" data-e-type="container" id="features" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-1600bf51 e-flex e-con-boxed e-con e-child" data-id="1600bf51" data-element_type="container" data-e-type="container">
+					<div class="e-con-inner">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-7f474d3b e-con-full e-flex e-con e-child" data-id="7f474d3b" data-element_type="container" data-e-type="container">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-33c2725d e-con-full e-flex e-con e-child" data-id="33c2725d" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-1f918190 elementor-widget elementor-widget-heading" data-id="1f918190" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<p class="elementor-heading-title elementor-size-default">How we sell</p>				</div>
+				<div class="elementor-element elementor-element-1b328e69 elementor-widget elementor-widget-heading" data-id="1b328e69" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<h2 class="elementor-heading-title elementor-size-default">Clear details, careful handling, dependable dispatch</h2>				</div>
+				</div>
+				</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-60fa5a75 e-con-full e-flex e-con e-child" data-id="60fa5a75" data-element_type="container" data-e-type="container">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-5d1b40c9 e-con-full hostinger-ai-card e-flex e-con e-child" data-id="5d1b40c9" data-element_type="container" data-e-type="container" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+				<div class="elementor-element elementor-element-6701fa51 elementor-view-default elementor-widget elementor-widget-icon" data-id="6701fa51" data-element_type="widget" data-e-type="widget" data-widget_type="icon.default">
+							<div class="elementor-icon-wrapper">
+			<div class="elementor-icon">
+			<svg aria-hidden="true" class="e-font-icon-svg e-fas-check-circle" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path d="M504 256c0 136.967-111.033 248-248 248S8 392.967 8 256 119.033 8 256 8s248 111.033 248 248zM227.314 387.314l184-184c6.248-6.248 6.248-16.379 0-22.627l-22.627-22.627c-6.248-6.249-16.379-6.249-22.628 0L216 308.118l-70.059-70.059c-6.248-6.248-16.379-6.248-22.628 0l-22.627 22.627c-6.248 6.248-6.248 16.379 0 22.627l104 104c6.249 6.249 16.379 6.249 22.628.001z"></path></svg>			</div>
+		</div>
+						</div>
+		<div class="elementor-element elementor-element-73534286 e-con-full hostinger-ai-card-content e-flex e-con e-child" data-id="73534286" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-6b1b7aed elementor-widget elementor-widget-heading" data-id="6b1b7aed" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<h3 class="elementor-heading-title elementor-size-default">Accurate descriptions</h3>				</div>
+				<div class="elementor-element elementor-element-6ad807d7 elementor-widget elementor-widget-text-editor" data-id="6ad807d7" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
+									<p>Each item lists its specifications, dimensions, and materials as supplied, so the details you read match what arrives.</p>								</div>
+				</div>
+				</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-438e2582 e-con-full hostinger-ai-card e-flex e-con e-child" data-id="438e2582" data-element_type="container" data-e-type="container" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+				<div class="elementor-element elementor-element-2ae68c2d elementor-view-default elementor-widget elementor-widget-icon" data-id="2ae68c2d" data-element_type="widget" data-e-type="widget" data-widget_type="icon.default">
+							<div class="elementor-icon-wrapper">
+			<div class="elementor-icon">
+			<svg aria-hidden="true" class="e-font-icon-svg e-fas-box-open" viewBox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M425.7 256c-16.9 0-32.8-9-41.4-23.4L320 126l-64.2 106.6c-8.7 14.5-24.6 23.5-41.5 23.5-4.5 0-9-.6-13.3-1.9L64 215v178c0 14.7 10 27.5 24.2 31l216.2 54.1c10.2 2.5 20.9 2.5 31 0L551.8 424c14.2-3.6 24.2-16.4 24.2-31V215l-137 39.1c-4.3 1.3-8.8 1.9-13.3 1.9zm212.6-112.2L586.8 41c-3.1-6.2-9.8-9.8-16.7-8.9L320 64l91.7 152.1c3.8 6.3 11.4 9.3 18.5 7.3l197.9-56.5c9.9-2.9 14.7-13.9 10.2-23.1zM53.2 41L1.7 143.8c-4.6 9.2.3 20.2 10.1 23l197.9 56.5c7.1 2 14.7-1 18.5-7.3L320 64 69.8 32.1c-6.9-.8-13.5 2.7-16.6 8.9z"></path></svg>			</div>
+		</div>
+						</div>
+		<div class="elementor-element elementor-element-12708e32 e-con-full hostinger-ai-card-content e-flex e-con e-child" data-id="12708e32" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-5111d3cc elementor-widget elementor-widget-heading" data-id="5111d3cc" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<h3 class="elementor-heading-title elementor-size-default">Careful handling</h3>				</div>
+				<div class="elementor-element elementor-element-453a8ca2 elementor-widget elementor-widget-text-editor" data-id="453a8ca2" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
+									<p>Products are packed with care to protect them in transit, keeping each item in the condition shown in its photography.</p>								</div>
+				</div>
+				</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-233a7dce e-con-full hostinger-ai-card e-flex e-con e-child" data-id="233a7dce" data-element_type="container" data-e-type="container" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+				<div class="elementor-element elementor-element-14fe9b11 elementor-view-default elementor-widget elementor-widget-icon" data-id="14fe9b11" data-element_type="widget" data-e-type="widget" data-widget_type="icon.default">
+							<div class="elementor-icon-wrapper">
+			<div class="elementor-icon">
+			<svg aria-hidden="true" class="e-font-icon-svg e-fas-truck" viewBox="0 0 640 512" xmlns="http://www.w3.org/2000/svg"><path d="M624 352h-16V243.9c0-12.7-5.1-24.9-14.1-33.9L494 110.1c-9-9-21.2-14.1-33.9-14.1H416V48c0-26.5-21.5-48-48-48H48C21.5 0 0 21.5 0 48v320c0 26.5 21.5 48 48 48h16c0 53 43 96 96 96s96-43 96-96h128c0 53 43 96 96 96s96-43 96-96h48c8.8 0 16-7.2 16-16v-32c0-8.8-7.2-16-16-16zM160 464c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm320 0c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm80-208H416V144h44.1l99.9 99.9V256z"></path></svg>			</div>
+		</div>
+						</div>
+		<div class="elementor-element elementor-element-4bb112b7 e-con-full hostinger-ai-card-content e-flex e-con e-child" data-id="4bb112b7" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-f262c7f elementor-widget elementor-widget-heading" data-id="f262c7f" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<h3 class="elementor-heading-title elementor-size-default">Dependable dispatch</h3>				</div>
+				<div class="elementor-element elementor-element-837065 elementor-widget elementor-widget-text-editor" data-id="837065" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
+									<p>Orders move through a straightforward checkout and ship on the timeline stated at purchase, with availability reflected live.</p>								</div>
+				</div>
+				</div>
+				</div>
+					</div>
+				</div>
+				</div>
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-2866fc28 e-con-full e-flex e-con e-parent" data-id="2866fc28" data-element_type="container" data-e-type="container" id="cta" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-7af9219a e-flex e-con-boxed e-con e-child" data-id="7af9219a" data-element_type="container" data-e-type="container">
+					<div class="e-con-inner">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-362e7070 e-con-full e-flex e-con e-child" data-id="362e7070" data-element_type="container" data-e-type="container">
+		<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-8c53553 e-con-full e-flex e-con e-child" data-id="8c53553" data-element_type="container" data-e-type="container">
+				<div class="elementor-element elementor-element-6a868b9e elementor-widget elementor-widget-heading" data-id="6a868b9e" data-element_type="widget" data-e-type="widget" data-widget_type="heading.default">
+					<h2 class="elementor-heading-title elementor-size-default">Find the item that fits your needs</h2>				</div>
+				<div class="elementor-element elementor-element-3b97ed41 elementor-widget elementor-widget-text-editor" data-id="3b97ed41" data-element_type="widget" data-e-type="widget" data-widget_type="text-editor.default">
+									<p>Browse the complete catalog, compare specifications, and check out when you are ready.</p>								</div>
+				<div class="elementor-element elementor-element-6235a8d6 elementor-widget elementor-widget-button" data-id="6235a8d6" data-element_type="widget" data-e-type="widget" data-widget_type="button.default">
+										<a class="elementor-button elementor-button-link elementor-size-sm" href="/product-category/shop">
+						<span class="elementor-button-content-wrapper">
+									<span class="elementor-button-text">Browse the catalog</span>
+					</span>
+					</a>
+								</div>
+				</div>
+				</div>
+					</div>
+				</div>
+				</div>
+		<div class="elementor-element elementor-element-0a2c234 e-con e-atomic-element e-flexbox-base e-default-div " data-id="0a2c234" data-element_type="e-flexbox" data-e-type="e-flexbox" data-interaction-id="0a2c234">
+    			<button class="e-button-base e-default-button" data-interaction-id="ae0613d">
+	Click here
+</button>
+		
+</div>
+<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-47a7570 e-flex e-con-boxed e-con e-parent" data-id="47a7570" data-element_type="container" data-e-type="container">
+					<div class="e-con-inner">
+				<div class="elementor-element elementor-element-9bc658d elementor-widget elementor-widget-n-accordion" data-id="9bc658d" data-element_type="widget" data-e-type="widget" data-settings="{&quot;default_state&quot;:&quot;expanded&quot;,&quot;max_items_expended&quot;:&quot;one&quot;,&quot;n_accordion_animation_duration&quot;:{&quot;unit&quot;:&quot;ms&quot;,&quot;size&quot;:400,&quot;sizes&quot;:[]}}" data-widget_type="nested-accordion.default">
+							<div class="e-n-accordion" aria-label="Accordion. Open links with Enter or Space, close with Escape, and navigate with Arrow Keys">
+						<details id="e-n-accordion-item-1630" class="e-n-accordion-item" open>
+				<summary class="e-n-accordion-item-title" data-accordion-index="1" tabindex="0" aria-expanded="true" aria-controls="e-n-accordion-item-1630" >
+					<span class='e-n-accordion-item-title-header'><div class="e-n-accordion-item-title-text"> Item #1 </div></span>
+							<span class='e-n-accordion-item-title-icon'>
+			<span class='e-opened' ><svg aria-hidden="true" class="e-font-icon-svg e-fas-minus" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M416 208H32c-17.67 0-32 14.33-32 32v32c0 17.67 14.33 32 32 32h384c17.67 0 32-14.33 32-32v-32c0-17.67-14.33-32-32-32z"></path></svg></span>
+			<span class='e-closed'><svg aria-hidden="true" class="e-font-icon-svg e-fas-plus" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M416 208H272V64c0-17.67-14.33-32-32-32h-32c-17.67 0-32 14.33-32 32v144H32c-17.67 0-32 14.33-32 32v32c0 17.67 14.33 32 32 32h144v144c0 17.67 14.33 32 32 32h32c17.67 0 32-14.33 32-32V304h144c17.67 0 32-14.33 32-32v-32c0-17.67-14.33-32-32-32z"></path></svg></span>
+		</span>
+
+						</summary>
+				<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-d4a1f2d e-con-full e-flex e-con e-child" role="region" aria-labelledby="e-n-accordion-item-1630" data-id="d4a1f2d" data-element_type="container" data-e-type="container">
+				</div>
+					</details>
+						<details id="e-n-accordion-item-1631" class="e-n-accordion-item" >
+				<summary class="e-n-accordion-item-title" data-accordion-index="2" tabindex="-1" aria-expanded="false" aria-controls="e-n-accordion-item-1631" >
+					<span class='e-n-accordion-item-title-header'><div class="e-n-accordion-item-title-text"> Item #2 </div></span>
+							<span class='e-n-accordion-item-title-icon'>
+			<span class='e-opened' ><svg aria-hidden="true" class="e-font-icon-svg e-fas-minus" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M416 208H32c-17.67 0-32 14.33-32 32v32c0 17.67 14.33 32 32 32h384c17.67 0 32-14.33 32-32v-32c0-17.67-14.33-32-32-32z"></path></svg></span>
+			<span class='e-closed'><svg aria-hidden="true" class="e-font-icon-svg e-fas-plus" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M416 208H272V64c0-17.67-14.33-32-32-32h-32c-17.67 0-32 14.33-32 32v144H32c-17.67 0-32 14.33-32 32v32c0 17.67 14.33 32 32 32h144v144c0 17.67 14.33 32 32 32h32c17.67 0 32-14.33 32-32V304h144c17.67 0 32-14.33 32-32v-32c0-17.67-14.33-32-32-32z"></path></svg></span>
+		</span>
+
+						</summary>
+				<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-a39afa2 e-con-full e-flex e-con e-child" role="region" aria-labelledby="e-n-accordion-item-1631" data-id="a39afa2" data-element_type="container" data-e-type="container">
+				</div>
+					</details>
+						<details id="e-n-accordion-item-1632" class="e-n-accordion-item" >
+				<summary class="e-n-accordion-item-title" data-accordion-index="3" tabindex="-1" aria-expanded="false" aria-controls="e-n-accordion-item-1632" >
+					<span class='e-n-accordion-item-title-header'><div class="e-n-accordion-item-title-text"> Item #3 </div></span>
+							<span class='e-n-accordion-item-title-icon'>
+			<span class='e-opened' ><svg aria-hidden="true" class="e-font-icon-svg e-fas-minus" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M416 208H32c-17.67 0-32 14.33-32 32v32c0 17.67 14.33 32 32 32h384c17.67 0 32-14.33 32-32v-32c0-17.67-14.33-32-32-32z"></path></svg></span>
+			<span class='e-closed'><svg aria-hidden="true" class="e-font-icon-svg e-fas-plus" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M416 208H272V64c0-17.67-14.33-32-32-32h-32c-17.67 0-32 14.33-32 32v144H32c-17.67 0-32 14.33-32 32v32c0 17.67 14.33 32 32 32h144v144c0 17.67 14.33 32 32 32h32c17.67 0 32-14.33 32-32V304h144c17.67 0 32-14.33 32-32v-32c0-17.67-14.33-32-32-32z"></path></svg></span>
+		</span>
+
+						</summary>
+				<div data-aos="fade-up" class="hostinger-elementor-aos elementor-element elementor-element-252a920 e-con-full e-flex e-con e-child" role="region" aria-labelledby="e-n-accordion-item-1632" data-id="252a920" data-element_type="container" data-e-type="container">
+				</div>
+					</details>
+					</div>
+						</div>
+					</div>
+				</div>
+				</div>
+		</div>
+</main>
+
+
+<footer class="site-footer wp-block-template-part">
+<div class="wp-block-group has-color-2-background-color has-background has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)">
+    <div class="wp-block-columns alignwide is-layout-flex wp-container-core-columns-is-layout-7094c525 wp-block-columns-is-layout-flex">
+        <div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow" style="flex-basis:33.34%">
+            <h3 class="wp-block-heading hostinger-locale has-large-font-size has-light-color has-text-color has-link-color wp-elements-4">
+                Menu</h3>
+            
+
+            <nav class="has-text-color has-light-color has-medium-font-size is-vertical hostinger-ai-site-navigation wp-block-navigation is-layout-flex wp-container-core-navigation-is-layout-55b6a12f wp-block-navigation-is-layout-flex" aria-label="Main menu 2"><ul class="wp-block-navigation__container has-text-color has-light-color has-medium-font-size is-vertical hostinger-ai-site-navigation wp-block-navigation"><li class="wp-block-navigation-item current-menu-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="https://infiknitapparel.in/" aria-current="page"><span class="wp-block-navigation-item__label">Home</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="https://infiknitapparel.in/product-category/shop/"><span class="wp-block-navigation-item__label">Shop</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="https://infiknitapparel.in/contact/"><span class="wp-block-navigation-item__label">Contact</span></a></li></ul></nav></div>
+        
+
+        
+        <div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow" style="flex-basis:33.34%">
+            <h3 class="wp-block-heading hostinger-locale has-light-color has-text-color has-link-color has-large-font-size wp-elements-5">
+                Contacts</h3>
+            
+
+            
+            <p class="has-light-color has-text-color has-link-color has-medium-font-size wp-elements-6 wp-block-paragraph"><a href="mailto:fiveelementsinternational@gmail.com">fiveelementsinternational@gmail.com</a><br><a href="tel:(+1) 23456789">(+1) 23456789</a></p>
+            
+
+            
+            <h3 class="wp-block-heading hostinger-locale has-light-color has-text-color has-link-color has-large-font-size wp-elements-7">
+                Socials</h3>
+            
+
+            
+            <ul class="wp-block-social-links has-icon-color is-style-logos-only is-layout-flex wp-container-core-social-links-is-layout-87452e7f wp-block-social-links-is-layout-flex"><li style="color:#ffffff" class="wp-social-link wp-social-link-facebook has-light-color wp-block-social-link"><a rel="noopener nofollow" target="_blank" href="https://facebook.com" class="wp-block-social-link-anchor"><svg width="24" height="24" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M12 2C6.5 2 2 6.5 2 12c0 5 3.7 9.1 8.4 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7C18.3 21.1 22 17 22 12c0-5.5-4.5-10-10-10z"></path></svg><span class="wp-block-social-link-label screen-reader-text">Facebook</span></a></li>
+
+                <li style="color:#ffffff" class="wp-social-link wp-social-link-instagram has-light-color wp-block-social-link"><a rel="noopener nofollow" target="_blank" href="https://instagram.com" class="wp-block-social-link-anchor"><svg width="24" height="24" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M12,4.622c2.403,0,2.688,0.009,3.637,0.052c0.877,0.04,1.354,0.187,1.671,0.31c0.42,0.163,0.72,0.358,1.035,0.673 c0.315,0.315,0.51,0.615,0.673,1.035c0.123,0.317,0.27,0.794,0.31,1.671c0.043,0.949,0.052,1.234,0.052,3.637 s-0.009,2.688-0.052,3.637c-0.04,0.877-0.187,1.354-0.31,1.671c-0.163,0.42-0.358,0.72-0.673,1.035 c-0.315,0.315-0.615,0.51-1.035,0.673c-0.317,0.123-0.794,0.27-1.671,0.31c-0.949,0.043-1.233,0.052-3.637,0.052 s-2.688-0.009-3.637-0.052c-0.877-0.04-1.354-0.187-1.671-0.31c-0.42-0.163-0.72-0.358-1.035-0.673 c-0.315-0.315-0.51-0.615-0.673-1.035c-0.123-0.317-0.27-0.794-0.31-1.671C4.631,14.688,4.622,14.403,4.622,12 s0.009-2.688,0.052-3.637c0.04-0.877,0.187-1.354,0.31-1.671c0.163-0.42,0.358-0.72,0.673-1.035 c0.315-0.315,0.615-0.51,1.035-0.673c0.317-0.123,0.794-0.27,1.671-0.31C9.312,4.631,9.597,4.622,12,4.622 M12,3 C9.556,3,9.249,3.01,8.289,3.054C7.331,3.098,6.677,3.25,6.105,3.472C5.513,3.702,5.011,4.01,4.511,4.511 c-0.5,0.5-0.808,1.002-1.038,1.594C3.25,6.677,3.098,7.331,3.054,8.289C3.01,9.249,3,9.556,3,12c0,2.444,0.01,2.751,0.054,3.711 c0.044,0.958,0.196,1.612,0.418,2.185c0.23,0.592,0.538,1.094,1.038,1.594c0.5,0.5,1.002,0.808,1.594,1.038 c0.572,0.222,1.227,0.375,2.185,0.418C9.249,20.99,9.556,21,12,21s2.751-0.01,3.711-0.054c0.958-0.044,1.612-0.196,2.185-0.418 c0.592-0.23,1.094-0.538,1.594-1.038c0.5-0.5,0.808-1.002,1.038-1.594c0.222-0.572,0.375-1.227,0.418-2.185 C20.99,14.751,21,14.444,21,12s-0.01-2.751-0.054-3.711c-0.044-0.958-0.196-1.612-0.418-2.185c-0.23-0.592-0.538-1.094-1.038-1.594 c-0.5-0.5-1.002-0.808-1.594-1.038c-0.572-0.222-1.227-0.375-2.185-0.418C14.751,3.01,14.444,3,12,3L12,3z M12,7.378 c-2.552,0-4.622,2.069-4.622,4.622S9.448,16.622,12,16.622s4.622-2.069,4.622-4.622S14.552,7.378,12,7.378z M12,15 c-1.657,0-3-1.343-3-3s1.343-3,3-3s3,1.343,3,3S13.657,15,12,15z M16.804,6.116c-0.596,0-1.08,0.484-1.08,1.08 s0.484,1.08,1.08,1.08c0.596,0,1.08-0.484,1.08-1.08S17.401,6.116,16.804,6.116z"></path></svg><span class="wp-block-social-link-label screen-reader-text">Instagram</span></a></li>
+
+                <li style="color:#ffffff" class="wp-social-link wp-social-link-tiktok has-light-color wp-block-social-link"><a rel="noopener nofollow" target="_blank" href="https://tiktok.com" class="wp-block-social-link-anchor"><svg width="24" height="24" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M16.708 0.027c1.745-0.027 3.48-0.011 5.213-0.027 0.105 2.041 0.839 4.12 2.333 5.563 1.491 1.479 3.6 2.156 5.652 2.385v5.369c-1.923-0.063-3.855-0.463-5.6-1.291-0.76-0.344-1.468-0.787-2.161-1.24-0.009 3.896 0.016 7.787-0.025 11.667-0.104 1.864-0.719 3.719-1.803 5.255-1.744 2.557-4.771 4.224-7.88 4.276-1.907 0.109-3.812-0.411-5.437-1.369-2.693-1.588-4.588-4.495-4.864-7.615-0.032-0.667-0.043-1.333-0.016-1.984 0.24-2.537 1.495-4.964 3.443-6.615 2.208-1.923 5.301-2.839 8.197-2.297 0.027 1.975-0.052 3.948-0.052 5.923-1.323-0.428-2.869-0.308-4.025 0.495-0.844 0.547-1.485 1.385-1.819 2.333-0.276 0.676-0.197 1.427-0.181 2.145 0.317 2.188 2.421 4.027 4.667 3.828 1.489-0.016 2.916-0.88 3.692-2.145 0.251-0.443 0.532-0.896 0.547-1.417 0.131-2.385 0.079-4.76 0.095-7.145 0.011-5.375-0.016-10.735 0.025-16.093z" /></svg><span class="wp-block-social-link-label screen-reader-text">TikTok</span></a></li>
+
+                </ul>
+            </div>
+        
+
+        
+        <div class="wp-block-column has-light-color is-layout-flow wp-block-column-is-layout-flow" style="flex-basis:33.33%">
+            <h3 class="wp-block-heading hostinger-locale has-light-color has-text-color has-link-color has-large-font-size wp-elements-8">
+                Subscribe to our newsletter</h3>
+            
+
+                    <div class="hostinger-reach-block-subscription-form-wrapper">
+
+            <form id="ai-theme-footer-form" class="hostinger-reach-block-subscription-form">
+                <input type="hidden" name="group" value="">
+                <input type="hidden" name="id" value="ai-theme-footer-form">
+                <input type="hidden" name="tags" value="">
+                <input type="hidden" name="metadata.plugin" value="hostinger-reach">
+
+                <div
+                    class="hostinger-reach-block-form-fields ">
+                    <div class="hostinger-reach-block-form-field">
+                        <label
+                            for="ai-theme-footer-form-email">Email                            <span class="required">*</span></label>
+                        <input type="email" id="ai-theme-footer-form-email" name="email" required>
+                    </div>
+
+                    
+                    
+                    <button
+                        type="submit"
+                        class="hostinger-reach-block-submit has-light-color has-color-3-background-color has-text-color has-background has-link-color">
+                        Subscribe                    </button>
+                </div>
+
+                <div class="reach-subscription-message" style="display: none;">
+                    <div class="reach-subscription-message__icon-success" style="display: none;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M21.0455 5.95463C21.4848 6.39397 21.4848 7.10628 21.0455 7.54562L11.5076 17.0835C10.9511 17.64 10.0489 17.64 9.49237 17.0835L5.2045 12.7956C4.76517 12.3563 4.76517 11.644 5.2045 11.2046C5.64384 10.7653 6.35616 10.7653 6.7955 11.2046L10.5 14.9091L19.4545 5.95463C19.8938 5.51529 20.6062 5.51529 21.0455 5.95463Z"
+                                fill="#18181A"/>
+                        </svg>
+                    </div>
+                    <div class="reach-subscription-message__icon-error" style="display: none;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path fill="#a10223" fill-rule="evenodd"
+                                    d="M11.279 4.721a.75.75 0 0 1 0 1.06L5.782 11.28a.75.75 0 0 1-1.06-1.06l5.496-5.498a.75.75 0 0 1 1.06 0"
+                                    clip-rule="evenodd"></path>
+                            <path fill="#a10223" fill-rule="evenodd"
+                                    d="M4.721 4.721a.75.75 0 0 0 0 1.06l5.497 5.498a.75.75 0 0 0 1.06-1.06L5.783 4.72a.75.75 0 0 0-1.06 0"
+                                    clip-rule="evenodd"></path>
+                            <path fill="#a10223" fill-rule="evenodd"
+                                    d="M8 1.75a6.25 6.25 0 1 0 0 12.5 6.25 6.25 0 0 0 0-12.5M.25 8a7.75 7.75 0 1 1 15.5 0A7.75 7.75 0 0 1 .25 8"
+                                    clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div class="reach-subscription-message__text">
+                        Subscription form is not available at the moment                    </div>
+                </div>
+            </form>
+        </div>
+        </div>
+        </div>
+    
+
+    
+    <div class="wp-block-group alignwide is-content-justification-center is-layout-flex wp-container-core-group-is-layout-93f66d02 wp-block-group-is-layout-flex" style="margin-top:var(--wp--preset--spacing--60);padding-top:0;padding-right:0;padding-bottom:0;padding-left:0">
+        <p class="has-text-align-center has-light-color has-text-color has-link-color has-small-font-size wp-elements-9 wp-block-paragraph">© 2026</p>
+        
+
+        <p class="has-text-align-center has-link-color wp-elements-10 wp-block-site-title has-text-color has-light-color has-small-font-size">WooCommerce</p>
+
+        
+        <p class="has-text-align-center has-light-color has-text-color has-link-color has-small-font-size wp-elements-11 wp-block-paragraph">All rights reserved.</p>
+        </div>
+    </div>
+
+</footer></div>
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/hostinger-ai-theme/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+			<script>
+				const registerAllyAction = () => {
+					if ( ! window?.ElementorProFrontendConfig || ! window?.elementorFrontend?.utils?.urlActions ) {
+						return;
+					}
+
+					elementorFrontend.utils.urlActions.addAction( 'allyWidget:open', () => {
+						if (window?.ea11yWidget?.widget?.open) {
+							return window.ea11yWidget.widget.isOpen()
+								? window.ea11yWidget.widget.close()
+								: window.ea11yWidget.widget.open();
+						}
+					} );
+				};
+
+				const waitingLimit = 30;
+				let retryCounter = 0;
+
+				const waitForElementorPro = () => {
+					return new Promise( ( resolve ) => {
+						const intervalId = setInterval( () => {
+							if ( retryCounter === waitingLimit ) {
+								resolve( null );
+							}
+
+							retryCounter++;
+
+							if ( window.elementorFrontend && window?.elementorFrontend?.utils?.urlActions ) {
+								clearInterval( intervalId );
+								resolve( window.elementorFrontend );
+							}
+								}, 100 ); // Check every 100 milliseconds for availability of elementorFrontend
+					});
+				};
+
+				waitForElementorPro().then( () => { registerAllyAction(); });
+			</script>
+			<script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="https://infiknitapparel.in/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module"></script>
+<script id="wp-script-module-data-@wordpress/interactivity" type="application/json">
+{"config":{"woocommerce":{"nonOptimisticProperties":[],"currency":{"code":"INR","precision":2,"symbol":"₹","symbolPosition":"left","decimalSeparator":".","thousandSeparator":",","priceFormat":"%1$s%2$s"},"locale":{"siteLocale":"en_US","userLocale":"en_US","weekdaysShort":["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]},"placeholderImgSrc":"https://infiknitapparel.in/wp-content/uploads/woocommerce-placeholder.avif"},"woocommerce/mini-cart":{"displayCartPriceIncludingTax":false,"onCartClickBehaviour":"open_drawer","checkoutUrl":"https://infiknitapparel.in/checkout-2/","buttonAriaLabelTemplate":"Number of items in the cart: %d"},"woocommerce/mini-cart-title-items-counter-block":{"itemsInCartTextTemplate":"(items: %d)"},"woocommerce/mini-cart-products-table-block":{"reduceQuantityLabel":"Reduce quantity of %s","increaseQuantityLabel":"Increase quantity of %s","quantityDescriptionLabel":"Quantity of %s in your cart.","removeFromCartLabel":"Remove %s from cart"}},"state":{"woocommerce":{"cart":{"items":[],"coupons":[],"fees":[],"totals":{"total_items":"0","total_items_tax":"0","total_fees":"0","total_fees_tax":"0","total_discount":"0","total_discount_tax":"0","total_shipping":null,"total_shipping_tax":null,"total_price":"0","total_tax":"0","tax_lines":[],"currency_code":"INR","currency_symbol":"₹","currency_minor_unit":2,"currency_decimal_separator":".","currency_thousand_separator":",","currency_prefix":"₹","currency_suffix":""},"shipping_address":{"first_name":"","last_name":"","company":"","address_1":"","address_2":"","city":"","state":"DL","postcode":"","country":"IN","phone":""},"billing_address":{"first_name":"","last_name":"","company":"","address_1":"","address_2":"","city":"","state":"DL","postcode":"","country":"IN","email":"","phone":""},"needs_payment":false,"needs_shipping":false,"payment_requirements":["products"],"has_calculated_shipping":false,"shipping_rates":[],"items_count":0,"items_weight":0,"cross_sells":[],"errors":[],"payment_methods":["razorpay"],"extensions":{}},"noticeId":"","restUrl":"https://infiknitapparel.in/wp-json/"},"woocommerce/mini-cart":{"isOpen":false,"totalItemsInCart":0,"shouldShowTaxLabel":false,"badgeIsVisible":false,"formattedSubtotal":"₹0.00","buttonAriaLabel":{},"productCountColor":"var(--wp--preset--color--color3)"},"woocommerce/mini-cart-title-items-counter-block":{"itemsInCartText":"(items: 0)"},"woocommerce/mini-cart-products-table-block":{"cartItem":{}},"woocommerce/mini-cart-footer-block":{"formattedSubtotal":"₹0.00"},"core/router":{"url":"https://infiknitapparel.in/"}},"derivedStateClosures":{"woocommerce/mini-cart":["state.buttonAriaLabel"]}}
+</script>
+			<script>
+				( () => {
+					const lazyloadRunObserver = () => {
+						const lazyloadBackgrounds = document.querySelectorAll( `.e-con.e-parent:not(.e-lazyloaded)` );
+						const lazyloadBackgroundObserver = new IntersectionObserver( ( entries ) => {
+							entries.forEach( ( entry ) => {
+								if ( entry.isIntersecting ) {
+									let lazyloadBackground = entry.target;
+									if( lazyloadBackground ) {
+										lazyloadBackground.classList.add( 'e-lazyloaded' );
+									}
+									lazyloadBackgroundObserver.unobserve( entry.target );
+								}
+							});
+						}, { rootMargin: '200px 0px 200px 0px' } );
+						lazyloadBackgrounds.forEach( ( lazyloadBackground ) => {
+							lazyloadBackgroundObserver.observe( lazyloadBackground );
+						} );
+					};
+					const events = [
+						'DOMContentLoaded',
+						'elementor/lazyload/observe',
+					];
+					events.forEach( ( event ) => {
+						document.addEventListener( event, lazyloadRunObserver );
+					} );
+				} )();
+			</script>
+						<div
+				class="wp-interactivity-router-loading-bar"
+				data-wp-interactive="core/router/private"
+				data-wp-class--start-animation="state.navigation.hasStarted"
+				data-wp-class--finish-animation="state.navigation.hasFinished"
+			></div>		<div
+			data-wp-interactive="woocommerce/mini-cart"
+			data-wp-router-region='{ "id": "woocommerce/mini-cart-overlay", "attachTo": "body" }'
+			data-wp-key="wc-mini-cart-overlay"
+			data-wp-on--click="actions.overlayCloseDrawer"
+			data-wp-on--keydown="actions.handleOverlayKeydown"
+			data-wp-watch="callbacks.focusFirstElement"
+			data-wp-class--wc-block-components-drawer__screen-overlay--with-slide-in="state.isOpen"
+			data-wp-class--wc-block-components-drawer__screen-overlay--is-hidden="!state.isOpen"
+			class="wc-block-components-drawer__screen-overlay wc-block-components-drawer__screen-overlay--with-slide-out wc-block-components-drawer__screen-overlay--is-hidden"
+		>
+			<div aria-hidden="true" aria-modal="false"
+				data-wp-bind--role="state.drawerRole"
+				data-wp-bind--aria-modal="state.isOpen"
+				data-wp-bind--aria-hidden="!state.isOpen"
+				data-wp-bind--tabindex="state.drawerTabIndex"
+				class="wc-block-mini-cart__drawer wc-block-components-drawer is-mobile"
+			>
+				<div class="wc-block-components-drawer__content">
+					<div class="wc-block-mini-cart__template-part">
+								<div data-block-name="woocommerce/mini-cart-contents" class="wp-block-woocommerce-mini-cart-contents" data-wp-interactive="woocommerce/mini-cart-contents" data-wp-style--background-color="woocommerce/mini-cart::state.contentsBackgroundColor">
+			<div class="wc-block-components-drawer__close-wrapper">
+				<button data-wp-on--click="woocommerce/mini-cart::actions.closeDrawer" class="wc-block-components-button wp-element-button wc-block-components-drawer__close contained" aria-label="Close" type="button">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+						<path d="M13 11.8l6.1-6.3-1-1-6.1 6.2-6.1-6.2-1 1 6.1 6.3-6.5 6.7 1 1 6.5-6.6 6.5 6.6 1-1z"></path>
+					</svg>
+				</button>
+			</div>
+					<div data-block-name="woocommerce/filled-mini-cart-contents-block" class="wp-block-woocommerce-filled-mini-cart-contents-block" data-wp-interactive="woocommerce/mini-cart" data-wp-context="woocommerce/store-notices::{&quot;notices&quot;:[]}" data-wp-bind--hidden="state.cartIsEmpty">
+			<div
+				class="wc-block-components-notices"
+				data-wp-interactive="woocommerce/store-notices"
+			><template
+					data-wp-each--notice="context.notices"
+					data-wp-each-key="context.notice.id"
+				>
+					<div
+						class="wc-block-components-notice-banner"
+						data-wp-class--is-error="state.isError"
+						data-wp-class--is-success="state.isSuccess"
+						data-wp-class--is-info="state.isInfo"
+						data-wp-class--is-dismissible="context.notice.dismissible"
+						data-wp-bind--role="state.role"
+						data-wp-watch="callbacks.injectIcon"
+					>
+						<div class="wc-block-components-notice-banner__content">
+							<span data-wp-init="callbacks.renderNoticeContent"></span>
+						</div>
+						<button
+							data-wp-bind--hidden="!context.notice.dismissible"
+							class="wc-block-components-button wp-element-button wc-block-components-notice-banner__dismiss contained"
+							aria-label="Dismiss this notice"
+							data-wp-on--click="actions.removeNotice"
+						>
+							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+								<path d="M13 11.8l6.1-6.3-1-1-6.1 6.2-6.1-6.2-1 1 6.1 6.3-6.5 6.7 1 1 6.5-6.6 6.5 6.6 1-1z" />
+							</svg>
+						</button>
+					</div>
+				</template>
+			</div>
+						<h2 data-block-name="woocommerce/mini-cart-title-block" class="wc-block-mini-cart__title wp-block-woocommerce-mini-cart-title-block">
+						<span data-block-name="woocommerce/mini-cart-title-label-block" class="wp-block-woocommerce-mini-cart-title-label-block">
+			Your cart		</span>
+				<span data-block-name="woocommerce/mini-cart-title-items-counter-block" class="wp-block-woocommerce-mini-cart-title-items-counter-block" data-wp-text="state.itemsInCartText" data-wp-interactive="woocommerce/mini-cart-title-items-counter-block">(items: 0)</span>
+					</h2>
+				<div data-block-name="woocommerce/mini-cart-items-block" class="wc-block-mini-cart__items wp-block-woocommerce-mini-cart-items-block" tabindex="-1">
+					<div data-block-name="woocommerce/mini-cart-products-table-block" class="wc-block-mini-cart__products-table wp-block-woocommerce-mini-cart-products-table-block" data-wp-interactive="woocommerce/mini-cart-products-table-block">
+			<table class="wc-block-cart-items wc-block-mini-cart-items" tabindex="-1">
+				<caption class="screen-reader-text">
+					<h2>
+						Products in cart					</h2>
+				</caption>
+				<thead>
+					<tr class="wc-block-cart-items__header">
+						<th class="wc-block-cart-items__header-image">
+							<span>Product</span>
+						</th>
+						<th class="wc-block-cart-items__header-product">
+							<span>Details</span>
+						</th>
+						<th class="wc-block-cart-items__header-total">
+							<span>Total</span>
+						</th>
+					</tr>
+				</thead>
+				<tbody>
+					<template
+						data-wp-each--cart-item="woocommerce::state.cart.items"
+						data-wp-each-key="state.cartItem.key"
+					>
+						<tr
+							class="wc-block-cart-items__row"
+							data-wp-bind--hidden="!state.cartItem.key"
+							data-wp-run="callbacks.filterCartItemClass"
+							tabindex="-1"
+						>
+							<td data-wp-context='{ "isImageHidden": false }' class="wc-block-cart-item__image" aria-hidden="true">
+								<img
+									data-wp-bind--hidden="!state.isProductHiddenFromCatalog"
+									data-wp-bind--src="state.itemThumbnail"
+									data-wp-bind--alt="state.cartItemName"
+									data-wp-bind--srcset="state.itemSrcset"
+									data-wp-bind--sizes="state.itemSizes"
+									data-wp-on--error="actions.hideImage"
+								>
+								<a data-wp-bind--hidden="state.isProductHiddenFromCatalog" data-wp-bind--href="state.cartItem.permalink" tabindex="-1">
+									<img
+										data-wp-bind--hidden="context.isImageHidden"
+										data-wp-bind--src="state.itemThumbnail"
+										data-wp-bind--alt="state.cartItemName"
+										data-wp-bind--srcset="state.itemSrcset"
+										data-wp-bind--sizes="state.itemSizes"
+										data-wp-on--error="actions.hideImage"
+									>
+								</a>
+							</td>
+							<td class="wc-block-cart-item__product">
+								<div class="wc-block-cart-item__wrap">
+									<span data-wp-bind--hidden="!state.isProductHiddenFromCatalog" data-wp-text="state.cartItemName" class="wc-block-components-product-name"></span>
+									<a data-wp-bind--hidden="state.isProductHiddenFromCatalog" data-wp-text="state.cartItemName" data-wp-bind--href="state.cartItem.permalink" class="wc-block-components-product-name"></a>
+									<div data-wp-bind--hidden="!state.cartItem.show_backorder_badge" class="wc-block-components-product-badge wc-block-components-product-backorder-badge">
+										Available on backorder									</div>
+									<div class="wc-block-cart-item__prices">
+										<span data-wp-bind--hidden="!state.cartItemHasDiscount" class="price wc-block-components-product-price">
+											<span data-wp-text="state.beforeItemPrice"></span>
+											<span class="screen-reader-text">
+												Previous price:											</span>
+											<del data-wp-text="state.priceWithoutDiscount" class="wc-block-components-product-price__regular notranslate" translate="no"></del>
+											<span class="screen-reader-text">
+												Discounted price:											</span>
+											<ins data-wp-text="state.itemPrice" class="wc-block-components-product-price__value is-discounted notranslate" translate="no"></ins>
+											<span data-wp-text="state.afterItemPrice"></span>
+										</span>
+										<span data-wp-bind--hidden="state.cartItemHasDiscount" class="price wc-block-components-product-price">
+											<span data-wp-text="state.beforeItemPrice"></span>
+											<span data-wp-text="state.itemPrice" class="wc-block-formatted-money-amount wc-block-components-formatted-money-amount wc-block-components-product-price__value notranslate" translate="no">
+											</span>
+											<span data-wp-text="state.afterItemPrice"></span>
+										</span>
+									</div>
+									<div class="wc-block-components-product-metadata">
+										<div data-wp-watch="callbacks.itemShortDescription" >
+											<div class="wc-block-components-product-metadata__description"></div>
+										</div>
+												<div
+			data-wp-context='{"dataProperty":"item_data"}'			class="wc-block-components-product-details"
+			data-wp-bind--hidden="state.shouldHideProductDetails"
+		>
+			<template
+				data-wp-each--item-data="state.cartItem.item_data"
+				data-wp-each-key="state.cartItemDataKey"
+			>
+						<span
+			data-wp-bind--hidden="state.cartItemDataAttrHidden"
+			data-wp-bind--class="state.cartItemDataAttr.className"
+		>
+					<span class="wc-block-components-product-details__name" data-wp-watch="callbacks.itemDataNameInnerHTML"></span>
+			<span class="wc-block-components-product-details__value" data-wp-watch="callbacks.itemDataValueInnerHTML"></span>
+					<span aria-hidden="true" data-wp-bind--hidden="state.isLastCartItemDataAttr"> / </span>
+		</span>
+					</template>
+		</div>
+														<div
+			data-wp-context='{"dataProperty":"variation"}'			class="wc-block-components-product-details"
+			data-wp-bind--hidden="state.shouldHideProductDetails"
+		>
+			<template
+				data-wp-each--item-data="state.cartItem.variation"
+				data-wp-each-key="state.cartItemDataKey"
+			>
+						<span
+			data-wp-bind--hidden="state.cartItemDataAttrHidden"
+			data-wp-bind--class="state.cartItemDataAttr.className"
+		>
+					<span class="wc-block-components-product-details__name" data-wp-text="state.cartItemDataAttr.name"></span>
+			<span class="wc-block-components-product-details__value" data-wp-text="state.cartItemDataAttr.value"></span>
+					<span aria-hidden="true" data-wp-bind--hidden="state.isLastCartItemDataAttr"> / </span>
+		</span>
+					</template>
+		</div>
+											</div>
+									<div class="wc-block-cart-item__quantity">
+										<div class="wc-block-components-quantity-selector" data-wp-bind--hidden="state.cartItem.sold_individually">
+											<button
+												data-wp-bind--disabled="state.minimumReached"
+												data-wp-on--click="actions.decrementQuantity"
+												data-wp-bind--aria-label="state.reduceQuantityLabel"
+												data-wp-bind--hidden="!state.cartItem.quantity_limits.editable"
+												class="wc-block-components-quantity-selector__button wc-block-components-quantity-selector__button--minus"
+											>
+												−
+											</button>
+											<input
+												data-wp-on--input="actions.overrideInvalidQuantity"
+												data-wp-on--change="actions.changeQuantity"
+												data-wp-bind--aria-label="state.quantityDescriptionLabel"
+												data-wp-bind--min="state.cartItem.quantity_limits.minimum"
+												data-wp-bind--max="state.cartItem.quantity_limits.maximum"
+												data-wp-bind--value="state.cartItem.quantity"
+												data-wp-bind--readonly="!state.cartItem.quantity_limits.editable"
+												class="wc-block-components-quantity-selector__input"
+												type="number"
+												step="1"
+											>
+											<button
+												data-wp-bind--disabled="state.maximumReached"
+												data-wp-on--click="actions.incrementQuantity"
+												data-wp-bind--aria-label="state.increaseQuantityLabel"
+												data-wp-bind--hidden="!state.cartItem.quantity_limits.editable"
+												class="wc-block-components-quantity-selector__button wc-block-components-quantity-selector__button--plus"
+											>
+												+
+											</button>
+										</div>
+										<button
+											data-wp-bind--hidden="!state.itemShowRemoveItemLink"
+											data-wp-on--click="actions.removeItemFromCart"
+											data-wp-bind--aria-label="state.removeFromCartLabel"
+											class="wc-block-cart-item__remove-link"
+										>
+											<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+												<path fill-rule="evenodd" clip-rule="evenodd" d="M12 5.5A2.25 2.25 0 0 0 9.878 7h4.244A2.251 2.251 0 0 0 12 5.5ZM12 4a3.751 3.751 0 0 0-3.675 3H5v1.5h1.27l.818 8.997a2.75 2.75 0 0 0 2.739 2.501h4.347a2.75 2.75 0 0 0 2.738-2.5L17.73 8.5H19V7h-3.325A3.751 3.751 0 0 0 12 4Zm4.224 4.5H7.776l.806 8.861a1.25 1.25 0 0 0 1.245 1.137h4.347a1.25 1.25 0 0 0 1.245-1.137l.805-8.861Z"/>
+											</svg>
+										</button>
+									</div>
+								</div>
+							</td>
+							<td class="wc-block-cart-item__total">
+								<div class="wc-block-cart-item__total-price-and-sale-badge-wrapper">
+									<span class="price wc-block-components-product-price">
+										<span data-wp-text="state.lineItemTotal" class="wc-block-formatted-money-amount wc-block-components-formatted-money-amount wc-block-components-product-price__value notranslate" translate="no">
+										</span>
+									</span>
+									<div
+										data-wp-bind--hidden="!state.cartItemHasDiscount"
+										class="wc-block-components-product-badge wc-block-components-sale-badge"
+									>
+									Save <span data-wp-text="state.lineItemDiscount" class="wc-block-formatted-money-amount wc-block-components-formatted-money-amount"></span>									</div>
+								</div>
+							</td>
+						</tr>
+					</template>
+				</tbody>
+			</table>
+		</div>
+				</div>
+				<div data-block-name="woocommerce/mini-cart-footer-block" class="wc-block-mini-cart__footer wp-block-woocommerce-mini-cart-footer-block" data-wp-interactive="woocommerce/mini-cart-footer-block">
+			<div class="wc-block-components-totals-item wc-block-mini-cart__footer-subtotal" data-wp-bind--aria-busy="woocommerce/mini-cart::state.isCartUpdating">
+				<span class="wc-block-components-totals-item__label">
+					Subtotal				</span>
+				<span data-wp-text="woocommerce/mini-cart::state.formattedSubtotal" data-wp-class--is-loading="woocommerce/mini-cart::state.isCartUpdating" data-wp-bind--aria-hidden="woocommerce/mini-cart::state.isCartUpdating" class="wc-block-formatted-money-amount wc-block-components-formatted-money-amount wc-block-components-totals-item__value notranslate">₹0.00</span>
+				<span class="screen-reader-text" hidden data-wp-bind--hidden="woocommerce/mini-cart::!state.isCartUpdating">
+					Updating				</span>
+				<div class="wc-block-components-totals-item__description">
+					Shipping and discounts calculated at checkout.				</div>
+			</div>
+			<div class="wc-block-mini-cart__footer-actions">
+						<a data-block-name="woocommerce/mini-cart-cart-button-block" class="wc-block-components-button wp-element-button wc-block-mini-cart__footer-cart is-style-outline wp-block-woocommerce-mini-cart-cart-button-block" href="https://infiknitapparel.in/cart-2/">
+			<div class="wc-block-components-button__text">
+				Cart			</div>
+		</a>
+				<a data-block-name="woocommerce/mini-cart-checkout-button-block" class="wc-block-components-button wp-element-button wc-block-mini-cart__footer-checkout wp-block-woocommerce-mini-cart-checkout-button-block" href="https://infiknitapparel.in/checkout-2/" data-wp-bind--aria-disabled="woocommerce/mini-cart::state.isCartUpdating" data-wp-on--click="woocommerce/mini-cart::actions.preventCheckoutWhileUpdating">
+			<div class="wc-block-components-button__text">
+				Checkout			</div>
+		</a>
+					</div>
+		</div>
+				</div>
+				<div aria-hidden="true" hidden data-block-name="woocommerce/empty-mini-cart-contents-block" class="wp-block-woocommerce-empty-mini-cart-contents-block" data-wp-bind--aria-hidden="!state.cartIsEmpty" data-wp-bind--hidden="!state.cartIsEmpty" data-wp-interactive="woocommerce/mini-cart">
+			<div class="wc-block-mini-cart__empty-cart-wrapper">
+				<h2 class="wp-block-heading has-text-align-center">Your cart is empty</h2>		<div data-block-name="woocommerce/mini-cart-shopping-button-block" class="wp-block-button has-text-align-center">
+			<a
+				href="https://infiknitapparel.in/shop/"
+				class="wp-block-button__link wp-element-button wc-block-mini-cart__shopping-button wp-block-woocommerce-mini-cart-shopping-button-block"			>Return to shop</a>
+		</div>
+					</div>
+		</div>
+				</div>
+		
+					</div>
+				</div>
+			</div>
+		</div>
+		<script id="wc-no-js">
+		(function () {
+			var c = document.body.className;
+			c = c.replace(/woocommerce-no-js/, 'woocommerce-js');
+			document.body.className = c;
+		})();
+		
+</script>
+<script id="wp-hooks-js" src="https://infiknitapparel.in/wp-includes/js/dist/hooks.min.js?ver=f0f188028580e8dc1255"></script>
+<script id="hostinger-reach-subscription-block-view-js-extra">
+var hostinger_reach_subscription_block_data = {"endpoint":"https://infiknitapparel.in/wp-json/hostinger-reach/v1/contact","nonce":"c20a79ee20","translations":{"thanks":"Thanks for subscribing.","error":"Something went wrong. Please try again."}};
+//# sourceURL=hostinger-reach-subscription-block-view-js-extra
+</script>
+<script id="hostinger-reach-subscription-block-view-js" src="https://infiknitapparel.in/wp-content/plugins/hostinger-reach/frontend/dist/blocks/subscription-view.js?ver=1794393471"></script>
+<script id="elementor-webpack-runtime-js" src="https://infiknitapparel.in/wp-content/plugins/elementor/assets/js/webpack.runtime.min.js?ver=4.3.6"></script>
+<script id="elementor-frontend-modules-js" src="https://infiknitapparel.in/wp-content/plugins/elementor/assets/js/frontend-modules.min.js?ver=4.3.6"></script>
+<script id="jquery-ui-core-js-before">
+jQuery.uiBackCompat = true;
+//# sourceURL=jquery-ui-core-js-before
+</script>
+<script id="jquery-ui-core-js" src="https://infiknitapparel.in/wp-includes/js/jquery/ui/core.min.js?ver=1.14.2"></script>
+<script id="elementor-frontend-js-before">
+var elementorFrontendConfig = {"environmentMode":{"edit":false,"wpPreview":false,"isScriptDebug":false},"i18n":{"shareOnFacebook":"Share on Facebook","shareOnX":"Share on X","pinIt":"Pin it","download":"Download","downloadImage":"Download image","fullscreen":"Fullscreen","zoom":"Zoom","share":"Share","playVideo":"Play Video","previous":"Previous","next":"Next","close":"Close","a11yCarouselPrevSlideMessage":"Previous slide","a11yCarouselNextSlideMessage":"Next slide","a11yCarouselFirstSlideMessage":"This is the first slide","a11yCarouselLastSlideMessage":"This is the last slide","a11yCarouselPaginationBulletMessage":"Go to slide"},"is_rtl":false,"breakpoints":{"xs":0,"sm":480,"md":768,"lg":1025,"xl":1440,"xxl":1600},"responsive":{"breakpoints":{"mobile":{"label":"Mobile Portrait","value":767,"default_value":767,"direction":"max","is_enabled":true},"mobile_extra":{"label":"Mobile Landscape","value":880,"default_value":880,"direction":"max","is_enabled":false},"tablet":{"label":"Tablet Portrait","value":1024,"default_value":1024,"direction":"max","is_enabled":true},"tablet_extra":{"label":"Tablet Landscape","value":1200,"default_value":1200,"direction":"max","is_enabled":false},"laptop":{"label":"Laptop","value":1366,"default_value":1366,"direction":"max","is_enabled":false},"widescreen":{"label":"Widescreen","value":2400,"default_value":2400,"direction":"min","is_enabled":false}},"hasCustomBreakpoints":false},"version":"4.3.6","is_static":false,"experimentalFeatures":{"e_font_icon_svg":true,"additional_custom_breakpoints":true,"container":true,"e_optimized_markup":true,"nested-elements":true,"e_atomic_elements":true,"e_opt_in_v4":true,"import-export-customization":true},"urls":{"assets":"https:\/\/infiknitapparel.in\/wp-content\/plugins\/elementor\/assets\/","ajaxurl":"https:\/\/infiknitapparel.in\/wp-admin\/admin-ajax.php","uploadUrl":"https:\/\/infiknitapparel.in\/wp-content\/uploads"},"nonces":{"floatingButtonsClickTracking":"00fe2248e8","atomicFormsSendForm":"a5d5851381"},"swiperClass":"swiper","settings":{"page":[],"editorPreferences":[]},"kit":{"active_breakpoints":["viewport_mobile","viewport_tablet"],"global_image_lightbox":"yes","lightbox_enable_counter":"yes","lightbox_enable_fullscreen":"yes","lightbox_enable_zoom":"yes","lightbox_enable_share":"yes","lightbox_title_src":"title","lightbox_description_src":"description"},"post":{"id":23,"title":"Home%20%E2%80%93%20Catalog%20goods%20with%20clear%20details%20and%20direct%20ordering.","excerpt":"","featuredImage":false}};
+//# sourceURL=elementor-frontend-js-before
+</script>
+<script id="elementor-frontend-js" src="https://infiknitapparel.in/wp-content/plugins/elementor/assets/js/frontend.min.js?ver=4.3.6"></script>
+<script id="angie-canvas-template-js-before">
+angieCanvasTemplateData = {"templateSlug":"angie-canvas"};
+//# sourceURL=angie-canvas-template-js-before
+</script>
+<script id="wp-i18n-js" src="https://infiknitapparel.in/wp-includes/js/dist/i18n.min.js?ver=1dfe7db3940c23ea9216"></script>
+<script id="wp-i18n-js-after">
+wp.i18n.setLocaleData( { 'text direction\u0004ltr': [ 'ltr' ] } );
+//# sourceURL=wp-i18n-js-after
+</script>
+<script id="underscore-js" src="https://infiknitapparel.in/wp-includes/js/underscore.min.js?ver=1.13.8"></script>
+<script id="wp-util-js-extra">
+var _wpUtilSettings = {"ajax":{"url":"/wp-admin/admin-ajax.php"}};
+//# sourceURL=wp-util-js-extra
+</script>
+<script id="wp-util-js" src="https://infiknitapparel.in/wp-includes/js/wp-util.min.js?ver=7.1.5"></script>
+<script id="banner-js-extra">
+var cookiezBannerSettings = {"isDevelopment":"","isRTL":"","language":"en","publicApiKey":"ecookiez-c5bd3969-4130-408e-92c6-6da768c423d0","url":"https://infiknitapparel.in","serviceUrl":"https://my.elementor.com/apps/api/v1/cookiez-consent","settings":{"templateType":"opt-in","onboardingCurrentStep":"step_three","bannerType":"banner","supportGcm":true,"isOnboardingCompleted":true},"content":[],"cookies":[{"id":"11","scan_id":"11","name":"__cf_bm","domain":"hostinger.com","duration":"1794","category":"functional","description":"Cloudflare's bot products identify and mitigate automated traffic to protect your site from bad bots. Cloudflare places the __cf_bm cookie on End User devices that access Customer sites that are protected by Bot Management or Bot Fight Mode. The __cf_bm cookie is necessary for the proper functioning of these bot solutions.","type":"scan","created_at":"2026-11-13 01:09:01","updated_at":"2026-11-13 01:09:01"},{"id":"19","scan_id":"11","name":"__cf_bm","domain":".hostinger.com","duration":"1795","category":"functional","description":"Cloudflare's bot products identify and mitigate automated traffic to protect your site from bad bots. Cloudflare places the __cf_bm cookie on End User devices that access Customer sites that are protected by Bot Management or Bot Fight Mode. The __cf_bm cookie is necessary for the proper functioning of these bot solutions.","type":"scan","created_at":"2026-11-13 01:09:01","updated_at":"2026-11-13 01:09:01"},{"id":"15","scan_id":"11","name":"sbjs_current","domain":".infiknitapparel.in","duration":null,"category":"analytics","description":"Traffic origin information for the visitor\u2019s current visit to your store","type":"scan","created_at":"2026-11-13 01:09:01","updated_at":"2026-11-13 01:09:01"},{"id":"13","scan_id":"11","name":"sbjs_current_add","domain":".infiknitapparel.in","duration":null,"category":"analytics","description":"Timestamp, referring URL, and entry page for your visitor\u2019s current visit to your store","type":"scan","created_at":"2026-11-13 01:09:01","updated_at":"2026-11-13 01:09:01"},{"id":"16","scan_id":"11","name":"sbjs_first","domain":".infiknitapparel.in","duration":null,"category":"analytics","description":"Traffic origin information for the visitor\u2019s first visit to your store (only applicable if the visitor returns before the session expires)","type":"scan","created_at":"2026-11-13 01:09:01","updated_at":"2026-11-13 01:09:01"},{"id":"14","scan_id":"11","name":"sbjs_first_add","domain":".infiknitapparel.in","duration":null,"category":"analytics","description":"Timestamp, referring URL, and entry page for your visitor\u2019s first visit to your store (only applicable if the visitor returns before the session expires)","type":"scan","created_at":"2026-11-13 01:09:01","updated_at":"2026-11-13 01:09:01"},{"id":"12","scan_id":"11","name":"sbjs_migrations","domain":".infiknitapparel.in","duration":null,"category":"analytics","description":"Technical data to help with migrations between different versions of the tracking feature","type":"scan","created_at":"2026-11-13 01:09:01","updated_at":"2026-11-13 01:09:01"},{"id":"18","scan_id":"11","name":"sbjs_session","domain":".infiknitapparel.in","duration":"1794","category":"analytics","description":"The number of page views in this session and the current page path","type":"scan","created_at":"2026-11-13 01:09:01","updated_at":"2026-11-13 01:09:01"},{"id":"17","scan_id":"11","name":"sbjs_udata","domain":".infiknitapparel.in","duration":null,"category":"analytics","description":"Information about the visitor\u2019s user agent, such as IP, the browser, and the device type","type":"scan","created_at":"2026-11-13 01:09:01","updated_at":"2026-11-13 01:09:01"}],"translations":{"cookiez":"Cookie Consent","cookies":"Cookies","close":"Close","cookie":"Cookie:","duration":"Duration:","description":"Description:","noCookiesInCategory":"No cookies currently in this category.","enableCategoryCookies":"Enable %s cookies","alwaysActive":"Always active"},"integrations":{"wpConsentApiActive":false,"siteKitConsentMode":false,"delegateGcmToSiteKit":false},"cookiesHash":"283a401a103d1c9d6c371da037e97d8f","geoEndpoint":"https://infiknitapparel.in/wp-json/cookiez/v1/banner/geo","wpRestNonce":"c20a79ee20"};
+//# sourceURL=banner-js-extra
+</script>
+<script id="banner-js" src="https://infiknitapparel.in/wp-content/plugins/cookiez/assets/build/banner.js?ver=6b562b9aa0a8cbe0378b"></script>
+<script id="banner-js-after">
+			(function() {
+				const registerCookiezPreferencesAction = () => {
+					if ( ! window?.ElementorProFrontendConfig || ! window?.elementorFrontend?.utils?.urlActions ) {
+						return;
+					}
+
+					elementorFrontend.utils.urlActions.addAction( 'cookiezBanner:openPreferences', () => {
+						window?.cookiezBanner?.screenManager?.openPreferences?.();
+					} );
+				};
+
+				const waitingLimit = 30;
+				let retryCounter = 0;
+
+				const waitForElementorPro = () => {
+					return new Promise( ( resolve ) => {
+						const intervalId = setInterval( () => {
+							if ( retryCounter === waitingLimit ) {
+								resolve( null );
+							}
+
+							retryCounter++;
+
+							if ( window.elementorFrontend && window?.elementorFrontend?.utils?.urlActions ) {
+								clearInterval( intervalId );
+								resolve( window.elementorFrontend );
+							}
+						}, 100 );
+					});
+				};
+
+				waitForElementorPro().then( () => { registerCookiezPreferencesAction(); } );
+			}());
+		
+//# sourceURL=banner-js-after
+</script>
+<script data-wp-strategy="defer" defer id="hostinger-reach-embed-js" src="https://cdn-reach.hostinger.com/js/embed.js"></script>
+<script id="ea11y-widget-js-extra">
+var ea11yWidget = {"iconSettings":{"style":{"icon":"person","size":"medium","color":"#2563eb"},"position":{"desktop":{"hidden":false,"enableExactPosition":false,"exactPosition":{"horizontal":{"direction":"right","value":10,"unit":"px"},"vertical":{"direction":"bottom","value":10,"unit":"px"}},"position":"bottom-right"},"mobile":{"hidden":false,"enableExactPosition":false,"exactPosition":{"horizontal":{"direction":"right","value":10,"unit":"px"},"vertical":{"direction":"bottom","value":10,"unit":"px"}},"position":"bottom-right"}}},"toolsSettings":{"bigger-text":{"enabled":true},"bigger-line-height":{"enabled":true},"text-align":{"enabled":true},"readable-font":{"enabled":true},"grayscale":{"enabled":true},"contrast":{"enabled":true},"page-structure":{"enabled":true},"sitemap":{"enabled":false,"url":"https://infiknitapparel.in/wp-sitemap.xml"},"reading-mask":{"enabled":true},"hide-images":{"enabled":true},"pause-animations":{"enabled":true},"highlight-links":{"enabled":true},"focus-outline":{"enabled":true},"screen-reader":{"enabled":false},"remove-elementor-label":{"enabled":false}},"accessibilityStatementURL":"","analytics":{"enabled":false,"url":null}};
+//# sourceURL=ea11y-widget-js-extra
+</script>
+<script id="ea11y-widget-js" src="https://cdn.elementor.com/a11y/widget.js?api_key=ea11y-58ee1b2a-b047-4387-aacb-7955fb212427&#038;ver=4.1.4"referrerPolicy="origin"></script>
+<script id="ea11y-remediation-module-chunk-lib-postcss-js" src="https://infiknitapparel.in/wp-content/plugins/pojo-accessibility/assets/build/lib-postcss.js?ver=dd3d6ae95e727956a431"></script>
+<script id="remediation-module-js" src="https://infiknitapparel.in/wp-content/plugins/pojo-accessibility/assets/build/remediation-module.js?ver=dd3d6ae95e727956a431"></script>
+<script id="hostinger-ai-scripts-js" src="https://infiknitapparel.in/wp-content/themes/hostinger-ai-theme/assets/js/front-scripts.min.js?ver=2.1.16"></script>
+<script id="sourcebuster-js-js" src="https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/js/sourcebuster/sourcebuster.min.js?ver=11.3.1"></script>
+<script id="wc-order-attribution-js-extra">
+var wc_order_attribution = {"params":{"lifetime":1.0e-5,"session":30,"base64":false,"ajaxurl":"https://infiknitapparel.in/wp-admin/admin-ajax.php","prefix":"wc_order_attribution_","allowTracking":true},"fields":{"source_type":"current.typ","referrer":"current_add.rf","utm_campaign":"current.cmp","utm_source":"current.src","utm_medium":"current.mdm","utm_content":"current.cnt","utm_id":"current.id","utm_term":"current.trm","utm_source_platform":"current.plt","utm_creative_format":"current.fmt","utm_marketing_tactic":"current.tct","session_entry":"current_add.ep","session_start_time":"current_add.fd","session_pages":"session.pgs","session_count":"udata.vst","user_agent":"udata.uag"}};
+//# sourceURL=wc-order-attribution-js-extra
+</script>
+<script data-cc-category="analytics" data-cc-mode="until_consent" data-cc-src="https://infiknitapparel.in/wp-content/plugins/woocommerce/assets/js/frontend/order-attribution.min.js?ver=11.3.1" type="text/plain" id="wc-order-attribution-js" ></script>
+<script id="wp-emoji-settings" type="application/json">
+{"baseUrl":"https://s.w.org/images/core/emoji/17.0.2/72x72/","ext":".png","svgUrl":"https://s.w.org/images/core/emoji/17.0.2/svg/","svgExt":".svg","source":{"concatemoji":"https://infiknitapparel.in/wp-includes/js/wp-emoji-release.min.js?ver=7.1.5"}}
+</script>
+<script type="module">
+/*! This file is auto-generated */
+var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const r=JSON.parse(t.text),s=(window._wpemojiSettings=r,"wpEmojiSettingsSupports"),o=["flag","emoji"];function i(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function c(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function p(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\u1fac8")}return!1}function f(e,t,n,r){let a;const s=(a="undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0}),o=(s.textBaseline="top",s.font="600 32px Arial",{});return e.forEach(e=>{o[e]=t(s,e,n,r)}),o}function a(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}r.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{let n=function(){try{var e=JSON.parse(sessionStorage.getItem(s));if("object"==typeof e&&"number"==typeof e.timestamp&&(new Date).valueOf()<e.timestamp+604800&&"object"==typeof e.supportTests)return e.supportTests}catch(e){}return null}();if(!n){if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&URL.createObjectURL&&"undefined"!=typeof Blob)try{var e="postMessage("+f.toString()+"("+[JSON.stringify(o),u.toString(),c.toString(),p.toString()].join(",")+"));",r=new Blob([e],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{i(n=e.data),a.terminate(),t(n)})}catch(e){}i(n=f(o,u,c,p))}t(n)}).then(e=>{for(const n in e)r.supports[n]=e[n],r.supports.everything=r.supports.everything&&r.supports[n],"flag"!==n&&(r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&r.supports[n]);var t;r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&!r.supports.flag,r.supports.everything||((t=r.source||{}).concatemoji?a(t.concatemoji):t.wpemoji&&t.twemoji&&(a(t.twemoji),a(t.wpemoji)))});
+//# sourceURL=https://infiknitapparel.in/wp-includes/js/wp-emoji-loader.min.js
+</script>
+<div style="position:absolute;margin:-1px;padding:0;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);border:0;word-wrap:normal !important;"><p id="a11y-speak-intro-text" class="a11y-speak-intro-text" hidden>Notifications</p><div id="a11y-speak-assertive" class="a11y-speak-region" aria-live="assertive" aria-relevant="additions text" aria-atomic="true"></div><div id="a11y-speak-polite" class="a11y-speak-region" aria-live="polite" aria-relevant="additions text" aria-atomic="true"></div></div></body>
+</html>
