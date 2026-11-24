@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@infiknit/database';
-import { loginSchema } from '@infiknit/shared';
+import crypto from 'crypto';
 import bcrypt from 'bcrypt';
+import { prisma } from '@infiknit/database';
+import { loginSchema, signAccessToken, signRefreshToken, isAccountLocked, UserSession } from '@infiknit/shared';
+import { setAuthCookies } from '@/lib/auth/cookies';
 
 export async function POST(req: NextRequest) {
   try {
@@ -46,10 +48,52 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Check account lockout
+    if (isAccountLocked(user.lockoutUntil)) {
+      const lockMinutesRemaining = Math.ceil(
+        (new Date(user.lockoutUntil!).getTime() - Date.now()) / (60 * 1000)
+      );
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Account is temporarily locked due to multiple failed login attempts. Please try again in ${lockMinutesRemaining} minute(s).`
+        },
+        { status: 429 }
+      );
+    }
+
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
+      const newAttempts = user.failedLoginAttempts + 1;
+      const shouldLock = newAttempts >= 5;
+      const lockoutUntil = shouldLock
+        ? new Date(Date.now() + 15 * 60 * 1000) // 15 min lock
+        : null;
+
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          failedLoginAttempts: newAttempts,
+          lockoutUntil
+        }
+      });
+
+      if (shouldLock) {
+        return NextResponse.json(
+          {
+            success: false,
+            error:
+              'Too many failed login attempts. Your account has been temporarily locked for 15 minutes.'
+          },
+          { status: 429 }
+        );
+      }
+
       return NextResponse.json(
-        { success: false, error: 'Invalid email or password.' },
+        {
+          success: false,
+          error: `Invalid email or password. Attempt ${newAttempts} of 5 before lockout.`
+        },
         { status: 401 }
       );
     }
@@ -82,12 +126,46 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const primaryRole = user.userRoles[0]?.role.name || 'CUSTOMER_BUYER';
+    // Reset failed attempts on successful password check
+    if (user.failedLoginAttempts > 0 || user.lockoutUntil) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          failedLoginAttempts: 0,
+          lockoutUntil: null
+        }
+      });
+    }
+
+    const primaryRole = (user.userRoles[0]?.role.name || 'CUSTOMER_BUYER') as any;
     const permissions = user.userRoles.flatMap(ur =>
       ur.role.permissions.map(rp => rp.permission.slug)
     );
 
-    return NextResponse.json({
+    const sessionPayload: UserSession = {
+      userId: user.id,
+      email: user.email,
+      fullName: user.fullName,
+      role: primaryRole,
+      permissions,
+      businessId: user.business?.id || null,
+      businessName: user.business?.companyName || null,
+      businessApproved: user.business ? user.business.verificationStatus === 'APPROVED' : true
+    };
+
+    // Generate JWT access token (15 mins) and refresh token (7 days)
+    const accessToken = await signAccessToken(sessionPayload, undefined, '15m');
+    const tokenId = crypto.randomUUID();
+    const refreshToken = await signRefreshToken({ userId: user.id, tokenId }, undefined, '7d');
+
+    // Store hash of refresh token
+    const refreshTokenHash = crypto.createHash('sha256').update(refreshToken).digest('hex');
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { refreshTokenHash }
+    });
+
+    const response = NextResponse.json({
       success: true,
       message: 'Login successful.',
       data: {
@@ -105,6 +183,11 @@ export async function POST(req: NextRequest) {
           : null
       }
     });
+
+    // Set secure HTTP-only cookies
+    setAuthCookies(response, accessToken, refreshToken);
+
+    return response;
   } catch (error) {
     console.error('Login error:', error);
     return NextResponse.json(

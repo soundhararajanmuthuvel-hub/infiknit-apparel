@@ -67,6 +67,19 @@ describe('Phase 2: Public Website & Core APIs', () => {
   });
 
   it('registers a new business as PENDING_APPROVAL and blocks login until approved', async () => {
+    // Clean up if existing
+    const existing = await prisma.user.findUnique({
+      where: { email: 'karan@zenithapparel.in' },
+      include: { business: true }
+    });
+    if (existing) {
+      if (existing.businessId) {
+        await prisma.business.delete({ where: { id: existing.businessId } });
+      } else {
+        await prisma.user.delete({ where: { id: existing.id } });
+      }
+    }
+
     const testReg = {
       companyName: 'Zenith Apparel LLP',
       gstin: '33AABCT1234Z1ZA',
