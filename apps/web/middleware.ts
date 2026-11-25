@@ -29,30 +29,27 @@ export async function middleware(req: NextRequest) {
     const origin = req.headers.get('origin');
     const referer = req.headers.get('referer');
     const host = req.headers.get('host');
+    const hostName = host?.split(':')[0].toLowerCase();
 
+    // Check if request carries an authenticated session cookie
+    const hasAuthCookie = Boolean(
+      req.cookies.get('infiknit_access_token')?.value ||
+      req.cookies.get('infiknit_refresh_token')?.value ||
+      req.headers.get('cookie')?.includes('infiknit_access_token')
+    );
+
+    // Allowed local/host hostnames
+    const allowedHosts = [
+      'localhost',
+      '127.0.0.1',
+      '::1',
+      hostName
+    ].filter(Boolean) as string[];
+
+    let originHost: string | null = null;
     if (origin) {
       try {
-        const originUrl = new URL(origin);
-        const hostName = host?.split(':')[0].toLowerCase();
-        const originHostName = originUrl.hostname.toLowerCase();
-
-        // Allowed local/host hostnames
-        const allowedHosts = [
-          'localhost',
-          '127.0.0.1',
-          '::1',
-          hostName
-        ].filter(Boolean);
-
-        if (!allowedHosts.includes(originHostName)) {
-          return NextResponse.json(
-            {
-              success: false,
-              error: 'Cross-Origin Request Blocked: CSRF validation failed.'
-            },
-            { status: 403 }
-          );
-        }
+        originHost = new URL(origin).hostname.toLowerCase();
       } catch {
         return NextResponse.json(
           {
@@ -62,30 +59,13 @@ export async function middleware(req: NextRequest) {
           { status: 403 }
         );
       }
-    } else if (referer) {
+    }
+
+    let refererHost: string | null = null;
+    if (referer) {
       try {
-        const refererUrl = new URL(referer);
-        const hostName = host?.split(':')[0].toLowerCase();
-        const refererHostName = refererUrl.hostname.toLowerCase();
-
-        const allowedHosts = [
-          'localhost',
-          '127.0.0.1',
-          '::1',
-          hostName
-        ].filter(Boolean);
-
-        if (!allowedHosts.includes(refererHostName)) {
-          return NextResponse.json(
-            {
-              success: false,
-              error: 'Cross-Origin Request Blocked: CSRF validation failed.'
-            },
-            { status: 403 }
-          );
-        }
+        refererHost = new URL(referer).hostname.toLowerCase();
       } catch {
-        // Invalid referer format
         return NextResponse.json(
           {
             success: false,
@@ -95,11 +75,48 @@ export async function middleware(req: NextRequest) {
         );
       }
     }
+
+    // A. If Origin is provided, it must match allowed hosts
+    if (originHost && !allowedHosts.includes(originHost)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Cross-Origin Request Blocked: CSRF validation failed.'
+        },
+        { status: 403 }
+      );
+    }
+
+    // B. If Referer is provided, it must match allowed hosts
+    if (refererHost && !allowedHosts.includes(refererHost)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Cross-Origin Request Blocked: CSRF validation failed.'
+        },
+        { status: 403 }
+      );
+    }
+
+    // C. Mandatory Guard: Block ANY mutating cookie-authenticated request that lacks a same-site Origin/Referer
+    if (hasAuthCookie) {
+      const isOriginValid = originHost && allowedHosts.includes(originHost);
+      const isRefererValid = refererHost && allowedHosts.includes(refererHost);
+
+      if (!isOriginValid && !isRefererValid) {
+        return NextResponse.json(
+          {
+            success: false,
+            error:
+              'CSRF validation failed: Cookie-authenticated mutations require a valid same-site Origin or Referer header.'
+          },
+          { status: 403 }
+        );
+      }
+    }
   }
 
-  // 2. Per-IP Rate Limiting
-  const isExplicitRateLimitTest = req.headers.get('x-test-ratelimit') === 'true';
-
+  // 2. Per-IP Rate Limiting (Ordinary Traffic - Resets on Process Restart)
   const ip =
     req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
     req.headers.get('x-real-ip') ||
@@ -108,7 +125,7 @@ export async function middleware(req: NextRequest) {
   const isLocalhost = ip === '127.0.0.1' || ip === '::1' || ip === 'localhost';
   const isAuthRoute = pathname.startsWith('/api/v1/auth/');
   const rateLimitKey = `${ip}:${isAuthRoute ? 'auth' : 'general'}`;
-  const maxRequests = isExplicitRateLimitTest ? 5 : (isLocalhost ? 2000 : (isAuthRoute ? 10 : 100));
+  const maxRequests = isLocalhost ? 1000 : (isAuthRoute ? 10 : 100);
   const windowMs = 60 * 1000;
 
   const now = Date.now();
