@@ -1,11 +1,62 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { prisma } from '@infiknit/database';
+import bcrypt from 'bcrypt';
 import {
   paymentSettingsSchema,
   UPI_ID_REGEX
 } from '../src/index';
 
 describe('Phase 7: Admin Dashboard, Order Management & Payment Settings (Addendum A: UPI QR Only)', () => {
+  let testUserId = '';
+  let testBusinessId = '';
+  const testCustomerEmail = 'test_phase7_customer@knittech.in';
+  const testCustomerPassword = 'TestPassword123!';
+
+  beforeAll(async () => {
+    const customerRole = await prisma.role.findUnique({ where: { name: 'CUSTOMER_ADMIN' } });
+    const biz = await prisma.business.create({
+      data: {
+        companyName: 'Phase 7 Test Business Ltd',
+        businessType: 'PRIVATE_LIMITED',
+        addressLine1: 'Test Address',
+        city: 'Tirupur',
+        state: 'Tamil Nadu',
+        postalCode: '641601',
+        country: 'India',
+        verificationStatus: 'APPROVED',
+        verifiedAt: new Date()
+      }
+    });
+    testBusinessId = biz.id;
+
+    const pwHash = await bcrypt.hash(testCustomerPassword, 10);
+    const user = await prisma.user.create({
+      data: {
+        email: testCustomerEmail,
+        passwordHash: pwHash,
+        fullName: 'Phase 7 Customer Admin',
+        phone: '+919876543292',
+        businessId: biz.id,
+        isActive: true,
+        isEmailVerified: true
+      }
+    });
+    testUserId = user.id;
+
+    if (customerRole) {
+      await prisma.userRole.create({
+        data: { userId: user.id, roleId: customerRole.id }
+      });
+    }
+  });
+
+  afterAll(async () => {
+    try {
+      await prisma.userRole.deleteMany({ where: { userId: testUserId } });
+      await prisma.user.deleteMany({ where: { id: testUserId } });
+      await prisma.business.deleteMany({ where: { id: testBusinessId } });
+    } catch {}
+  });
   describe('1. Payment Settings Schema & Percentage Validation', () => {
     it('rejects payment settings when advance and balance percentages do not sum to 100', () => {
       const invalid = {
@@ -79,8 +130,8 @@ describe('Phase 7: Admin Dashboard, Order Management & Payment Settings (Addendu
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: 'contact@apexretail.in',
-          password: 'ApexPassword123!'
+          email: testCustomerEmail,
+          password: testCustomerPassword
         })
       });
 
@@ -102,10 +153,26 @@ describe('Phase 7: Admin Dashboard, Order Management & Payment Settings (Addendu
       // Ensure an active order exists for overview testing
       const count = await prisma.order.count();
       if (count === 0) {
+        let testBiz = await prisma.business.findFirst();
+        if (!testBiz) {
+          testBiz = await prisma.business.create({
+            data: {
+              companyName: 'Test Operations Business',
+              businessType: 'PRIVATE_LIMITED',
+              addressLine1: 'Test Address',
+              city: 'Tirupur',
+              state: 'Tamil Nadu',
+              postalCode: '641601',
+              country: 'India',
+              verificationStatus: 'APPROVED'
+            }
+          });
+        }
+
         await prisma.order.create({
           data: {
             orderNumber: 'ORD-2026-TEST01',
-            businessId: 'apex-retail-garments-seed-id',
+            businessId: testBiz.id,
             catalogueType: 'SAMPLE',
             orderStatus: 'ORDER_RECEIVED',
             paymentStatus: 'UNPAID',

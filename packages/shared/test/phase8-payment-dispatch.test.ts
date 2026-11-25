@@ -1,10 +1,15 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { prisma } from '@infiknit/database';
+import bcrypt from 'bcrypt';
 
 describe('Phase 8: Invoicing, UPI Payment Verification and Dispatch Management (Addendum A)', () => {
   let adminCookie = '';
   let customerCookie = '';
   let otherCustomerCookie = '';
   let customerBusinessId = '';
+  let otherBusinessId = '';
+  let testUserId = '';
+  let otherUserId = '';
   let orderId = '';
   let orderNumber = '';
   let invoiceId = '';
@@ -14,6 +19,115 @@ describe('Phase 8: Invoicing, UPI Payment Verification and Dispatch Management (
   let grandTotal = 0;
   let advancePaymentId = '';
   let balancePaymentId = '';
+
+  const testCustomerEmail = 'test_phase8_customer@knittech.in';
+  const otherCustomerEmail = 'test_phase8_other@knittech.in';
+  const testPassword = 'TestPassword123!';
+
+  beforeAll(async () => {
+    // 1. Create primary test business and customer user
+    const customerRole = await prisma.role.findUnique({ where: { name: 'CUSTOMER_ADMIN' } });
+
+    const biz1 = await prisma.business.create({
+      data: {
+        companyName: 'Phase 8 Test Garments Ltd',
+        businessType: 'PRIVATE_LIMITED',
+        addressLine1: '12 Tirupur Garment Park',
+        city: 'Tirupur',
+        state: 'Tamil Nadu',
+        postalCode: '641601',
+        country: 'India',
+        verificationStatus: 'APPROVED',
+        verifiedAt: new Date()
+      }
+    });
+    customerBusinessId = biz1.id;
+
+    const pwHash = await bcrypt.hash(testPassword, 10);
+    const user1 = await prisma.user.create({
+      data: {
+        email: testCustomerEmail,
+        passwordHash: pwHash,
+        fullName: 'Phase 8 Customer Admin',
+        phone: '+919876543290',
+        businessId: biz1.id,
+        isActive: true,
+        isEmailVerified: true
+      }
+    });
+    testUserId = user1.id;
+
+    if (customerRole) {
+      await prisma.userRole.create({
+        data: { userId: user1.id, roleId: customerRole.id }
+      });
+    }
+
+    // 2. Create second test customer for Anti-IDOR checks
+    const biz2 = await prisma.business.create({
+      data: {
+        companyName: 'Phase 8 Competitor Ltd',
+        businessType: 'PRIVATE_LIMITED',
+        addressLine1: '88 Textile Road',
+        city: 'Coimbatore',
+        state: 'Tamil Nadu',
+        postalCode: '641001',
+        country: 'India',
+        verificationStatus: 'APPROVED',
+        verifiedAt: new Date()
+      }
+    });
+    otherBusinessId = biz2.id;
+
+    const user2 = await prisma.user.create({
+      data: {
+        email: otherCustomerEmail,
+        passwordHash: pwHash,
+        fullName: 'Phase 8 Competitor Admin',
+        phone: '+919876543291',
+        businessId: biz2.id,
+        isActive: true,
+        isEmailVerified: true
+      }
+    });
+    otherUserId = user2.id;
+
+    if (customerRole) {
+      await prisma.userRole.create({
+        data: { userId: user2.id, roleId: customerRole.id }
+      });
+    }
+
+    // 3. Ensure Payment Settings has payee name and UPI ID configured
+    await prisma.websiteSetting.upsert({
+      where: { key: 'PAYEE_NAME' },
+      update: { value: 'InfiKnit Apparel Private Limited' },
+      create: { key: 'PAYEE_NAME', value: 'InfiKnit Apparel Private Limited' }
+    });
+    await prisma.websiteSetting.upsert({
+      where: { key: 'UPI_ID' },
+      update: { value: 'infiknit@upi' },
+      create: { key: 'UPI_ID', value: 'infiknit@upi' }
+    });
+  });
+
+  afterAll(async () => {
+    // Clean up test data created during this suite
+    try {
+      await prisma.payment.deleteMany({ where: { businessId: { in: [customerBusinessId, otherBusinessId] } } });
+      await prisma.invoice.deleteMany({ where: { businessId: { in: [customerBusinessId, otherBusinessId] } } });
+      await prisma.orderStatusHistory.deleteMany({ where: { order: { businessId: { in: [customerBusinessId, otherBusinessId] } } } });
+      await prisma.orderItem.deleteMany({ where: { order: { businessId: { in: [customerBusinessId, otherBusinessId] } } } });
+      await prisma.order.deleteMany({ where: { businessId: { in: [customerBusinessId, otherBusinessId] } } });
+      await prisma.userRole.deleteMany({ where: { userId: { in: [testUserId, otherUserId] } } });
+      await prisma.user.deleteMany({ where: { id: { in: [testUserId, otherUserId] } } });
+      await prisma.business.deleteMany({ where: { id: { in: [customerBusinessId, otherBusinessId] } } });
+      await prisma.websiteSetting.updateMany({
+        where: { key: { in: ['PAYEE_NAME', 'UPI_ID'] } },
+        data: { value: '' }
+      });
+    } catch {}
+  });
 
   // Valid 400x400 PNG header fixture
   const pngHeader = Buffer.from([
@@ -46,13 +160,13 @@ describe('Phase 8: Invoicing, UPI Payment Verification and Dispatch Management (
         .join('; ');
     });
 
-    it('authenticates Customer (Apex Retail Garments Ltd)', async () => {
+    it('authenticates Customer', async () => {
       const res = await fetch('http://localhost:3001/api/v1/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: 'contact@apexretail.in',
-          password: 'ApexPassword123!'
+          email: testCustomerEmail,
+          password: testPassword
         })
       });
 
@@ -74,13 +188,12 @@ describe('Phase 8: Invoicing, UPI Payment Verification and Dispatch Management (
     });
 
     it('authenticates a second Customer for Anti-IDOR testing', async () => {
-      // Find or create another approved business customer
       const res = await fetch('http://localhost:3001/api/v1/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: 'admin@zenithcorp.in',
-          password: 'ZenithPassword123!'
+          email: otherCustomerEmail,
+          password: testPassword
         })
       });
 
