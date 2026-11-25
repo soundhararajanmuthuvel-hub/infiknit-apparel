@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const typeParam = searchParams.get('type')?.toUpperCase();
+    const typeParam = (searchParams.get('type') || searchParams.get('catalogueType'))?.toUpperCase();
 
     if (typeParam && typeParam !== 'SAMPLE' && typeParam !== 'BULK') {
       return NextResponse.json(

@@ -1,16 +1,28 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
+import { Modal } from '@/components/ui/Modal';
+import { Input } from '@/components/ui/Input';
 import {
   formatINR,
   validateSampleQuantity,
   validateBulkQuantity,
   calculateProductCartPricing
 } from '@infiknit/shared';
-import { CheckCircle2, AlertTriangle, ArrowRight, ShieldAlert, CreditCard } from 'lucide-react';
+import {
+  CheckCircle2,
+  AlertTriangle,
+  ArrowRight,
+  ShieldAlert,
+  CreditCard,
+  PackageCheck,
+  Building2,
+  MapPin
+} from 'lucide-react';
 
 interface Variant {
   id: string;
@@ -39,8 +51,13 @@ interface ProductConfiguratorProps {
 }
 
 export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ product }) => {
+  const router = useRouter();
   const isSample = product.catalogueType === 'SAMPLE';
   const targetQuantity = isSample ? 50 : 500;
+
+  // Authentication & Business approval state
+  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [isApproved, setIsApproved] = useState<boolean>(false);
 
   // Initialize breakdown matrix with sizes and colors
   const sizes = [...new Set(product.variants.map((v) => v.size))];
@@ -55,6 +72,37 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
     });
     return init;
   });
+
+  // Order Placement Modal state
+  const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const [shippingAddressLine1, setShippingAddressLine1] = useState('');
+  const [shippingAddressLine2, setShippingAddressLine2] = useState('');
+  const [shippingCity, setShippingCity] = useState('');
+  const [shippingState, setShippingState] = useState('');
+  const [shippingPostalCode, setShippingPostalCode] = useState('');
+  const [orderNotes, setOrderNotes] = useState('');
+
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const res = await fetch('/api/v1/auth/me');
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data) {
+            setCurrentUser(json.data);
+            if (json.data.business?.verificationStatus === 'APPROVED') {
+              setIsApproved(true);
+            }
+          }
+        }
+      } catch (err) {
+        // Not authenticated
+      }
+    }
+    checkAuth();
+  }, []);
 
   const handleQtyChange = (size: string, color: string, value: string) => {
     const parsed = parseInt(value, 10);
@@ -93,6 +141,54 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
     })),
     pricingItems
   );
+
+  const handlePlaceOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validation.isValid) return;
+
+    setIsSubmittingOrder(true);
+    setOrderError(null);
+
+    // Filter items with quantity > 0
+    const items = Object.entries(quantities)
+      .filter(([_, qty]) => qty > 0)
+      .map(([key, qty]) => {
+        const [size, color] = key.split('_');
+        return { size, color, quantity: qty };
+      });
+
+    try {
+      const res = await fetch('/api/v1/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          catalogueType: product.catalogueType,
+          productId: product.id,
+          items,
+          shippingAddressLine1,
+          shippingAddressLine2,
+          shippingCity,
+          shippingState,
+          shippingPostalCode,
+          notes: orderNotes
+        })
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setOrderError(json.error || 'Failed to place order.');
+        return;
+      }
+
+      setIsOrderModalOpen(false);
+      router.push(`/orders/${json.data.id}`);
+    } catch (err) {
+      console.error('Order submission error:', err);
+      setOrderError('Network error while processing order.');
+    } finally {
+      setIsSubmittingOrder(false);
+    }
+  };
 
   return (
     <div className="space-y-8 bg-brand-surface border border-brand-border p-6 sm:p-8 rounded-sm shadow-xs">
@@ -224,7 +320,7 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
                   {formatINR(pricing.advanceAmount)}
                 </span>
                 <p className="text-[11px] text-brand-muted mt-1">
-                  Payable upon admin approval to initiate knitting & production.
+                  Payable upon admin approval to initiate knitting &amp; production.
                 </p>
               </div>
               <div className="p-3 bg-white rounded border border-brand-border">
@@ -238,35 +334,153 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
               </div>
             </div>
           </div>
+
+          {/* Order Action for Approved Clients */}
+          {isApproved ? (
+            <div className="pt-2 flex justify-end">
+              <Button
+                variant="primary"
+                size="lg"
+                onClick={() => setIsOrderModalOpen(true)}
+                className="w-full sm:w-auto"
+              >
+                <PackageCheck className="w-4 h-4 mr-2" />
+                Place {isSample ? '50-Piece Sample' : 'Bulk Production'} Order
+              </Button>
+            </div>
+          ) : null}
         </div>
       )}
 
-      {/* B2B Onboarding Callout */}
-      <div className="p-4 bg-[#FAF5EB] border border-[#E8D5B5] rounded-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <ShieldAlert className="w-5 h-5 text-brand-gold flex-shrink-0 mt-0.5" />
-          <div className="text-xs space-y-0.5 text-brand-navy">
-            <p className="font-semibold">Business Account Required for Ordering</p>
-            <p className="text-brand-slate">
-              To place orders or request formal quotations, your business must be registered and
-              approved by our team.
-            </p>
+      {/* B2B Onboarding Callout if user not approved or logged out */}
+      {!isApproved && (
+        <div className="p-4 bg-[#FAF5EB] border border-[#E8D5B5] rounded-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="w-5 h-5 text-brand-gold flex-shrink-0 mt-0.5" />
+            <div className="text-xs space-y-0.5 text-brand-navy">
+              <p className="font-semibold">Business Account Required for Ordering</p>
+              <p className="text-brand-slate">
+                To place sample runs or bulk production orders, your business must be registered and
+                approved by our administration team.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            <Link href="/register">
+              <Button size="sm" variant="primary" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
+                Register Business
+              </Button>
+            </Link>
+            <Link href="/login">
+              <Button size="sm" variant="outline">
+                Sign In
+              </Button>
+            </Link>
           </div>
         </div>
+      )}
 
-        <div className="flex gap-2">
-          <Link href="/register">
-            <Button size="sm" variant="primary" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
-              Register Business
+      {/* Order Placement Modal */}
+      <Modal
+        isOpen={isOrderModalOpen}
+        onClose={() => !isSubmittingOrder && setIsOrderModalOpen(false)}
+        title={`Confirm ${isSample ? 'Sample Order (50 pcs)' : 'Bulk Production Order'}`}
+        maxWidth="lg"
+      >
+        <form onSubmit={handlePlaceOrder} className="space-y-4">
+          {orderError && (
+            <Alert variant="error" title="Order Submission Error">
+              {orderError}
+            </Alert>
+          )}
+
+          {/* Order Summary Box */}
+          <div className="p-3 bg-brand-surface-alt/70 border border-brand-border rounded-sm text-xs space-y-2">
+            <div className="flex justify-between items-center font-semibold text-brand-navy">
+              <span>{product.title}</span>
+              <span className="font-mono">{totalQuantity} Pieces</span>
+            </div>
+            <div className="flex justify-between text-brand-slate">
+              <span>Grand Total (Incl. Taxes):</span>
+              <span className="font-mono font-bold text-brand-navy">{formatINR(pricing.grandTotal)}</span>
+            </div>
+            <div className="flex justify-between text-amber-800 font-semibold pt-1 border-t border-brand-border">
+              <span>50% Advance Due Upon Approval:</span>
+              <span className="font-mono">{formatINR(pricing.advanceAmount)}</span>
+            </div>
+          </div>
+
+          {/* Consignee Address */}
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-navy">
+              <MapPin className="w-3.5 h-3.5 text-brand-gold" />
+              Consignee Delivery Address
+            </div>
+
+            <div className="space-y-2">
+              <Input
+                label="Street Address *"
+                placeholder="Industrial Area, Factory Unit or Office Address"
+                value={shippingAddressLine1}
+                onChange={(e) => setShippingAddressLine1(e.target.value)}
+                required
+              />
+              <Input
+                label="Address Line 2 (Optional)"
+                placeholder="Suite, Building, Floor"
+                value={shippingAddressLine2}
+                onChange={(e) => setShippingAddressLine2(e.target.value)}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <Input
+                  label="City *"
+                  placeholder="e.g. Tiruppur"
+                  value={shippingCity}
+                  onChange={(e) => setShippingCity(e.target.value)}
+                  required
+                />
+                <Input
+                  label="State *"
+                  placeholder="e.g. Tamil Nadu"
+                  value={shippingState}
+                  onChange={(e) => setShippingState(e.target.value)}
+                  required
+                />
+                <Input
+                  label="Postal Code (6 Digits) *"
+                  placeholder="e.g. 641602"
+                  value={shippingPostalCode}
+                  onChange={(e) => setShippingPostalCode(e.target.value)}
+                  maxLength={6}
+                  required
+                />
+              </div>
+              <Input
+                label="Order Notes / Packing Instructions (Optional)"
+                placeholder="Special label, packaging, or delivery requirements..."
+                value={orderNotes}
+                onChange={(e) => setOrderNotes(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-3 pt-4 border-t border-brand-border">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsOrderModalOpen(false)}
+              disabled={isSubmittingOrder}
+            >
+              Cancel
             </Button>
-          </Link>
-          <Link href="/login">
-            <Button size="sm" variant="outline">
-              Sign In
+            <Button type="submit" variant="primary" size="sm" isLoading={isSubmittingOrder}>
+              Confirm &amp; Place Order
             </Button>
-          </Link>
-        </div>
-      </div>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };
