@@ -20,5 +20,6 @@ export * from './types/index';
 // Utils
 export * from './utils/quantity';
 export * from './utils/currency';
+export * from './utils/pricing';
 export * from './utils/jwt';
 export * from './utils/rbac';

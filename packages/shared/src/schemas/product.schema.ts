@@ -43,3 +43,13 @@ export const productSchema = z.object({
 export type ProductInput = z.infer<typeof productSchema>;
 export type ProductVariantInput = z.infer<typeof productVariantSchema>;
 export type QuantityPriceTierInput = z.infer<typeof quantityPriceTierSchema>;
+
+export const validateCartSchema = z.object({
+  productId: z.string().min(1, 'Product ID is required'),
+  items: z.array(z.object({
+    variantId: z.string().min(1, 'Variant ID is required'),
+    quantity: z.number().int().nonnegative('Quantity cannot be negative')
+  })).min(1, 'At least one variant must be selected')
+});
+
+export type ValidateCartInput = z.infer<typeof validateCartSchema>;

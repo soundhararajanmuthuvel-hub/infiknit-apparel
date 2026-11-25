@@ -1,0 +1,173 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@infiknit/database';
+import { requirePermission } from '@/lib/auth/server';
+
+export const dynamic = 'force-dynamic';
+
+export async function GET(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const auth = await requirePermission(req, 'products:view');
+    if ('errorResponse' in auth) {
+      return auth.errorResponse;
+    }
+
+    const product = await prisma.product.findUnique({
+      where: { id: params.id },
+      include: {
+        category: true,
+        variants: true,
+        images: { orderBy: { sortOrder: 'asc' } },
+        priceTiers: { orderBy: { minQuantity: 'asc' } }
+      }
+    });
+
+    if (!product) {
+      return NextResponse.json(
+        { success: false, error: 'Product not found.' },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: product
+    });
+  } catch (error) {
+    console.error('Error fetching product detail:', error);
+    return NextResponse.json(
+      { success: false, error: 'Failed to retrieve product.' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const auth = await requirePermission(req, 'products:edit');
+    if ('errorResponse' in auth) {
+      return auth.errorResponse;
+    }
+
+    const { session } = auth;
+    const body = await req.json();
+
+    const existing = await prisma.product.findUnique({
+      where: { id: params.id }
+    });
+
+    if (!existing) {
+      return NextResponse.json(
+        { success: false, error: 'Product not found.' },
+        { status: 404 }
+      );
+    }
+
+    // Prepare update data
+    const updateData: any = {};
+    if (body.title !== undefined) updateData.title = body.title.trim();
+    if (body.description !== undefined) updateData.description = body.description.trim();
+    if (body.fabricComposition !== undefined) updateData.fabricComposition = body.fabricComposition.trim();
+    if (body.gsm !== undefined) updateData.gsm = parseInt(body.gsm, 10);
+    if (body.basePrice !== undefined) updateData.basePrice = parseFloat(body.basePrice);
+    if (body.isPublished !== undefined) updateData.isPublished = Boolean(body.isPublished);
+
+    const [updated] = await prisma.$transaction([
+      prisma.product.update({
+        where: { id: params.id },
+        data: updateData,
+        include: {
+          variants: true,
+          priceTiers: true
+        }
+      }),
+      prisma.auditLog.create({
+        data: {
+          userId: session.userId,
+          action: 'edit',
+          module: 'products',
+          recordId: params.id,
+          details: JSON.stringify({
+            title: existing.title,
+            updatedFields: Object.keys(updateData)
+          }),
+          ipAddress: req.headers.get('x-forwarded-for') || req.ip || '127.0.0.1',
+          userAgent: req.headers.get('user-agent') || 'Admin UI'
+        }
+      })
+    ]);
+
+    return NextResponse.json({
+      success: true,
+      message: 'Product updated successfully.',
+      data: updated
+    });
+  } catch (error) {
+    console.error('Error updating product:', error);
+    return NextResponse.json(
+      { success: false, error: 'Failed to update product.' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const auth = await requirePermission(req, 'products:delete');
+    if ('errorResponse' in auth) {
+      return auth.errorResponse;
+    }
+
+    const { session } = auth;
+
+    const existing = await prisma.product.findUnique({
+      where: { id: params.id }
+    });
+
+    if (!existing) {
+      return NextResponse.json(
+        { success: false, error: 'Product not found.' },
+        { status: 404 }
+      );
+    }
+
+    await prisma.$transaction([
+      prisma.product.delete({
+        where: { id: params.id }
+      }),
+      prisma.auditLog.create({
+        data: {
+          userId: session.userId,
+          action: 'delete',
+          module: 'products',
+          recordId: params.id,
+          details: JSON.stringify({
+            title: existing.title,
+            catalogueType: existing.catalogueType
+          }),
+          ipAddress: req.headers.get('x-forwarded-for') || req.ip || '127.0.0.1',
+          userAgent: req.headers.get('user-agent') || 'Admin UI'
+        }
+      })
+    ]);
+
+    return NextResponse.json({
+      success: true,
+      message: `Product "${existing.title}" deleted successfully.`
+    });
+  } catch (error) {
+    console.error('Error deleting product:', error);
+    return NextResponse.json(
+      { success: false, error: 'Failed to delete product.' },
+      { status: 500 }
+    );
+  }
+}

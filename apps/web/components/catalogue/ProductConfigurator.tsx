@@ -4,8 +4,13 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
-import { formatINR, validateSampleQuantity, validateBulkQuantity } from '@infiknit/shared';
-import { CheckCircle2, AlertTriangle, ArrowRight, ShieldAlert } from 'lucide-react';
+import {
+  formatINR,
+  validateSampleQuantity,
+  validateBulkQuantity,
+  calculateProductCartPricing
+} from '@infiknit/shared';
+import { CheckCircle2, AlertTriangle, ArrowRight, ShieldAlert, CreditCard } from 'lucide-react';
 
 interface Variant {
   id: string;
@@ -38,13 +43,13 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
   const targetQuantity = isSample ? 50 : 500;
 
   // Initialize breakdown matrix with sizes and colors
-  const sizes = [...new Set(product.variants.map(v => v.size))];
-  const colors = [...new Set(product.variants.map(v => v.colorName))];
+  const sizes = [...new Set(product.variants.map((v) => v.size))];
+  const colors = [...new Set(product.variants.map((v) => v.colorName))];
 
   const [quantities, setQuantities] = useState<Record<string, number>>(() => {
     const init: Record<string, number> = {};
-    sizes.forEach(s => {
-      colors.forEach(c => {
+    sizes.forEach((s) => {
+      colors.forEach((c) => {
         init[`${s}_${c}`] = 0;
       });
     });
@@ -54,7 +59,7 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
   const handleQtyChange = (size: string, color: string, value: string) => {
     const parsed = parseInt(value, 10);
     const validQty = isNaN(parsed) || parsed < 0 ? 0 : parsed;
-    setQuantities(prev => ({
+    setQuantities((prev) => ({
       ...prev,
       [`${size}_${color}`]: validQty
     }));
@@ -64,24 +69,30 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
 
   // Validate using shared quantity functions
   const validation = isSample
-    ? validateSampleQuantity(Object.values(quantities).map(q => ({ quantity: q })))
-    : validateBulkQuantity(Object.values(quantities).map(q => ({ quantity: q })));
+    ? validateSampleQuantity(Object.values(quantities).map((q) => ({ quantity: q })))
+    : validateBulkQuantity(Object.values(quantities).map((q) => ({ quantity: q })));
 
-  // Determine applicable unit price
-  let unitPrice = Number(product.basePrice);
-  if (!isSample && product.priceTiers.length > 0) {
-    for (const tier of product.priceTiers) {
-      if (
-        totalQuantity >= tier.minQuantity &&
-        (tier.maxQuantity === null || totalQuantity <= tier.maxQuantity)
-      ) {
-        unitPrice = Number(tier.unitPrice);
-        break;
-      }
-    }
-  }
+  // Calculate detailed financial breakdown
+  const pricingItems = Object.entries(quantities).map(([key, qty]) => {
+    const [size, color] = key.split('_');
+    const variant = product.variants.find((v) => v.size === size && v.colorName === color);
+    return {
+      variantId: variant?.id,
+      quantity: qty,
+      priceAdjustment: 0
+    };
+  });
 
-  const estimatedSubtotal = totalQuantity * unitPrice;
+  const pricing = calculateProductCartPricing(
+    product.catalogueType,
+    Number(product.basePrice),
+    product.priceTiers.map((t) => ({
+      minQuantity: t.minQuantity,
+      maxQuantity: t.maxQuantity,
+      unitPrice: Number(t.unitPrice)
+    })),
+    pricingItems
+  );
 
   return (
     <div className="space-y-8 bg-brand-surface border border-brand-border p-6 sm:p-8 rounded-sm shadow-xs">
@@ -97,24 +108,34 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
 
         <div className="text-right sm:text-right">
           <p className="text-xs text-brand-slate uppercase tracking-wider">Applicable Unit Price</p>
-          <p className="text-xl font-bold text-brand-navy">{formatINR(unitPrice.toFixed(2))}</p>
+          <p className="text-xl font-bold text-brand-navy">
+            {formatINR(pricing.effectiveUnitPrice)}
+          </p>
+          {pricing.appliedTier && (
+            <span className="text-[10px] text-brand-gold font-semibold">
+              Volume tier: {pricing.appliedTier.minQuantity}+ pcs
+            </span>
+          )}
         </div>
       </div>
 
       {/* Size / Color Input Grid */}
       <div className="space-y-6">
-        {colors.map(color => (
+        {colors.map((color) => (
           <div key={color} className="space-y-2">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-brand-navy">{color}</span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
-              {sizes.map(size => {
+              {sizes.map((size) => {
                 const key = `${size}_${color}`;
                 return (
                   <div key={size} className="space-y-1">
-                    <label htmlFor={key} className="block text-[11px] font-mono font-medium text-brand-slate uppercase">
+                    <label
+                      htmlFor={key}
+                      className="block text-[11px] font-mono font-medium text-brand-slate uppercase"
+                    >
                       Size {size}
                     </label>
                     <input
@@ -122,7 +143,7 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
                       type="number"
                       min="0"
                       value={quantities[key] || ''}
-                      onChange={e => handleQtyChange(size, color, e.target.value)}
+                      onChange={(e) => handleQtyChange(size, color, e.target.value)}
                       placeholder="0"
                       className="w-full px-3 py-1.5 text-sm text-center border border-brand-border rounded-sm focus:outline-none focus:ring-1 focus:ring-brand-navy"
                     />
@@ -134,7 +155,7 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
         ))}
       </div>
 
-      {/* Live Total & Validation Strip */}
+      {/* Live Total & Pricing Strip */}
       <div className="p-4 bg-brand-surface-alt/60 border border-brand-border rounded-sm flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="space-y-1 text-center sm:text-left">
           <div className="flex items-center justify-center sm:justify-start gap-2">
@@ -155,33 +176,69 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
           </p>
         </div>
 
-        <div className="text-center sm:text-right">
-          <p className="text-xs text-brand-slate">Estimated Subtotal (excl. tax)</p>
-          <p className="text-lg font-bold font-mono text-brand-navy">
-            {formatINR(estimatedSubtotal.toFixed(2))}
+        <div className="text-center sm:text-right space-y-0.5">
+          <p className="text-xs text-brand-slate">
+            Subtotal: <span className="font-mono font-semibold">{formatINR(pricing.subtotal)}</span>
+          </p>
+          <p className="text-xs text-brand-slate">
+            GST ({pricing.gstRatePercent}%):{' '}
+            <span className="font-mono font-semibold">{formatINR(pricing.gstAmount)}</span>
+          </p>
+          <p className="text-base font-bold font-mono text-brand-navy pt-1 border-t border-brand-border/60">
+            Estimated Total: {formatINR(pricing.grandTotal)}
           </p>
         </div>
       </div>
 
       {/* Status Warning / Success Notice */}
       {!validation.isValid ? (
-        <Alert variant="warning" title="Quantity Threshold Not Met">
+        <Alert variant="warning" title="Quantity Rule Not Met">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-700 flex-shrink-0" />
             <span>{validation.message}</span>
           </div>
         </Alert>
       ) : (
-        <Alert variant="success" title="Quantity Rule Satisfied">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 flex-shrink-0" />
-            <span>
-              {isSample
-                ? 'Your breakdown equals exactly 50 pieces. Sample order requirement is satisfied.'
-                : `Your breakdown equals ${totalQuantity} pieces, meeting the 500 MOQ requirement.`}
-            </span>
+        <div className="space-y-4">
+          <Alert variant="success" title="Quantity Rule Satisfied">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 flex-shrink-0" />
+              <span>
+                {isSample
+                  ? 'Your distribution equals exactly 50 pieces. Sample manufacturing specification is satisfied.'
+                  : `Your distribution equals ${totalQuantity} pieces, satisfying the 500 MOQ requirement.`}
+              </span>
+            </div>
+          </Alert>
+
+          {/* Payment Milestone Transparency */}
+          <div className="p-4 bg-canvas border border-brand-border rounded-sm">
+            <div className="flex items-center gap-2 mb-2 text-xs font-bold text-brand-navy uppercase tracking-wider">
+              <CreditCard className="w-4 h-4 text-brand-gold" />
+              B2B Milestone Payment Terms (Addendum A: UPI QR Only)
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3 bg-white rounded border border-brand-border">
+                <span className="text-brand-muted block mb-0.5">50% Advance Milestone</span>
+                <span className="text-base font-bold text-brand-navy font-mono">
+                  {formatINR(pricing.advanceAmount)}
+                </span>
+                <p className="text-[11px] text-brand-muted mt-1">
+                  Payable upon admin approval to initiate knitting & production.
+                </p>
+              </div>
+              <div className="p-3 bg-white rounded border border-brand-border">
+                <span className="text-brand-muted block mb-0.5">50% Balance Milestone</span>
+                <span className="text-base font-bold text-brand-navy font-mono">
+                  {formatINR(pricing.balanceAmount)}
+                </span>
+                <p className="text-[11px] text-brand-muted mt-1">
+                  Payable upon production completion prior to order dispatch.
+                </p>
+              </div>
+            </div>
           </div>
-        </Alert>
+        </div>
       )}
 
       {/* B2B Onboarding Callout */}
@@ -191,7 +248,8 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
           <div className="text-xs space-y-0.5 text-brand-navy">
             <p className="font-semibold">Business Account Required for Ordering</p>
             <p className="text-brand-slate">
-              To place orders or request formal quotations, your business must be registered and approved by our team.
+              To place orders or request formal quotations, your business must be registered and
+              approved by our team.
             </p>
           </div>
         </div>

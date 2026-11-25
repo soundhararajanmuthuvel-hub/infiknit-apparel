@@ -256,7 +256,7 @@ export default function AdminBusinessesPage() {
       {/* Table Card */}
       <div className="bg-white rounded-lg border border-brand-border overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[760px] text-left border-collapse">
             <thead>
               <tr className="bg-canvas border-b border-brand-border text-[11px] font-bold uppercase tracking-wider text-brand-muted">
                 <th className="py-3 px-4">Company Details</th>
@@ -264,7 +264,7 @@ export default function AdminBusinessesPage() {
                 <th className="py-3 px-4">Primary Contact</th>
                 <th className="py-3 px-4">Registered</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4 text-right pr-6">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-brand-border text-xs">
