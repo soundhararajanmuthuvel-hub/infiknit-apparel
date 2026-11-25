@@ -96,12 +96,18 @@ const DEFAULT_LEAD_STATUSES = [
   { name: 'Not Interested', slug: 'not_interested', color: '#EF4444', displayOrder: 7, isSystem: true }
 ];
 
+// Materials Master (Placeholders pending client technical specification)
 const DEFAULT_MATERIALS = [
-  { name: '100% Combed Cotton', code: 'CC100', description: 'Single jersey combed cotton knit fabric' },
-  { name: '95% Cotton / 5% Elastane', code: 'CE955', description: 'Stretch cotton blend for form-fitting apparel' },
-  { name: '100% Organic Cotton', code: 'ORG100', description: 'GOTS certified sustainable organic cotton' },
-  { name: '60% Cotton / 40% Polyester Fleece', code: 'CF6040', description: 'Heavyweight brushed fleece for hoodies' },
-  { name: '100% Micro Polyester Pique', code: 'MP100', description: 'Breathable moisture-wicking corporate polo fabric' }
+  {
+    name: 'Single Jersey Knit (Placeholder)',
+    code: 'PL-SJK',
+    description: 'Placeholder entry pending client technical yarn/fabric specification'
+  },
+  {
+    name: 'Loopknit Fleece (Placeholder)',
+    code: 'PL-LKF',
+    description: 'Placeholder entry pending client technical yarn/fabric specification'
+  }
 ];
 
 const DEFAULT_SETTINGS = [
@@ -190,27 +196,16 @@ async function main() {
   }
   console.log(`✓ Lead Statuses seeded (${DEFAULT_LEAD_STATUSES.length})`);
 
-  // 6. Seed Materials Master (Addendum B)
-  let primaryMaterialId: string | null = null;
+  // 6. Seed Materials Master (Addendum B Placeholders)
   for (const m of DEFAULT_MATERIALS) {
-    const mat = await prisma.material.upsert({
+    await prisma.material.upsert({
       where: { name: m.name },
       update: { code: m.code, description: m.description },
       create: m
     });
-    if (!primaryMaterialId) {
-      primaryMaterialId = mat.id;
-    }
   }
-  console.log(`✓ Materials master seeded (${DEFAULT_MATERIALS.length})`);
-
-  // Link any unlinked products to primary material
-  if (primaryMaterialId) {
-    await prisma.product.updateMany({
-      where: { materialId: null },
-      data: { materialId: primaryMaterialId }
-    });
-  }
+  console.log(`✓ Materials master placeholders seeded (${DEFAULT_MATERIALS.length})`);
+  // Note: Products intentionally remain unassigned (materialId = null) until admin assigns client specs
 
   // 7. Seed Initial Super Admin User (Password from ENV only)
   const adminEmail = process.env.SUPER_ADMIN_EMAIL || 'admin@infiknitapparel.in';

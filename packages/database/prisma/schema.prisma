@@ -613,7 +613,7 @@ model Enquiry {
   assignedAdminId      String?          @map("assigned_admin_id")
   followUpDate         DateTime?        @map("follow_up_date")
   sourcePage           String?          @map("source_page")
-  consentGiven         Boolean          @default(true) @map("consent_given") // Explicit consent required
+  consentGiven         Boolean          @default(false) @map("consent_given") // Explicit consent required; defaults to false
   consentTimestamp     DateTime         @default(now()) @map("consent_timestamp")
   privacyPolicyVersion String           @default("1.0") @map("privacy_policy_version")
   isDeleted            Boolean          @default(false) @map("is_deleted")
