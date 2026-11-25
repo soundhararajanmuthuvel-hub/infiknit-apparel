@@ -92,6 +92,7 @@ export async function POST(req: NextRequest) {
           width: qrAsset.width,
           height: qrAsset.height,
           fileSize: qrAsset.fileSize,
+          isActive: qrAsset.isActive,
           createdAt: qrAsset.createdAt
         }
       },

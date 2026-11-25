@@ -69,6 +69,15 @@ interface OrderDetail {
   createdAt: string;
   items: OrderItem[];
   statusHistory: StatusHistoryItem[];
+  invoices?: Array<{
+    id: string;
+    invoiceNumber: string;
+    status: string;
+    totalAmount: string;
+    advancePaid: string;
+    balancePaid: string;
+    issuedAt: string;
+  }>;
   business: {
     companyName: string;
     gstin?: string;
@@ -389,6 +398,21 @@ export default function CustomerOrderDetailPage() {
                   </p>
                 </div>
               </div>
+
+              {order.invoices && order.invoices.length > 0 && (
+                <div className="pt-3 border-t border-brand-border">
+                  <Link
+                    href={`/invoices/${order.invoices[0].id}`}
+                    className="flex items-center justify-between p-3 bg-brand-navy hover:bg-brand-navy-light text-white rounded-md text-xs font-semibold transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-brand-gold" />
+                      <span>View Tax Invoice ({order.invoices[0].invoiceNumber}) &amp; Pay</span>
+                    </div>
+                    <ArrowLeft className="w-3.5 h-3.5 rotate-180" />
+                  </Link>
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -419,13 +443,31 @@ export default function CustomerOrderDetailPage() {
                   <span className="font-semibold text-brand-navy">Consignment Tracking</span>
                 </div>
                 {order.trackingNumber ? (
-                  <div className="pt-1">
-                    <p className="text-brand-slate">
-                      Carrier: <strong>{order.trackingCourier || 'Standard Logistics'}</strong>
-                    </p>
-                    <p className="font-mono font-bold text-brand-navy mt-0.5">
-                      Waybill: {order.trackingNumber}
-                    </p>
+                  <div className="pt-1 space-y-1 text-xs">
+                    <div className="flex justify-between items-center">
+                      <span className="text-brand-slate">Carrier:</span>
+                      <span className="font-semibold text-brand-navy">
+                        {order.trackingCourier || 'Standard Logistics'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-brand-slate">Waybill:</span>
+                      <span className="font-mono font-bold text-brand-navy">
+                        {order.trackingNumber}
+                      </span>
+                    </div>
+                    {order.dispatchedAt && (
+                      <div className="flex justify-between items-center text-[10px] text-brand-muted pt-0.5">
+                        <span>Dispatched:</span>
+                        <span>
+                          {new Date(order.dispatchedAt).toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric'
+                          })}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <p className="text-brand-muted text-[11px] pt-1">

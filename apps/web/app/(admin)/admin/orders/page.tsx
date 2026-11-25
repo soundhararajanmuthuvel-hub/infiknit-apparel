@@ -13,7 +13,9 @@ import {
   Eye,
   Sliders,
   AlertTriangle,
-  CheckCircle2
+  CheckCircle2,
+  Truck,
+  FileText
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -56,6 +58,9 @@ interface AdminOrder {
   shippingCity: string;
   shippingState: string;
   shippingPostalCode: string;
+  trackingCourier?: string;
+  trackingNumber?: string;
+  dispatchedAt?: string;
   createdAt: string;
   business: {
     id: string;
@@ -64,6 +69,11 @@ interface AdminOrder {
     state: string;
   };
   items: AdminOrderItem[];
+  invoices?: Array<{
+    id: string;
+    invoiceNumber: string;
+    status: string;
+  }>;
 }
 
 export default function AdminOrdersManagementPage() {
@@ -80,6 +90,17 @@ export default function AdminOrdersManagementPage() {
   const [updatingStatus, setUpdatingStatus] = useState<boolean>(false);
   const [statusError, setStatusError] = useState<string | null>(null);
   const [statusSuccess, setStatusSuccess] = useState<string | null>(null);
+
+  // Dispatch modal
+  const [dispatchOrder, setDispatchOrder] = useState<AdminOrder | null>(null);
+  const [trackingCourier, setTrackingCourier] = useState('Blue Dart');
+  const [trackingNumber, setTrackingNumber] = useState('');
+  const [dispatchNotes, setDispatchNotes] = useState('');
+  const [dispatching, setDispatching] = useState(false);
+  const [dispatchError, setDispatchError] = useState<string | null>(null);
+
+  // Invoice generate state
+  const [generatingInvoiceId, setGeneratingInvoiceId] = useState<string | null>(null);
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -125,7 +146,6 @@ export default function AdminOrdersManagementPage() {
 
       const json = await res.json();
       if (!res.ok || !json.success) {
-        // Enforce Phase 7 HTTP 409 Dispatch Gate Alert
         setStatusError(json.error || 'Failed to update order status.');
         return;
       }
@@ -141,6 +161,74 @@ export default function AdminOrdersManagementPage() {
     }
   };
 
+  const handleGenerateInvoice = async (orderId: string) => {
+    try {
+      setGeneratingInvoiceId(orderId);
+      setStatusError(null);
+      setStatusSuccess(null);
+
+      const res = await fetch('/api/v1/admin/invoices/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId })
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setStatusError(json.error || 'Failed to generate tax invoice.');
+        return;
+      }
+
+      setStatusSuccess(`Tax Invoice ${json.data.invoiceNumber} generated successfully. Order transitioned to Advance Payment Pending.`);
+      await fetchOrders();
+    } catch (err: any) {
+      setStatusError(err.message || 'Error generating invoice.');
+    } finally {
+      setGeneratingInvoiceId(null);
+    }
+  };
+
+  const handleDispatchSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!dispatchOrder) return;
+
+    if (!trackingCourier.trim() || !trackingNumber.trim()) {
+      setDispatchError('Courier Carrier and Waybill / Tracking # are both required.');
+      return;
+    }
+
+    try {
+      setDispatching(true);
+      setDispatchError(null);
+
+      const res = await fetch(`/api/v1/admin/orders/${dispatchOrder.id}/dispatch`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trackingCourier: trackingCourier.trim(),
+          trackingNumber: trackingNumber.trim(),
+          dispatchNotes: dispatchNotes.trim() || undefined
+        })
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setDispatchError(json.error || 'Failed to release order dispatch.');
+        return;
+      }
+
+      setStatusSuccess(`Order ${dispatchOrder.orderNumber} successfully marked as DISPATCHED with waybill ${trackingNumber}.`);
+      setDispatchOrder(null);
+      setTrackingNumber('');
+      setDispatchNotes('');
+      await fetchOrders();
+    } catch (err: any) {
+      setDispatchError(err.message || 'Network error processing dispatch.');
+    } finally {
+      setDispatching(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -150,7 +238,7 @@ export default function AdminOrdersManagementPage() {
             Order Management &amp; State Machine
           </h1>
           <p className="text-xs sm:text-sm text-brand-muted mt-0.5">
-            ERP factory order processing, state machine controls, and manufacturing progress.
+            ERP factory order processing, milestone tracking, invoicing, and dispatch management.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={fetchOrders} disabled={loading}>
@@ -159,21 +247,21 @@ export default function AdminOrdersManagementPage() {
         </Button>
       </div>
 
+      {/* Alerts */}
+      {statusSuccess && (
+        <Alert variant="success" className="text-xs">
+          {statusSuccess}
+        </Alert>
+      )}
       {statusError && (
-        <Alert variant="error" title="Status Transition Blocked">
+        <Alert variant="error" className="text-xs">
           {statusError}
         </Alert>
       )}
 
-      {statusSuccess && (
-        <Alert variant="success" title="Status Updated">
-          {statusSuccess}
-        </Alert>
-      )}
-
-      {/* Catalogue Isolation Tabs */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-lg border border-brand-border shadow-xs">
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+      {/* Catalogue & Status Filters */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-1 w-full sm:w-auto">
           <button
             onClick={() => setCatalogueTab('ALL')}
             className={`px-3 py-1.5 rounded-md text-xs font-semibold ${
@@ -266,60 +354,101 @@ export default function AdminOrdersManagementPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-brand-border">
-                  {orders.map((ord) => (
-                    <tr key={ord.id} className="hover:bg-brand-surface-alt/30">
-                      <td className="px-4 py-3 font-mono font-bold text-brand-navy">
-                        {ord.orderNumber}
-                      </td>
-                      <td className="px-4 py-3 font-semibold text-brand-navy">
-                        {ord.business.companyName}
-                        <span className="block font-normal text-[11px] text-brand-muted">
-                          {ord.business.city}, {ord.business.state}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge variant={ord.catalogueType === 'SAMPLE' ? 'gold' : 'neutral'}>
-                          {ord.catalogueType}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3 font-mono font-semibold">
-                        {ord.totalQuantity} pcs
-                      </td>
-                      <td className="px-4 py-3 font-mono font-bold text-brand-navy">
-                        {formatINR(ord.grandTotal)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge
-                          variant={
-                            ord.paymentStatus === 'FULLY_PAID'
-                              ? 'success'
-                              : ord.paymentStatus === 'ADVANCE_PAID'
-                              ? 'gold'
-                              : 'warning'
-                          }
-                        >
-                          {ord.paymentStatus.replace(/_/g, ' ')}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3">
-                        <Badge variant="neutral">{ord.orderStatus.replace(/_/g, ' ')}</Badge>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-7 text-xs"
-                          onClick={() => {
-                            setSelectedOrder(ord);
-                            setTargetStatus('');
-                            setStatusError(null);
-                          }}
-                        >
-                          Update Status <Sliders className="w-3 h-3 ml-1" />
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
+                  {orders.map((ord) => {
+                    const hasInvoice = ord.invoices && ord.invoices.length > 0;
+                    const canGenerateInvoice = !hasInvoice && (ord.orderStatus === 'ORDER_RECEIVED' || ord.orderStatus === 'ADMIN_REVIEW');
+                    const canDispatch = ord.orderStatus !== 'DISPATCHED' && ord.orderStatus !== 'DELIVERED';
+
+                    return (
+                      <tr key={ord.id} className="hover:bg-brand-surface-alt/30 transition-colors">
+                        <td className="px-4 py-3 font-mono font-bold text-brand-navy">
+                          {ord.orderNumber}
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-brand-navy">
+                          {ord.business.companyName}
+                          <span className="block font-normal text-[11px] text-brand-muted">
+                            {ord.business.city}, {ord.business.state}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge variant={ord.catalogueType === 'SAMPLE' ? 'gold' : 'neutral'}>
+                            {ord.catalogueType}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3 font-mono font-semibold">
+                          {ord.totalQuantity} pcs
+                        </td>
+                        <td className="px-4 py-3 font-mono font-bold text-brand-navy">
+                          {formatINR(ord.grandTotal)}
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge
+                            variant={
+                              ord.paymentStatus === 'FULLY_PAID'
+                                ? 'success'
+                                : ord.paymentStatus === 'ADVANCE_PAID'
+                                ? 'gold'
+                                : 'warning'
+                            }
+                          >
+                            {ord.paymentStatus.replace(/_/g, ' ')}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge variant="neutral">{ord.orderStatus.replace(/_/g, ' ')}</Badge>
+                          {ord.trackingNumber && (
+                            <span className="block font-mono text-[10px] text-emerald-700 mt-0.5">
+                              AWB: {ord.trackingNumber}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="flex items-center justify-end gap-1.5">
+                            {canGenerateInvoice && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 text-xs bg-brand-gold/15 text-brand-navy hover:bg-brand-gold/30 border-brand-gold/50"
+                                disabled={generatingInvoiceId === ord.id}
+                                onClick={() => handleGenerateInvoice(ord.id)}
+                              >
+                                <FileText className="w-3 h-3 mr-1 text-brand-navy" />
+                                {generatingInvoiceId === ord.id ? 'Generating...' : 'Gen Invoice'}
+                              </Button>
+                            )}
+
+                            {canDispatch && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 text-xs bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border-emerald-300"
+                                onClick={() => {
+                                  setDispatchOrder(ord);
+                                  setDispatchError(null);
+                                }}
+                              >
+                                <Truck className="w-3 h-3 mr-1 text-emerald-600" />
+                                Dispatch
+                              </Button>
+                            )}
+
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 text-xs"
+                              onClick={() => {
+                                setSelectedOrder(ord);
+                                setTargetStatus('');
+                                setStatusError(null);
+                              }}
+                            >
+                              Status <Sliders className="w-3 h-3 ml-1" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -370,11 +499,10 @@ export default function AdminOrdersManagementPage() {
                 <option value="">Select target status...</option>
                 <option value="ADMIN_REVIEW">ADMIN_REVIEW (Verify line items)</option>
                 <option value="ADVANCE_PAYMENT_PENDING">ADVANCE_PAYMENT_PENDING (Issue advance invoice)</option>
-                <option value="PRODUCTION_PROCESSING">PRODUCTION_PROCESSING (Knitting & cutting)</option>
-                <option value="PROCESSING_COMPLETED">PROCESSING_COMPLETED (QC & packing done)</option>
+                <option value="PRODUCTION_PROCESSING">PRODUCTION_PROCESSING (Knitting &amp; cutting)</option>
+                <option value="PROCESSING_COMPLETED">PROCESSING_COMPLETED (QC &amp; packing done)</option>
                 <option value="BALANCE_PAYMENT_PENDING">BALANCE_PAYMENT_PENDING (Issue balance invoice)</option>
                 <option value="FULLY_PAID">FULLY_PAID (All milestones settled)</option>
-                <option value="DISPATCHED">DISPATCHED (Consignment release - Gate locked until Phase 8)</option>
                 <option value="CANCELLED">CANCELLED</option>
               </select>
             </div>
@@ -392,14 +520,6 @@ export default function AdminOrdersManagementPage() {
               />
             </div>
 
-            {targetStatus === 'DISPATCHED' && (
-              <Alert variant="warning" title="Dispatch Gate Active">
-                <p className="text-xs">
-                  Transition to <strong>DISPATCHED</strong> is locked until Phase 8 full payment verification is active. Submitting this will trigger HTTP 409 conflict.
-                </p>
-              </Alert>
-            )}
-
             <div className="flex justify-end gap-3 pt-3 border-t border-brand-border">
               <Button
                 type="button"
@@ -412,6 +532,117 @@ export default function AdminOrdersManagementPage() {
               </Button>
               <Button type="submit" variant="primary" size="sm" isLoading={updatingStatus}>
                 Confirm State Transition
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Dispatch Consignment Modal */}
+      {dispatchOrder && (
+        <Modal
+          isOpen={true}
+          onClose={() => !dispatching && setDispatchOrder(null)}
+          title={`Dispatch Consignment: ${dispatchOrder.orderNumber}`}
+          maxWidth="md"
+        >
+          <form onSubmit={handleDispatchSubmit} className="space-y-4">
+            <div className="p-3 bg-brand-surface-alt/70 border border-brand-border rounded-sm text-xs space-y-1.5">
+              <div className="flex justify-between">
+                <span className="text-brand-slate">Consignee:</span>
+                <span className="font-semibold text-brand-navy">
+                  {dispatchOrder.business.companyName}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-brand-slate">Destination:</span>
+                <span className="text-brand-navy">
+                  {dispatchOrder.shippingCity}, {dispatchOrder.shippingState} - {dispatchOrder.shippingPostalCode}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-brand-slate">Total Value:</span>
+                <span className="font-mono font-bold text-brand-navy">
+                  {formatINR(dispatchOrder.grandTotal)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-brand-slate">Payment Status:</span>
+                <Badge
+                  variant={
+                    dispatchOrder.paymentStatus === 'FULLY_PAID' ? 'success' : 'warning'
+                  }
+                >
+                  {dispatchOrder.paymentStatus.replace(/_/g, ' ')}
+                </Badge>
+              </div>
+            </div>
+
+            {dispatchError && (
+              <Alert variant="error" title="Dispatch Gate Rejection" className="text-xs">
+                {dispatchError}
+              </Alert>
+            )}
+
+            <div>
+              <label className="block text-xs font-semibold text-brand-navy mb-1">
+                Logistics Carrier <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={trackingCourier}
+                onChange={(e) => setTrackingCourier(e.target.value)}
+                placeholder="e.g. Blue Dart Express, DTDC, Delhivery"
+                className="w-full px-3 py-2 text-xs border border-brand-border rounded-md focus:outline-none focus:ring-1 focus:ring-brand-navy"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-brand-navy mb-1">
+                Waybill / AWB Tracking Number <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={trackingNumber}
+                onChange={(e) => setTrackingNumber(e.target.value)}
+                placeholder="e.g. BLUEDART-847291039"
+                className="w-full px-3 py-2 text-xs font-mono border border-brand-border rounded-md focus:outline-none focus:ring-1 focus:ring-brand-navy"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-brand-navy mb-1">
+                Dispatch Remarks / Packaging Note (Optional)
+              </label>
+              <textarea
+                rows={2}
+                value={dispatchNotes}
+                onChange={(e) => setDispatchNotes(e.target.value)}
+                placeholder="e.g. 5 cartons sealed with security tape. Handed over to logistics pickup executive."
+                className="w-full px-3 py-2 text-xs border border-brand-border rounded-md focus:outline-none focus:ring-1 focus:ring-brand-navy"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-brand-border">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={dispatching}
+                onClick={() => setDispatchOrder(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                disabled={dispatching}
+                className="bg-emerald-700 hover:bg-emerald-800 text-white"
+              >
+                {dispatching ? 'Releasing Dispatch...' : 'Confirm Consignment Dispatch'}
               </Button>
             </div>
           </form>

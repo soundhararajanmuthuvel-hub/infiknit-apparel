@@ -127,6 +127,16 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
                 My Orders
               </Link>
               <Link
+                href="/invoices"
+                className={`px-3 py-2 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors ${
+                  pathname.startsWith('/invoices')
+                    ? 'bg-white/15 text-white'
+                    : 'text-gray-300 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                Invoices &amp; Pay
+              </Link>
+              <Link
                 href="/catalogue/sample"
                 className="px-3 py-2 rounded-md text-xs font-semibold uppercase tracking-wider text-gray-300 hover:text-white hover:bg-white/5 transition-colors"
               >

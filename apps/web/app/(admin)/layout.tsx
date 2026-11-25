@@ -10,6 +10,7 @@ import {
   Package,
   FileText,
   ShoppingCart,
+  CreditCard,
   QrCode,
   ShieldCheck,
   History,
@@ -138,6 +139,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       href: '/admin/orders',
       icon: ShoppingCart,
       visible: isSuperAdmin || hasPermission(perms, 'orders:view')
+    },
+    {
+      label: 'Payments',
+      href: '/admin/payments',
+      icon: CreditCard,
+      visible: isSuperAdmin || hasPermission(perms, 'payments:view')
     },
     {
       label: 'Payment Settings',
