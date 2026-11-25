@@ -10,7 +10,10 @@ export const MODULES = [
   'invoices',
   'settings',
   'reports',
-  'audit'
+  'audit',
+  'banners',
+  'leads_b2b',
+  'leads_b2c'
 ] as const;
 
 export type Module = (typeof MODULES)[number];
@@ -82,7 +85,25 @@ export const PERMISSIONS = {
   REPORTS_EXPORT: 'reports:export',
 
   // Audit Logs
-  AUDIT_VIEW: 'audit:view'
+  AUDIT_VIEW: 'audit:view',
+
+  // Banners (Addendum B)
+  BANNERS_VIEW: 'banners:view',
+  BANNERS_CREATE: 'banners:create',
+  BANNERS_EDIT: 'banners:edit',
+  BANNERS_DELETE: 'banners:delete',
+
+  // B2B Leads (Addendum B)
+  LEADS_B2B_VIEW: 'leads_b2b:view',
+  LEADS_B2B_EDIT: 'leads_b2b:edit',
+  LEADS_B2B_DELETE: 'leads_b2b:delete',
+  LEADS_B2B_EXPORT: 'leads_b2b:export',
+
+  // B2C Leads (Addendum B)
+  LEADS_B2C_VIEW: 'leads_b2c:view',
+  LEADS_B2C_EDIT: 'leads_b2c:edit',
+  LEADS_B2C_DELETE: 'leads_b2c:delete',
+  LEADS_B2C_EXPORT: 'leads_b2c:export'
 } as const;
 
 export const DEFAULT_ROLE_PERMISSIONS: Record<string, string[]> = {
@@ -111,7 +132,15 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<string, string[]> = {
     PERMISSIONS.INVOICES_VIEW,
     PERMISSIONS.INVOICES_CREATE,
     PERMISSIONS.REPORTS_VIEW,
-    PERMISSIONS.REPORTS_EXPORT
+    PERMISSIONS.REPORTS_EXPORT,
+    PERMISSIONS.BANNERS_VIEW,
+    PERMISSIONS.BANNERS_EDIT,
+    PERMISSIONS.LEADS_B2B_VIEW,
+    PERMISSIONS.LEADS_B2B_EDIT,
+    PERMISSIONS.LEADS_B2B_EXPORT,
+    PERMISSIONS.LEADS_B2C_VIEW,
+    PERMISSIONS.LEADS_B2C_EDIT,
+    PERMISSIONS.LEADS_B2C_EXPORT
   ],
   CUSTOMER_ADMIN: [
     PERMISSIONS.DESIGNS_VIEW,

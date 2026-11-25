@@ -65,7 +65,43 @@ const PERMISSIONS = [
   { slug: 'reports:export', module: 'reports', action: 'export', description: 'Export report data to CSV' },
 
   // Audit Logs
-  { slug: 'audit:view', module: 'audit', action: 'view', description: 'View immutable system audit logs' }
+  { slug: 'audit:view', module: 'audit', action: 'view', description: 'View immutable system audit logs' },
+
+  // Banners (Addendum B)
+  { slug: 'banners:view', module: 'banners', action: 'view', description: 'View homepage promotional banners' },
+  { slug: 'banners:create', module: 'banners', action: 'create', description: 'Upload new homepage banners' },
+  { slug: 'banners:edit', module: 'banners', action: 'edit', description: 'Reorder, update, or toggle banners' },
+  { slug: 'banners:delete', module: 'banners', action: 'delete', description: 'Soft delete promotional banners' },
+
+  // B2B Leads (Addendum B)
+  { slug: 'leads_b2b:view', module: 'leads_b2b', action: 'view', description: 'View B2B business enquiries and leads' },
+  { slug: 'leads_b2b:edit', module: 'leads_b2b', action: 'edit', description: 'Update B2B lead status, notes, and follow-ups' },
+  { slug: 'leads_b2b:delete', module: 'leads_b2b', action: 'delete', description: 'Soft delete B2B leads' },
+  { slug: 'leads_b2b:export', module: 'leads_b2b', action: 'export', description: 'Export B2B leads to formula-safe CSV' },
+
+  // B2C Leads (Addendum B)
+  { slug: 'leads_b2c:view', module: 'leads_b2c', action: 'view', description: 'View B2C retail/individual enquiries' },
+  { slug: 'leads_b2c:edit', module: 'leads_b2c', action: 'edit', description: 'Update B2C lead status, notes, and follow-ups' },
+  { slug: 'leads_b2c:delete', module: 'leads_b2c', action: 'delete', description: 'Soft delete B2C leads' },
+  { slug: 'leads_b2c:export', module: 'leads_b2c', action: 'export', description: 'Export B2C leads to formula-safe CSV' }
+];
+
+const DEFAULT_LEAD_STATUSES = [
+  { name: 'New', slug: 'new', color: '#3B82F6', displayOrder: 1, isSystem: true },
+  { name: 'Contacted', slug: 'contacted', color: '#8B5CF6', displayOrder: 2, isSystem: true },
+  { name: 'Follow-up Required', slug: 'follow_up_required', color: '#F59E0B', displayOrder: 3, isSystem: true },
+  { name: 'Quotation Sent', slug: 'quotation_sent', color: '#06B6D4', displayOrder: 4, isSystem: true },
+  { name: 'Converted', slug: 'converted', color: '#10B981', displayOrder: 5, isSystem: true },
+  { name: 'Closed', slug: 'closed', color: '#6B7280', displayOrder: 6, isSystem: true },
+  { name: 'Not Interested', slug: 'not_interested', color: '#EF4444', displayOrder: 7, isSystem: true }
+];
+
+const DEFAULT_MATERIALS = [
+  { name: '100% Combed Cotton', code: 'CC100', description: 'Single jersey combed cotton knit fabric' },
+  { name: '95% Cotton / 5% Elastane', code: 'CE955', description: 'Stretch cotton blend for form-fitting apparel' },
+  { name: '100% Organic Cotton', code: 'ORG100', description: 'GOTS certified sustainable organic cotton' },
+  { name: '60% Cotton / 40% Polyester Fleece', code: 'CF6040', description: 'Heavyweight brushed fleece for hoodies' },
+  { name: '100% Micro Polyester Pique', code: 'MP100', description: 'Breathable moisture-wicking corporate polo fabric' }
 ];
 
 const DEFAULT_SETTINGS = [
@@ -144,7 +180,39 @@ async function main() {
   }
   console.log(`✓ Website & Payment default settings seeded (${DEFAULT_SETTINGS.length})`);
 
-  // 5. Seed Initial Super Admin User (Password from ENV only)
+  // 5. Seed Lead Statuses (Addendum B)
+  for (const ls of DEFAULT_LEAD_STATUSES) {
+    await prisma.leadStatus.upsert({
+      where: { slug: ls.slug },
+      update: { name: ls.name, color: ls.color, displayOrder: ls.displayOrder, isSystem: ls.isSystem },
+      create: ls
+    });
+  }
+  console.log(`✓ Lead Statuses seeded (${DEFAULT_LEAD_STATUSES.length})`);
+
+  // 6. Seed Materials Master (Addendum B)
+  let primaryMaterialId: string | null = null;
+  for (const m of DEFAULT_MATERIALS) {
+    const mat = await prisma.material.upsert({
+      where: { name: m.name },
+      update: { code: m.code, description: m.description },
+      create: m
+    });
+    if (!primaryMaterialId) {
+      primaryMaterialId = mat.id;
+    }
+  }
+  console.log(`✓ Materials master seeded (${DEFAULT_MATERIALS.length})`);
+
+  // Link any unlinked products to primary material
+  if (primaryMaterialId) {
+    await prisma.product.updateMany({
+      where: { materialId: null },
+      data: { materialId: primaryMaterialId }
+    });
+  }
+
+  // 7. Seed Initial Super Admin User (Password from ENV only)
   const adminEmail = process.env.SUPER_ADMIN_EMAIL || 'admin@infiknitapparel.in';
   const adminPassword = process.env.SUPER_ADMIN_PASSWORD || 'ChangeThisSecurePassword2026!';
   const adminName = process.env.SUPER_ADMIN_NAME || 'InfiKnit Administrator';
