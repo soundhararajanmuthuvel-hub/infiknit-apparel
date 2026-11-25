@@ -56,3 +56,19 @@
 
 ### ASM-10: Email Notification Transport
 - **Assumption:** System emails (registration approvals, quotation notifications, proof alerts, payment receipts) will be delivered using Hostinger's standard SMTP service (`smtp.hostinger.com`, port 465 SSL) using credentials configured in `.env`.
+
+---
+
+## 3. Explicit Client-Confirmation Sign-Off Checklist (Phase 9 Handover)
+
+Prior to public launch, the client (InfiKnit Apparel) must formally confirm the following parameters in writing:
+
+| Item | System Default | Client Confirmation Required | Admin Interface for Modification |
+| :--- | :--- | :--- | :--- |
+| **Official Payee Name** | `InfiKnit Apparel Private Limited` | Confirm exact legal bank account beneficiary name. | Admin > Payment Settings (`/admin/payment-settings`) |
+| **Official UPI ID (VPA)** | Client to provide (e.g., `infiknit@icici`) | Confirm primary corporate bank Virtual Payment Address. | Admin > Payment Settings (`/admin/payment-settings`) |
+| **Official UPI QR Code** | Client to upload square image ($\ge 300\times 300$ px) | Upload high-resolution corporate QR code image. | Admin > Payment Settings (`/admin/payment-settings`) |
+| **Payment Milestone %** | 50% Advance / 50% Balance | Confirm milestone percentages (must sum to 100%). | Admin > Payment Settings (`/admin/payment-settings`) |
+| **Invoice Snapshot Immutability** | Enabled | Acknowledge that issued invoices permanently lock the UPI QR and payee name at issue time. | Immutable (governed by DB transaction) |
+| **MOQ Combining Policy** | `allowCombinedDesignMOQ = false` | Confirm whether different designs can be aggregated to meet the 500-pc bulk MOQ. | Admin > System Settings |
+

@@ -14,4 +14,8 @@ Thumbs.db
 *.db
 *.db-journal
 *.tsbuildinfo
+backups/
+storage/infiknit_uploads/*
+!storage/infiknit_uploads/.gitkeep
+dist/
 
