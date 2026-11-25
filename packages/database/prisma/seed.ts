@@ -249,6 +249,68 @@ async function main() {
     });
   }
   console.log(`✓ Initial Super Admin seeded: ${adminEmail}`);
+
+  // 8. Seed Initial Approved B2B Customer (Apex Retail Garments Ltd)
+  const customerEmail = 'contact@apexretail.in';
+  const customerPassword = 'ApexPassword123!';
+  const customerPasswordHash = await bcrypt.hash(customerPassword, 12);
+  const customerRole = await prisma.role.findUnique({ where: { name: 'CUSTOMER_ADMIN' } });
+
+  const apexBusiness = await prisma.business.upsert({
+    where: { id: 'apex-retail-garments-seed-id' },
+    update: {
+      verificationStatus: 'APPROVED',
+      verifiedAt: new Date()
+    },
+    create: {
+      id: 'apex-retail-garments-seed-id',
+      companyName: 'Apex Retail Garments Ltd',
+      gstin: '33AABCA1234Z1ZA',
+      businessType: 'PRIVATE_LIMITED',
+      addressLine1: '12 Tirupur Garment Park',
+      city: 'Tirupur',
+      state: 'Tamil Nadu',
+      postalCode: '641601',
+      country: 'India',
+      verificationStatus: 'APPROVED',
+      verifiedAt: new Date()
+    }
+  });
+
+  const apexUser = await prisma.user.upsert({
+    where: { email: customerEmail },
+    update: {
+      businessId: apexBusiness.id,
+      isActive: true,
+      isEmailVerified: true
+    },
+    create: {
+      email: customerEmail,
+      passwordHash: customerPasswordHash,
+      fullName: 'Vikram Seth',
+      phone: '+919876543299',
+      businessId: apexBusiness.id,
+      isActive: true,
+      isEmailVerified: true
+    }
+  });
+
+  if (customerRole) {
+    await prisma.userRole.upsert({
+      where: {
+        userId_roleId: {
+          userId: apexUser.id,
+          roleId: customerRole.id
+        }
+      },
+      update: {},
+      create: {
+        userId: apexUser.id,
+        roleId: customerRole.id
+      }
+    });
+  }
+  console.log(`✓ Approved Customer seeded: ${customerEmail}`);
   console.log('Seeding complete.');
 }
 

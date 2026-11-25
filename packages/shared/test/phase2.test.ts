@@ -3,6 +3,8 @@ import { prisma } from '@infiknit/database';
 
 describe('Phase 2: Public Website & Core APIs', () => {
   it('stores real contact inquiries in the database', async () => {
+    await prisma.contactInquiry.deleteMany({ where: { email: 'pooja@garments.in' } });
+
     const testPayload = {
       name: 'Pooja Garments',
       email: 'pooja@garments.in',
@@ -73,10 +75,11 @@ describe('Phase 2: Public Website & Core APIs', () => {
       include: { business: true }
     });
     if (existing) {
+      await prisma.userRole.deleteMany({ where: { userId: existing.id } });
+      await prisma.auditLog.deleteMany({ where: { userId: existing.id } });
+      await prisma.user.delete({ where: { id: existing.id } });
       if (existing.businessId) {
         await prisma.business.delete({ where: { id: existing.businessId } });
-      } else {
-        await prisma.user.delete({ where: { id: existing.id } });
       }
     }
 

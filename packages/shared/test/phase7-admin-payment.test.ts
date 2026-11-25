@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { prisma } from '@infiknit/database';
 import {
   paymentSettingsSchema,
   UPI_ID_REGEX
@@ -98,6 +99,30 @@ describe('Phase 7: Admin Dashboard, Order Management & Payment Settings (Addendu
     });
 
     it('retrieves operations overview with real database queries', async () => {
+      // Ensure an active order exists for overview testing
+      const count = await prisma.order.count();
+      if (count === 0) {
+        await prisma.order.create({
+          data: {
+            orderNumber: 'ORD-2026-TEST01',
+            businessId: 'apex-retail-garments-seed-id',
+            catalogueType: 'SAMPLE',
+            orderStatus: 'ORDER_RECEIVED',
+            paymentStatus: 'UNPAID',
+            totalQuantity: 50,
+            subtotal: 22500,
+            taxTotal: 1125,
+            grandTotal: 23625,
+            advanceAmount: 11812.5,
+            balanceAmount: 11812.5,
+            shippingAddressLine1: '12 Tirupur Garment Park',
+            shippingCity: 'Tirupur',
+            shippingState: 'Tamil Nadu',
+            shippingPostalCode: '641601'
+          }
+        });
+      }
+
       const res = await fetch('http://localhost:3001/api/v1/admin/overview', {
         headers: { Cookie: adminCookie }
       });

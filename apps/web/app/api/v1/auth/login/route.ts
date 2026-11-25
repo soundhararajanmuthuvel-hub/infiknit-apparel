@@ -7,7 +7,15 @@ import { setAuthCookies } from '@/lib/auth/cookies';
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    let body: any;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { success: false, error: 'Malformed JSON payload.' },
+        { status: 400 }
+      );
+    }
     const parsed = loginSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -50,15 +58,17 @@ export async function POST(req: NextRequest) {
 
     // Check account lockout
     if (isAccountLocked(user.lockoutUntil)) {
-      const lockMinutesRemaining = Math.ceil(
-        (new Date(user.lockoutUntil!).getTime() - Date.now()) / (60 * 1000)
+      const lockMinutesRemaining = Math.max(
+        1,
+        Math.ceil((new Date(user.lockoutUntil!).getTime() - Date.now()) / (60 * 1000))
       );
       return NextResponse.json(
         {
           success: false,
+          locked: true,
           error: `Account is temporarily locked due to multiple failed login attempts. Please try again in ${lockMinutesRemaining} minute(s).`
         },
-        { status: 429 }
+        { status: 423 }
       );
     }
 
