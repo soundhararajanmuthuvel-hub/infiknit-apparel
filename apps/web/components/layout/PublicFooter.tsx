@@ -52,8 +52,8 @@ export const PublicFooter: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/pricing-quotations" className="hover:text-brand-gold transition-colors">
-                  Custom Quotations
+                <Link href="/quotations" className="hover:text-brand-gold transition-colors">
+                  Client Quotations
                 </Link>
               </li>
             </ul>

@@ -129,6 +129,16 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
                 Bulk Catalogue
               </Link>
               <Link
+                href="/quotations"
+                className={`px-3 py-2 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors ${
+                  pathname === '/quotations'
+                    ? 'bg-white/15 text-white'
+                    : 'text-gray-300 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                Quotations
+              </Link>
+              <Link
                 href="/custom-design"
                 className="px-3 py-2 rounded-md text-xs font-semibold uppercase tracking-wider text-gray-300 hover:text-white hover:bg-white/5 transition-colors"
               >

@@ -91,14 +91,9 @@ export default function LoginPage() {
           />
 
           <div className="space-y-1">
-            <div className="flex items-center justify-between">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-brand-navy">
-                Password
-              </label>
-              <Link href="/forgot-password" className="text-xs text-brand-slate hover:text-brand-navy">
-                Forgot password?
-              </Link>
-            </div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-brand-navy">
+              Password
+            </label>
             <Input
               type="password"
               value={password}
