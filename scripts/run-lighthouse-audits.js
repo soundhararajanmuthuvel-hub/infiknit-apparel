@@ -4,6 +4,12 @@ const path = require('path');
 
 const targets = [
   {
+    name: 'Homepage',
+    url: 'http://localhost:3001/',
+    output: path.join(__dirname, '..', 'docs', 'lighthouse-homepage.json'),
+    htmlOutput: path.join(__dirname, '..', 'docs', 'lighthouse-homepage.html')
+  },
+  {
     name: 'Sample Catalogue',
     url: 'http://localhost:3001/catalogue/sample',
     output: path.join(__dirname, '..', 'docs', 'lighthouse-sample-catalogue.json'),

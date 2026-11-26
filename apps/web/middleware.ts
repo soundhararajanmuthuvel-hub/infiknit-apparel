@@ -16,8 +16,15 @@ setInterval(() => {
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Only apply to /api/ routes
-  if (!pathname.startsWith('/api/')) {
+  // Explicit bypass: Exclude static assets, Next internal files, and public assets
+  if (
+    pathname.startsWith('/_next/') ||
+    pathname.startsWith('/brand/') ||
+    pathname === '/favicon.ico' ||
+    pathname === '/robots.txt' ||
+    pathname === '/sitemap.xml' ||
+    !pathname.startsWith('/api/')
+  ) {
     return NextResponse.next();
   }
 
@@ -193,5 +200,15 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: '/api/:path*'
+  matcher: [
+    /*
+     * Match all requests except:
+     * 1. /_next/static (static files)
+     * 2. /_next/image (image optimization files)
+     * 3. /favicon.ico (favicon)
+     * 4. /brand (brand public images and logos)
+     * 5. Static file extensions (.svg, .png, .jpg, .jpeg, .gif, .webp, .avif, .ico, .css, .js)
+     */
+    '/((?!_next/static|_next/image|favicon.ico|brand|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js)$).*)',
+  ]
 };

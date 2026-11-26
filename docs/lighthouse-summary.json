@@ -1,25 +1,33 @@
 [
   {
+    "page": "Homepage",
+    "url": "http://localhost:3001/",
+    "performance": 98,
+    "accessibility": 98,
+    "bestPractices": 100,
+    "seo": 100
+  },
+  {
     "page": "Sample Catalogue",
     "url": "http://localhost:3001/catalogue/sample",
-    "performance": 98,
-    "accessibility": 94,
-    "bestPractices": 96,
+    "performance": 99,
+    "accessibility": 98,
+    "bestPractices": 100,
     "seo": 100
   },
   {
     "page": "Bulk Catalogue",
     "url": "http://localhost:3001/catalogue/bulk",
     "performance": 99,
-    "accessibility": 94,
-    "bestPractices": 96,
+    "accessibility": 98,
+    "bestPractices": 100,
     "seo": 100
   },
   {
     "page": "Product Detail (Classic Crewneck)",
     "url": "http://localhost:3001/catalogue/classic-crewneck-tshirt-sample",
-    "performance": 100,
-    "accessibility": 94,
+    "performance": 98,
+    "accessibility": 98,
     "bestPractices": 96,
     "seo": 100
   }
