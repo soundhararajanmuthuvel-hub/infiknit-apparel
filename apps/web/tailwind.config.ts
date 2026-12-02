@@ -10,7 +10,9 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
+          'navy-deep': '#101E30',
           navy: '#191A1C',
+          'navy-dark': '#191A1C',
           'navy-light': '#2B303A',
           gold: '#C59B4B',
           'gold-soft': '#E8D5B5',
@@ -18,13 +20,15 @@ const config: Config = {
           canvas: '#FBFAF8',
           surface: '#FFFFFF',
           'surface-alt': '#F3F2EE',
+          'light-grey': '#F3F2EE',
           slate: '#686869',
           'slate-light': '#9D9FA2',
           border: '#E2DFD8'
         }
       },
       fontFamily: {
-        sans: ['Lato', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
         mono: ['Consolas', 'Courier New', 'monospace']
       },
       letterSpacing: {

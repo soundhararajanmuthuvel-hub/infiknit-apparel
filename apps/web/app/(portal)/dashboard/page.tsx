@@ -12,11 +12,14 @@ import {
   ArrowRight,
   FileText,
   Truck,
-  CreditCard
+  CreditCard,
+  FileCheck,
+  Receipt
 } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { StatCard } from '@/components/portal/StatCard';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatINR } from '@infiknit/shared';
 
 interface UserData {
@@ -89,8 +92,8 @@ export default function CustomerDashboardPage() {
 
   if (loading) {
     return (
-      <div className="py-12 flex justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-gold"></div>
+      <div className="py-16 flex justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-gold" />
       </div>
     );
   }
@@ -98,38 +101,37 @@ export default function CustomerDashboardPage() {
   const business = user?.business;
   const isApproved = business?.verificationStatus === 'APPROVED';
 
+  // Section 4 Exact 4 Overview Metrics
+  const activeQuotations = quotationsCount;
+  const ordersInProduction = recentOrders.filter(
+    (o) => o.orderStatus === 'PRODUCTION_PROCESSING' || o.orderStatus === 'ADVANCE_PAID'
+  ).length;
+  const pendingPayments = recentOrders.filter(
+    (o) =>
+      o.orderStatus === 'ADVANCE_PAYMENT_PENDING' ||
+      o.orderStatus === 'BALANCE_PAYMENT_PENDING' ||
+      o.paymentStatus === 'ADVANCE_PENDING' ||
+      o.paymentStatus === 'BALANCE_PENDING'
+  ).length;
+  const totalOrders = recentOrders.length;
+
   return (
     <div className="space-y-8">
-      {/* Welcome Banner */}
-      <div className="bg-white rounded-lg border border-brand-border p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs">
-        <div>
-          <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-2xl font-heading font-bold text-brand-navy">
+      {/* Welcome & Account Standing Banner */}
+      <div className="bg-white rounded-xs border border-brand-border p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-serif font-bold text-brand-navy">
               Welcome, {user?.fullName || 'Partner'}
             </h1>
-            {business?.verificationStatus === 'APPROVED' ? (
-              <Badge variant="success" size="md">
-                <ShieldCheck className="w-3.5 h-3.5 mr-1" />
-                Verified Business
-              </Badge>
-            ) : business?.verificationStatus === 'PENDING_APPROVAL' ? (
-              <Badge variant="warning" size="md">
-                <Clock className="w-3.5 h-3.5 mr-1" />
-                Verification Pending
-              </Badge>
-            ) : (
-              <Badge variant="danger" size="md">
-                <AlertCircle className="w-3.5 h-3.5 mr-1" />
-                Rejected
-              </Badge>
-            )}
+            <StatusBadge status={business?.verificationStatus || 'PENDING'} />
           </div>
-          <p className="text-sm text-brand-muted">
+          <p className="text-xs text-brand-slate">
             {business?.companyName} &bull; {business?.businessType?.replace('_', ' ')} &bull;{' '}
             {business?.city}, {business?.state}
           </p>
           {business?.gstin && (
-            <p className="text-xs text-brand-muted mt-1 font-mono">
+            <p className="text-[11px] text-brand-slate font-mono">
               GSTIN: {business.gstin}
             </p>
           )}
@@ -137,174 +139,176 @@ export default function CustomerDashboardPage() {
 
         <div className="flex flex-wrap items-center gap-3">
           <Link href="/catalogue/sample">
-            <Button variant="outline" size="sm">
-              <Package className="w-4 h-4 mr-2" />
-              Sample Catalogue (50 pcs)
+            <Button variant="outline" size="sm" className="text-xs">
+              <Package className="w-3.5 h-3.5 mr-1.5 text-brand-gold" />
+              Sample (50 pcs)
             </Button>
           </Link>
           <Link href="/catalogue/bulk">
-            <Button variant="primary" size="sm">
-              <Boxes className="w-4 h-4 mr-2" />
-              Bulk Catalogue (500+ pcs)
+            <Button variant="primary" size="sm" className="text-xs bg-[#101E30] hover:bg-brand-gold hover:text-brand-navy">
+              <Boxes className="w-3.5 h-3.5 mr-1.5" />
+              Bulk (500+ MOQ)
             </Button>
           </Link>
         </div>
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 bg-white rounded-lg border border-brand-border shadow-xs">
-          <span className="text-xs text-brand-muted block mb-1">Company Orders</span>
-          <span className="text-2xl font-bold font-mono text-brand-navy">
-            {recentOrders.length}
-          </span>
-        </div>
-        <div className="p-4 bg-white rounded-lg border border-brand-border shadow-xs">
-          <span className="text-xs text-brand-muted block mb-1">Formal Quotations</span>
-          <span className="text-2xl font-bold font-mono text-brand-gold">
-            {quotationsCount}
-          </span>
-        </div>
-        <div className="p-4 bg-white rounded-lg border border-brand-border shadow-xs">
-          <span className="text-xs text-brand-muted block mb-1">In Production</span>
-          <span className="text-2xl font-bold font-mono text-blue-700">
-            {recentOrders.filter((o) => o.orderStatus === 'PRODUCTION_PROCESSING').length}
-          </span>
-        </div>
-        <div className="p-4 bg-white rounded-lg border border-brand-border shadow-xs">
-          <span className="text-xs text-brand-muted block mb-1">Account Standing</span>
-          <span className="text-xs font-bold text-green-700 block mt-2">
-            {isApproved ? 'VERIFIED B2B PARTNER' : 'PENDING'}
-          </span>
-        </div>
+      {/* 4 Section 4 Exact Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          title="Active Quotations"
+          value={activeQuotations}
+          subtitle="Formal custom pricing quotes"
+          icon={<FileText className="w-5 h-5" />}
+        />
+        <StatCard
+          title="Orders in Production"
+          value={ordersInProduction}
+          subtitle="Active manufacturing queue"
+          icon={<Package className="w-5 h-5" />}
+        />
+        <StatCard
+          title="Pending Payments"
+          value={pendingPayments}
+          subtitle="Awaiting UTR submission / verify"
+          icon={<CreditCard className="w-5 h-5" />}
+        />
+        <StatCard
+          title="Total Orders"
+          value={totalOrders}
+          subtitle="Historical sample &amp; bulk runs"
+          icon={<Boxes className="w-5 h-5" />}
+        />
       </div>
 
-      {/* Quick Action Cards */}
+      {/* Quick Action Navigation Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="hover:border-brand-gold/50 transition-all">
-          <CardHeader>
-            <div className="w-10 h-10 rounded-lg bg-amber-500/10 text-amber-700 flex items-center justify-center mb-3">
-              <Package className="w-5 h-5" />
-            </div>
-            <CardTitle>50-Piece Sample Production</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-xs text-brand-muted leading-relaxed">
-              Fast-track testing run of premium knitwear and corporate garments. Configured with
-              flexible size and color distribution totaling exactly 50 pieces.
-            </p>
+        <Card className="hover:border-brand-gold transition-all shadow-xs p-5 bg-white space-y-3">
+          <div className="w-9 h-9 rounded-xs bg-[#FAF5EB] text-brand-gold flex items-center justify-center">
+            <Package className="w-5 h-5 text-brand-gold" />
+          </div>
+          <h4 className="font-serif font-bold text-base text-brand-navy">50-Piece Sample Production</h4>
+          <p className="text-xs text-brand-slate leading-relaxed font-light">
+            Fast-track pattern calibration run across sizing blocks. Total quantity across all variants must equal exactly 50 pieces.
+          </p>
+          <div className="pt-2">
             <Link
               href="/catalogue/sample"
-              className="inline-flex items-center text-xs font-semibold text-brand-gold hover:text-brand-gold-dark"
+              className="inline-flex items-center text-xs font-semibold text-brand-gold hover:underline"
             >
-              Explore sample catalogue <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              <span>Explore sample catalogue</span>
+              <ArrowRight className="w-3.5 h-3.5 ml-1" />
             </Link>
-          </CardContent>
+          </div>
         </Card>
 
-        <Card className="hover:border-brand-gold/50 transition-all">
-          <CardHeader>
-            <div className="w-10 h-10 rounded-lg bg-blue-500/10 text-blue-700 flex items-center justify-center mb-3">
-              <Boxes className="w-5 h-5" />
-            </div>
-            <CardTitle>Volume Bulk Manufacturing</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-xs text-brand-muted leading-relaxed">
-              Industrial tiered pricing starting at 500 units MOQ. Direct factory pricing with
-              volume scaling for 1,000, 2,500, and 5,000+ pieces.
-            </p>
+        <Card className="hover:border-brand-gold transition-all shadow-xs p-5 bg-white space-y-3">
+          <div className="w-9 h-9 rounded-xs bg-[#FAF5EB] text-brand-gold flex items-center justify-center">
+            <Boxes className="w-5 h-5 text-brand-gold" />
+          </div>
+          <h4 className="font-serif font-bold text-base text-brand-navy">Volume Bulk Manufacturing</h4>
+          <p className="text-xs text-brand-slate leading-relaxed font-light">
+            Direct mill pricing with volume scale schedules starting at 500 pieces MOQ. Includes custom labels and packaging.
+          </p>
+          <div className="pt-2">
             <Link
               href="/catalogue/bulk"
-              className="inline-flex items-center text-xs font-semibold text-brand-gold hover:text-brand-gold-dark"
+              className="inline-flex items-center text-xs font-semibold text-brand-gold hover:underline"
             >
-              Explore bulk catalogue <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              <span>Explore bulk catalogue</span>
+              <ArrowRight className="w-3.5 h-3.5 ml-1" />
             </Link>
-          </CardContent>
+          </div>
         </Card>
 
-        <Card className="hover:border-brand-gold/50 transition-all">
-          <CardHeader>
-            <div className="w-10 h-10 rounded-lg bg-purple-500/10 text-purple-700 flex items-center justify-center mb-3">
-              <Palette className="w-5 h-5" />
-            </div>
-            <CardTitle>Custom Tech Pack &amp; Inquiries</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-xs text-brand-muted leading-relaxed">
-              Have specific Pantone shades, custom GSM compositions, or your own brand tech pack?
-              Submit custom specifications for instant quotation.
-            </p>
+        <Card className="hover:border-brand-gold transition-all shadow-xs p-5 bg-white space-y-3">
+          <div className="w-9 h-9 rounded-xs bg-[#FAF5EB] text-brand-gold flex items-center justify-center">
+            <Palette className="w-5 h-5 text-brand-gold" />
+          </div>
+          <h4 className="font-serif font-bold text-base text-brand-navy">Custom Tech Pack &amp; Inquiries</h4>
+          <p className="text-xs text-brand-slate leading-relaxed font-light">
+            Submit custom Pantone shades, specialized knit GSM blends, or vector artwork for bespoke pre-production quotation.
+          </p>
+          <div className="pt-2">
             <Link
               href="/custom-design"
-              className="inline-flex items-center text-xs font-semibold text-brand-gold hover:text-brand-gold-dark"
+              className="inline-flex items-center text-xs font-semibold text-brand-gold hover:underline"
             >
-              Submit custom inquiry <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              <span>Submit custom inquiry</span>
+              <ArrowRight className="w-3.5 h-3.5 ml-1" />
             </Link>
-          </CardContent>
+          </div>
         </Card>
       </div>
 
-      {/* Recent Orders Table */}
-      <Card>
-        <CardHeader>
+      {/* Recent Orders & Status Table */}
+      <Card className="border-brand-border bg-white rounded-xs shadow-xs overflow-hidden">
+        <CardHeader className="p-5 border-b border-brand-border">
           <div className="flex items-center justify-between">
-            <CardTitle>Recent Orders</CardTitle>
+            <div className="space-y-0.5">
+              <CardTitle className="font-serif text-lg text-brand-navy">Recent Order Pipeline</CardTitle>
+              <CardDescription className="text-xs text-brand-slate">
+                Live status tracking, proof reviews, invoice settlements, and consignment telemetry.
+              </CardDescription>
+            </div>
             <Link
               href="/orders"
-              className="text-xs font-semibold text-brand-gold hover:text-brand-gold-dark flex items-center"
+              className="text-xs font-semibold text-brand-gold hover:underline flex items-center"
             >
-              View all orders <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              <span>View all orders</span>
+              <ArrowRight className="w-3.5 h-3.5 ml-1" />
             </Link>
           </div>
         </CardHeader>
         <CardContent className="p-0">
           {recentOrders.length === 0 ? (
-            <div className="p-8 text-center text-brand-muted text-xs">
-              No orders placed yet. Choose between our Sample (50 pcs) or Bulk (500+ pcs) catalogues.
+            <div className="p-10 text-center text-brand-slate text-xs space-y-2">
+              <p>No orders placed yet.</p>
+              <p className="text-brand-slate/70">
+                Choose between our Sample (50 pcs) or Bulk (500+ MOQ) catalogues to begin production.
+              </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-brand-surface-alt text-brand-navy uppercase font-semibold border-b border-brand-border">
+                <thead className="bg-brand-surface-alt text-brand-navy uppercase font-mono font-semibold border-b border-brand-border text-[11px]">
                   <tr>
-                    <th className="px-4 py-3">Order #</th>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3">Type</th>
-                    <th className="px-4 py-3">Quantity</th>
-                    <th className="px-4 py-3">Grand Total</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Details</th>
+                    <th className="px-5 py-3">Order #</th>
+                    <th className="px-5 py-3">Date</th>
+                    <th className="px-5 py-3">Type</th>
+                    <th className="px-5 py-3">Quantity</th>
+                    <th className="px-5 py-3">Amount</th>
+                    <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-brand-border">
                   {recentOrders.map((ord) => (
-                    <tr key={ord.id} className="hover:bg-brand-surface-alt/40 transition-colors">
-                      <td className="px-4 py-3 font-mono font-bold text-brand-navy">
+                    <tr key={ord.id} className="hover:bg-brand-surface-alt/50 transition-colors">
+                      <td className="px-5 py-3.5 font-mono font-bold text-brand-navy">
                         {ord.orderNumber}
                       </td>
-                      <td className="px-4 py-3 text-brand-slate">
+                      <td className="px-5 py-3.5 text-brand-slate">
                         {new Date(ord.createdAt).toLocaleDateString('en-IN', {
                           day: '2-digit',
-                          month: 'short'
+                          month: 'short',
+                          year: 'numeric'
                         })}
                       </td>
-                      <td className="px-4 py-3">
-                        <Badge variant={ord.catalogueType === 'SAMPLE' ? 'gold' : 'neutral'}>
-                          {ord.catalogueType}
-                        </Badge>
+                      <td className="px-5 py-3.5">
+                        <StatusBadge status={ord.catalogueType} />
                       </td>
-                      <td className="px-4 py-3 font-mono font-semibold">{ord.totalQuantity} pcs</td>
-                      <td className="px-4 py-3 font-mono font-bold text-brand-navy">
+                      <td className="px-5 py-3.5 font-mono font-semibold">{ord.totalQuantity} pcs</td>
+                      <td className="px-5 py-3.5 font-mono font-bold text-brand-navy">
                         {formatINR(ord.grandTotal)}
                       </td>
-                      <td className="px-4 py-3">
-                        <Badge variant="neutral">{ord.orderStatus.replace(/_/g, ' ')}</Badge>
+                      <td className="px-5 py-3.5">
+                        <StatusBadge status={ord.orderStatus} />
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-5 py-3.5 text-right space-x-2">
                         <Link href={`/orders/${ord.id}`}>
-                          <Button variant="outline" size="sm" className="h-6 text-xs">
-                            View
+                          <Button variant="outline" size="sm" className="h-7 text-xs border-brand-border">
+                            Track Order
                           </Button>
                         </Link>
                       </td>

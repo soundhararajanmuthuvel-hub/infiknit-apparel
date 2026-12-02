@@ -143,11 +143,20 @@ export async function POST(req: NextRequest) {
               maxQuantity: t.maxQuantity || null,
               unitPrice: t.unitPrice
             }))
+          },
+          images: {
+            create: data.images.map((img, idx) => ({
+              url: img.url,
+              altText: img.altText || data.title,
+              sortOrder: img.sortOrder ?? idx,
+              isPrimary: img.isPrimary ?? idx === 0
+            }))
           }
         },
         include: {
           variants: true,
-          priceTiers: true
+          priceTiers: true,
+          images: { orderBy: { sortOrder: 'asc' } }
         }
       });
 

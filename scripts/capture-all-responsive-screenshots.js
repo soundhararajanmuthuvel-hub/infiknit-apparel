@@ -150,6 +150,38 @@ async function main() {
   }
   await customerPage.close();
 
+  // --------------------------------------------------------------------------
+  // 5. SHOP BROWSE PAGE SCREENSHOTS (375, 768, 1280)
+  // --------------------------------------------------------------------------
+  console.log('\n>>> [5/6] Capturing Shop Browse Page (/shop)...');
+  for (const vp of viewports) {
+    const page = await browser.newPage();
+    await page.setViewport({ width: vp.width, height: vp.height, isMobile: vp.isMobile });
+    await page.goto(`${BASE_URL}/shop`, { waitUntil: 'networkidle2' });
+    await new Promise(r => setTimeout(r, 1000));
+
+    const outPath = path.join(ARTIFACT_DIR, `shop_${vp.name}.png`);
+    await page.screenshot({ path: outPath, fullPage: true });
+    console.log(`  ✓ Saved shop_${vp.name}.png [${vp.width}x${vp.height}]`);
+    await page.close();
+  }
+
+  // --------------------------------------------------------------------------
+  // 6. LOGIN PAGE SCREENSHOTS (375, 768, 1280)
+  // --------------------------------------------------------------------------
+  console.log('\n>>> [6/6] Capturing Login Split-Screen (/login)...');
+  for (const vp of viewports) {
+    const page = await browser.newPage();
+    await page.setViewport({ width: vp.width, height: vp.height, isMobile: vp.isMobile });
+    await page.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle2' });
+    await new Promise(r => setTimeout(r, 1000));
+
+    const outPath = path.join(ARTIFACT_DIR, `login_${vp.name}.png`);
+    await page.screenshot({ path: outPath, fullPage: true });
+    console.log(`  ✓ Saved login_${vp.name}.png [${vp.width}x${vp.height}]`);
+    await page.close();
+  }
+
   await browser.close();
 
   console.log('\n================================================================');

@@ -266,3 +266,25 @@ Every state transition records an entry in `order_status_history` storing `order
    - Multi-table writes (orders + order items + status history; proof approval + lock + audit log; payment verification + order status update) are wrapped in atomic database transactions (`prisma.$transaction`).
 5. **Idempotency:**
    - Order creation and payment submission endpoints require an `Idempotency-Key` HTTP header to prevent double submissions.
+
+---
+
+## 10. Addendum D: Premium Storefront UI/UX Transformation & Stitch MCP Design System
+
+In compliance with Addendum D and the Google Stitch MCP Design System (`projects/264684752509208687`):
+1. **Design Direction & Typography:**
+   - High-fashion editorial lookbook aesthetics inspired by international knitwear ateliers.
+   - Cormorant Garamond luxury serif for display headings, paired with Inter for crisp B2B data density.
+   - Luxury Dark Navy (`#191A1C`), Gold Accent (`#C59B4B`), Off-White Canvas (`#FBFAF8`), and Border (`#E2DFD8`).
+2. **Dynamic Editorial Hero & Category Architecture:**
+   - Dual-column hero: Left-hand editorial copy with B2B certifications (ISO 9001:2015, OEKO-TEX Class I) and quick spec telemetry ribbon (50 pcs exact sample / 500+ MOQ bulk / 180–320 GSM / AQL 2.5); Right-hand campaign visual with `/catalog/stitch_asset_2.jpg` and floating mill telemetry tag.
+   - 8-card luxury category grid (Men, Women, Boys, Girls, Polo T-Shirts, Oversized Tees, Corporate Uniforms, Custom Silhouettes) with local high-resolution photography (`/catalog/stitch_asset_3.jpg` to `stitch_asset_10.jpg`).
+3. **Dedicated Public Shop Browse Page (`/shop`):**
+   - Unified browse-and-enquire interface with server-side filters for Category, Material, Audience, and Size.
+   - Direct B2B lead generation: Click-through to quote requests with pre-filled query parameters.
+4. **Local Asset Hosting & Zero External Network Latency:**
+   - All 24 Stitch knitwear photography assets downloaded locally to `apps/web/public/catalog/` (`stitch_asset_1.jpg` through `stitch_asset_24.jpg`).
+   - Zero remote external image dependencies in production; zero `remotePatterns` vulnerability surface.
+5. **Commercial Governance:**
+   - Strict ₹12,000 budget and 1 December 2026 delivery timeline preserved.
+   - Zero retail shopping cart, retail checkout, per-product payment, or B2C accounts. UPI QR manual verification and 50/500 quantity rules remain strictly immutable.

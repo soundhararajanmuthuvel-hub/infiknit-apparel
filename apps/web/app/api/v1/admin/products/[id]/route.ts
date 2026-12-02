@@ -18,7 +18,11 @@ export async function GET(
       where: { id: params.id },
       include: {
         category: true,
-        variants: true,
+        variants: {
+          include: {
+            inventoryStocks: true
+          }
+        },
         images: { orderBy: { sortOrder: 'asc' } },
         priceTiers: { orderBy: { minQuantity: 'asc' } }
       }
@@ -77,16 +81,50 @@ export async function PATCH(
     if (body.basePrice !== undefined) updateData.basePrice = parseFloat(body.basePrice);
     if (body.isPublished !== undefined) updateData.isPublished = Boolean(body.isPublished);
 
-    const [updated] = await prisma.$transaction([
-      prisma.product.update({
+    const [updated] = await prisma.$transaction(async (tx) => {
+      if (Array.isArray(body.images)) {
+        await tx.productImage.deleteMany({ where: { productId: params.id } });
+        if (body.images.length > 0) {
+          await tx.productImage.createMany({
+            data: body.images.map((img: any, idx: number) => ({
+              productId: params.id,
+              url: String(img.url),
+              altText: img.altText ? String(img.altText) : (updateData.title || existing.title),
+              sortOrder: typeof img.sortOrder === 'number' ? img.sortOrder : idx,
+              isPrimary: Boolean(img.isPrimary ?? idx === 0)
+            }))
+          });
+        }
+      }
+
+      if (Array.isArray(body.variants)) {
+        await tx.productVariant.deleteMany({ where: { productId: params.id } });
+        if (body.variants.length > 0) {
+          await tx.productVariant.createMany({
+            data: body.variants.map((v: any) => ({
+              productId: params.id,
+              sku: String(v.sku).trim(),
+              size: String(v.size).trim(),
+              colorName: String(v.colorName).trim(),
+              colorHex: String(v.colorHex),
+              priceAdjustment: Number(v.priceAdjustment || 0),
+              isActive: v.isActive !== undefined ? Boolean(v.isActive) : true
+            }))
+          });
+        }
+      }
+
+      const prod = await tx.product.update({
         where: { id: params.id },
         data: updateData,
         include: {
           variants: true,
-          priceTiers: true
+          priceTiers: true,
+          images: { orderBy: { sortOrder: 'asc' } }
         }
-      }),
-      prisma.auditLog.create({
+      });
+
+      const log = await tx.auditLog.create({
         data: {
           userId: session.userId,
           action: 'edit',
@@ -99,8 +137,10 @@ export async function PATCH(
           ipAddress: req.headers.get('x-forwarded-for') || req.ip || '127.0.0.1',
           userAgent: req.headers.get('user-agent') || 'Admin UI'
         }
-      })
-    ]);
+      });
+
+      return [prod, log];
+    });
 
     return NextResponse.json({
       success: true,

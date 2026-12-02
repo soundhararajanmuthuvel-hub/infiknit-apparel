@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ShieldCheck, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, ArrowRight, CheckCircle2, Sparkles, Building2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -44,9 +45,9 @@ export default function RegisterPage() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
-      setErrors(prev => {
+      setErrors((prev) => {
         const copy = { ...prev };
         delete copy[name];
         return copy;
@@ -94,16 +95,16 @@ export default function RegisterPage() {
   if (isSuccess) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 sm:py-24">
-        <div className="p-8 bg-brand-surface border border-brand-border rounded-sm text-center space-y-6 shadow-sm">
-          <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-6 h-6" />
+        <div className="p-8 sm:p-12 bg-white border border-brand-border rounded-xs text-center space-y-6 shadow-sm">
+          <div className="w-14 h-14 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto border border-emerald-200">
+            <CheckCircle2 className="w-7 h-7" />
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-2xl font-semibold text-brand-navy">
+            <h2 className="text-2xl sm:text-3xl font-serif text-brand-navy">
               Application Under Review
             </h2>
-            <p className="text-sm text-brand-slate max-w-lg mx-auto">
+            <p className="text-sm text-brand-slate max-w-lg mx-auto font-light">
               Your business application for <strong>{successInfo?.companyName || 'your company'}</strong> has been registered successfully.
             </p>
           </div>
@@ -112,14 +113,14 @@ export default function RegisterPage() {
             InfiKnit Apparel serves businesses only. Our administration team manually reviews each registration against corporate credentials. You will receive an official approval notification by email once your account is activated.
           </Alert>
 
-          <div className="pt-4 flex justify-center gap-4">
+          <div className="pt-4 flex flex-col sm:flex-row justify-center gap-3">
             <Link href="/login">
-              <Button variant="primary" size="md">
+              <Button variant="primary" size="md" className="w-full sm:w-auto">
                 Proceed to Login Page
               </Button>
             </Link>
             <Link href="/">
-              <Button variant="outline" size="md">
+              <Button variant="outline" size="md" className="w-full sm:w-auto">
                 Return to Home
               </Button>
             </Link>
@@ -131,16 +132,17 @@ export default function RegisterPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
-      <div className="space-y-3 text-center sm:text-left">
-        <div className="inline-flex items-center gap-2 px-2.5 py-0.5 bg-[#FAF5EB] text-[#8C6B28] border border-[#E8D5B5] rounded-xs text-xs font-semibold uppercase tracking-wider">
+      {/* Header Banner */}
+      <div className="space-y-3 border-b border-brand-border pb-6">
+        <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#FAF5EB] text-[#8C6B28] border border-[#E8D5B5] rounded-xs text-xs font-semibold uppercase tracking-wider">
           <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Business Account Application</span>
+          <span>B2B Commercial Onboarding</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-brand-navy tracking-tight">
-          Register Your Business Account
+        <h1 className="text-3xl sm:text-4xl font-serif text-brand-navy">
+          Apply for a Business Account
         </h1>
-        <p className="text-sm text-brand-slate max-w-2xl">
-          Registration is required for custom garment manufacturing, quotation requests, and sample orders. Accounts are verified by our team before ordering access is granted.
+        <p className="text-xs sm:text-sm text-brand-slate max-w-2xl font-light leading-relaxed">
+          Access commercial bulk manufacturing, sample orders of 50 pieces, digital design proof approvals, and milestone invoicing. Verified corporate entities only.
         </p>
       </div>
 
@@ -150,13 +152,16 @@ export default function RegisterPage() {
         </Alert>
       )}
 
-      <div className="p-8 bg-brand-surface border border-brand-border rounded-sm shadow-xs">
+      <div className="p-6 sm:p-10 bg-white border border-brand-border rounded-xs shadow-xs">
         <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Company Details */}
+          {/* Section 1: Business Credentials */}
           <div className="space-y-4">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy border-b border-brand-border pb-2">
-              1. Business Credentials
-            </h3>
+            <div className="flex items-center gap-2 border-b border-brand-border pb-2">
+              <Building2 className="w-4 h-4 text-brand-gold" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-brand-navy">
+                1. Enterprise Identity
+              </h3>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
@@ -169,13 +174,13 @@ export default function RegisterPage() {
                 error={errors.companyName?.[0]}
               />
               <Input
-                label="GSTIN (Optional / Recommended)"
+                label="GSTIN (Goods & Services Tax ID)"
                 name="gstin"
                 value={formData.gstin}
                 onChange={handleChange}
                 placeholder="e.g. 33AAAAA0000A1Z5"
                 error={errors.gstin?.[0]}
-                helperText="15-character Goods & Services Tax Identification Number"
+                helperText="15-character corporate tax registration number"
               />
             </div>
 
@@ -190,34 +195,34 @@ export default function RegisterPage() {
                 error={errors.businessType?.[0]}
               />
               <Input
-                label="Primary Contact Person"
+                label="Authorized Procurement Contact"
                 name="contactPerson"
                 value={formData.contactPerson}
                 onChange={handleChange}
-                placeholder="e.g. Ananya Patel (Procurement Head)"
+                placeholder="e.g. Ananya Patel (Head of Sourcing)"
                 required
                 error={errors.contactPerson?.[0]}
               />
             </div>
           </div>
 
-          {/* Account Login Credentials */}
+          {/* Section 2: Account Login Credentials */}
           <div className="space-y-4">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy border-b border-brand-border pb-2">
-              2. Account Login
+            <h3 className="text-xs font-bold uppercase tracking-wider text-brand-navy border-b border-brand-border pb-2">
+              2. Client Portal Credentials
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
-                label="Official Business Email"
+                label="Corporate Business Email"
                 type="email"
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                placeholder="procurement@company.com"
+                placeholder="sourcing@company.com"
                 required
                 error={errors.email?.[0]}
-                helperText="Used for approval notifications, quotations and order status."
+                helperText="Used for quotation alerts, order proofs, and invoices."
               />
               <Input
                 label="Contact Phone Number"
@@ -237,7 +242,7 @@ export default function RegisterPage() {
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
-                placeholder="Min 8 chars, uppercase, number & symbol"
+                placeholder="Min 8 characters, letters & symbols"
                 required
                 error={errors.password?.[0]}
               />
@@ -253,10 +258,10 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          {/* Billing & Registered Address */}
+          {/* Section 3: Registered Business Address */}
           <div className="space-y-4">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-brand-navy border-b border-brand-border pb-2">
-              3. Registered Business Address
+            <h3 className="text-xs font-bold uppercase tracking-wider text-brand-navy border-b border-brand-border pb-2">
+              3. Registered Tax &amp; Billing Address
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -265,7 +270,7 @@ export default function RegisterPage() {
                 name="addressLine1"
                 value={formData.addressLine1}
                 onChange={handleChange}
-                placeholder="Building, Street, Industrial Area"
+                placeholder="Industrial Area, Street Address"
                 required
                 error={errors.addressLine1?.[0]}
               />
@@ -274,7 +279,7 @@ export default function RegisterPage() {
                 name="addressLine2"
                 value={formData.addressLine2}
                 onChange={handleChange}
-                placeholder="Unit / Suite / Landmark"
+                placeholder="Suite, Floor, Landmark"
                 error={errors.addressLine2?.[0]}
               />
             </div>
@@ -325,7 +330,7 @@ export default function RegisterPage() {
               isLoading={isLoading}
               rightIcon={<ArrowRight className="w-4 h-4" />}
             >
-              Submit Application
+              Submit Business Application
             </Button>
           </div>
         </form>

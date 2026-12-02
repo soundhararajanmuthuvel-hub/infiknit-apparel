@@ -23,3 +23,4 @@ export * from './utils/currency';
 export * from './utils/pricing';
 export * from './utils/jwt';
 export * from './utils/rbac';
+export * from './utils/shop';

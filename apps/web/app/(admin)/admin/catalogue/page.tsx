@@ -7,6 +7,7 @@ import {
   Plus,
   Search,
   Eye,
+  Pencil,
   CheckCircle,
   XCircle,
   Trash2,
@@ -40,6 +41,14 @@ interface PriceTier {
   unitPrice: number;
 }
 
+interface ProductImageItem {
+  id?: string;
+  url: string;
+  altText?: string | null;
+  sortOrder: number;
+  isPrimary: boolean;
+}
+
 interface Product {
   id: string;
   catalogueType: 'SAMPLE' | 'BULK';
@@ -53,7 +62,18 @@ interface Product {
   createdAt: string;
   variants: Variant[];
   priceTiers: PriceTier[];
+  images?: ProductImageItem[];
 }
+
+const STANDARD_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
+
+const STANDARD_COLOURS = [
+  { name: 'Navy Blue', hex: '#101E30' },
+  { name: 'Classic Black', hex: '#111111' },
+  { name: 'Heather Grey', hex: '#888888' },
+  { name: 'Pure White', hex: '#FFFFFF' },
+  { name: 'Maroon', hex: '#6B1D2F' }
+];
 
 export default function AdminCataloguePage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -64,6 +84,10 @@ export default function AdminCataloguePage() {
 
   // Modals state
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
+  const [editModalTab, setEditModalTab] = useState<'details' | 'inventory'>('details');
+  const [editingVariants, setEditingVariants] = useState<any[]>([]);
+  const [previewImageProduct, setPreviewImageProduct] = useState<Product | null>(null);
   const [detailProduct, setDetailProduct] = useState<Product | null>(null);
   const [deleteProduct, setDeleteProduct] = useState<Product | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -77,6 +101,13 @@ export default function AdminCataloguePage() {
   const [formGsm, setFormGsm] = useState('220');
   const [formBasePrice, setFormBasePrice] = useState('450');
   const [formPublished, setFormPublished] = useState(true);
+  const [formSizes, setFormSizes] = useState<string[]>(['S', 'M', 'L', 'XL', '2XL']);
+  const [customSizeInput, setCustomSizeInput] = useState('');
+  const [formColours, setFormColours] = useState<{ name: string; hex: string }[]>(STANDARD_COLOURS.slice(0, 4));
+  const [customColourName, setCustomColourName] = useState('');
+  const [customColourHex, setCustomColourHex] = useState('#2E5A88');
+  const [formImages, setFormImages] = useState<ProductImageItem[]>([]);
+  const [uploadingImages, setUploadingImages] = useState(false);
   const [formError, setFormError] = useState('');
 
   const loadProducts = useCallback(async () => {
@@ -158,6 +189,156 @@ export default function AdminCataloguePage() {
     }
   }
 
+  async function handleImageUpload(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    setUploadingImages(true);
+    setFormError('');
+    try {
+      const formData = new FormData();
+      Array.from(files).forEach((file) => formData.append('files', file));
+      const res = await fetch('/api/v1/admin/products/upload', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      if (data.success && data.data?.images) {
+        setFormImages((prev) => {
+          const hasPrimary = prev.some((i) => i.isPrimary);
+          const added: ProductImageItem[] = data.data.images.map((img: any, idx: number) => ({
+            url: img.url,
+            altText: img.fileName,
+            sortOrder: prev.length + idx,
+            isPrimary: !hasPrimary && idx === 0
+          }));
+          return [...prev, ...added];
+        });
+      } else {
+        setFormError(data.error || 'Failed to upload images.');
+      }
+    } catch {
+      setFormError('Network error uploading images.');
+    } finally {
+      setUploadingImages(false);
+    }
+  }
+
+  function setPrimaryImage(index: number) {
+    setFormImages((prev) =>
+      prev.map((img, i) => ({ ...img, isPrimary: i === index }))
+    );
+  }
+
+  function moveImage(index: number, direction: -1 | 1) {
+    setFormImages((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next.map((img, i) => ({ ...img, sortOrder: i }));
+    });
+  }
+
+  function removeImage(index: number) {
+    setFormImages((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      if (next.length > 0 && !next.some((i) => i.isPrimary)) {
+        next[0] = { ...next[0], isPrimary: true };
+      }
+      return next.map((img, i) => ({ ...img, sortOrder: i }));
+    });
+  }
+
+  function toggleSize(size: string) {
+    setFormSizes((prev) =>
+      prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
+    );
+  }
+
+  function addCustomSize() {
+    const val = customSizeInput.trim().toUpperCase();
+    if (!val || val.length > 10) return;
+    if (!formSizes.includes(val)) {
+      setFormSizes((prev) => [...prev, val]);
+    }
+    setCustomSizeInput('');
+  }
+
+  function toggleColour(colour: { name: string; hex: string }) {
+    setFormColours((prev) =>
+      prev.some((c) => c.name === colour.name)
+        ? prev.filter((c) => c.name !== colour.name)
+        : [...prev, colour]
+    );
+  }
+
+  function addCustomColour() {
+    const name = customColourName.trim();
+    if (!name) return;
+    if (!formColours.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+      setFormColours((prev) => [...prev, { name, hex: customColourHex }]);
+    }
+    setCustomColourName('');
+  }
+
+  function openCreateModal() {
+    setEditingProductId(null);
+    setEditModalTab('details');
+    setEditingVariants([]);
+    setFormCatalogueType(activeTab);
+    setFormTitle('');
+    setFormSlug('');
+    setFormDescription('');
+    setFormFabric('100% Super-Combed Bio-Washed Cotton');
+    setFormGsm('220');
+    setFormBasePrice('450');
+    setFormPublished(true);
+    setFormImages([]);
+    setFormSizes(['S', 'M', 'L', 'XL', '2XL']);
+    setFormColours(STANDARD_COLOURS.slice(0, 4));
+    setFormError('');
+    setIsCreateOpen(true);
+  }
+
+  async function openEditModal(product: Product) {
+    setFormError('');
+    setEditingProductId(product.id);
+    setEditModalTab('details');
+    try {
+      const res = await fetch(`/api/v1/admin/products/${product.id}`);
+      const data = await res.json();
+      const p: Product = data.success && data.data ? data.data : product;
+      setEditingVariants(p.variants || []);
+      setFormCatalogueType(p.catalogueType);
+      setFormTitle(p.title);
+      setFormSlug(p.slug);
+      setFormDescription(p.description || '');
+      setFormFabric(p.fabricComposition);
+      setFormGsm(String(p.gsm));
+      setFormBasePrice(String(p.basePrice));
+      setFormPublished(p.isPublished);
+      setFormImages(
+        (p.images || []).map((img, idx) => ({
+          id: img.id,
+          url: img.url,
+          altText: img.altText || p.title,
+          sortOrder: img.sortOrder ?? idx,
+          isPrimary: Boolean(img.isPrimary)
+        }))
+      );
+      const existingSizes = Array.from(new Set((p.variants || []).map((v) => v.size)));
+      setFormSizes(existingSizes.length > 0 ? existingSizes : ['S', 'M', 'L', 'XL', '2XL']);
+      const colourMap = new Map<string, string>();
+      (p.variants || []).forEach((v) => {
+        if (!colourMap.has(v.colorName)) colourMap.set(v.colorName, v.colorHex);
+      });
+      const existingColours = Array.from(colourMap.entries()).map(([name, hex]) => ({ name, hex }));
+      setFormColours(existingColours.length > 0 ? existingColours : STANDARD_COLOURS.slice(0, 4));
+      setIsCreateOpen(true);
+    } catch {
+      setAlert({ type: 'error', message: 'Failed to load product details for editing.' });
+    }
+  }
+
   async function handleCreateProduct(e: React.FormEvent) {
     e.preventDefault();
     setFormError('');
@@ -179,22 +360,22 @@ export default function AdminCataloguePage() {
       return;
     }
 
+    if (formSizes.length === 0) {
+      setFormError('Please select at least one size.');
+      return;
+    }
+    if (formColours.length === 0) {
+      setFormError('Please select at least one colour.');
+      return;
+    }
+
     setSubmitting(true);
 
-    // Standard sizes and default colours
-    const standardSizes = ['S', 'M', 'L', 'XL', '2XL'];
-    const standardColours = [
-      { name: 'Navy Blue', hex: '#191A1C' },
-      { name: 'Classic Black', hex: '#111111' },
-      { name: 'Heather Grey', hex: '#888888' },
-      { name: 'Pure White', hex: '#FFFFFF' }
-    ];
-
     const variants = [];
-    for (const color of standardColours) {
-      for (const size of standardSizes) {
+    for (const color of formColours) {
+      for (const size of formSizes) {
         variants.push({
-          sku: `${formSlug.toUpperCase()}-${color.name.substring(0, 3).toUpperCase()}-${size}`,
+          sku: `${formSlug.toUpperCase()}-${color.name.replace(/\s+/g, '').substring(0, 3).toUpperCase()}-${size}`,
           size,
           colorName: color.name,
           colorHex: color.hex,
@@ -224,12 +405,21 @@ export default function AdminCataloguePage() {
       basePrice: basePriceNum,
       isPublished: formPublished,
       variants,
-      tiers
+      tiers,
+      images: formImages.map((img, idx) => ({
+        ...img,
+        sortOrder: idx
+      }))
     };
 
     try {
-      const res = await fetch('/api/v1/admin/products', {
-        method: 'POST',
+      const endpoint = editingProductId
+        ? `/api/v1/admin/products/${editingProductId}`
+        : '/api/v1/admin/products';
+      const method = editingProductId ? 'PATCH' : 'POST';
+
+      const res = await fetch(endpoint, {
+        method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
@@ -238,16 +428,27 @@ export default function AdminCataloguePage() {
       if (data.success) {
         setAlert({
           type: 'success',
-          message: `Product "${formTitle}" successfully created in ${formCatalogueType} catalogue.`
+          message: editingProductId
+            ? `Product "${formTitle}" updated successfully.`
+            : `Product "${formTitle}" successfully created in ${formCatalogueType} catalogue.`
         });
         setIsCreateOpen(false);
+        setEditingProductId(null);
         // Reset form
         setFormTitle('');
         setFormSlug('');
         setFormDescription('');
+        setFormImages([]);
+        setFormSizes(['S', 'M', 'L', 'XL', '2XL']);
+        setFormColours(STANDARD_COLOURS.slice(0, 4));
         loadProducts();
       } else {
-        setFormError(data.error || 'Failed to create product.');
+        const fieldErrors = data.errors
+          ? Object.entries(data.errors as Record<string, string[]>)
+              .flatMap(([field, msgs]) => (msgs || []).map((m) => `${field}: ${m}`))
+              .join(' | ')
+          : '';
+        setFormError(fieldErrors ? `${data.error || 'Invalid product input'} (${fieldErrors})` : (data.error || 'Failed to create product.'));
       }
     } catch {
       setFormError('Network error creating product.');
@@ -350,6 +551,7 @@ export default function AdminCataloguePage() {
           <table className="w-full min-w-[760px] text-left border-collapse">
             <thead>
               <tr className="bg-canvas border-b border-brand-border text-[11px] font-bold uppercase tracking-wider text-brand-muted">
+                <th className="py-3 px-4 w-20">Product Image</th>
                 <th className="py-3 px-4">Product Details</th>
                 <th className="py-3 px-4">Specifications</th>
                 <th className="py-3 px-4">Base Pricing</th>
@@ -361,7 +563,7 @@ export default function AdminCataloguePage() {
             <tbody className="divide-y divide-brand-border text-xs">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-brand-muted">
+                  <td colSpan={7} className="py-12 text-center text-brand-muted">
                     <div className="flex items-center justify-center gap-2">
                       <div className="w-4 h-4 border-2 border-brand-navy border-t-transparent rounded-full animate-spin" />
                       <span>Loading products...</span>
@@ -370,13 +572,41 @@ export default function AdminCataloguePage() {
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-brand-muted">
+                  <td colSpan={7} className="py-12 text-center text-brand-muted">
                     No products found in the {activeTab.toLowerCase()} catalogue. Click &quot;Add Product&quot; to create one.
                   </td>
                 </tr>
               ) : (
-                products.map((p) => (
+                products.map((p) => {
+                  const primaryImg = p.images?.find((img) => img.isPrimary) || p.images?.[0];
+                  return (
                   <tr key={p.id} className="hover:bg-canvas/50 transition-colors">
+                    <td className="py-3 px-4">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewImageProduct(p)}
+                        title={p.images && p.images.length > 1 ? `View Images (${p.images.length})` : 'Preview Image'}
+                        className="relative w-16 h-16 rounded-xs border border-brand-border bg-brand-canvas overflow-hidden flex items-center justify-center group focus:outline-none focus:ring-2 focus:ring-brand-gold"
+                      >
+                        {primaryImg?.url ? (
+                          <img
+                            src={primaryImg.url}
+                            alt={primaryImg.altText || p.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                          />
+                        ) : (
+                          <div className="flex flex-col items-center justify-center text-brand-navy/35">
+                            <Layers className="w-5 h-5" />
+                            <span className="text-[8px] font-mono uppercase tracking-tighter mt-0.5">InfiKnit</span>
+                          </div>
+                        )}
+                        {p.images && p.images.length > 1 && (
+                          <span className="absolute bottom-0.5 right-0.5 px-1 py-0.2 bg-brand-navy/85 text-white text-[9px] font-mono rounded-xs">
+                            +{p.images.length - 1}
+                          </span>
+                        )}
+                      </button>
+                    </td>
                     <td className="py-3.5 px-4">
                       <div className="font-semibold text-brand-navy">{p.title}</div>
                       <div className="text-[11px] font-mono text-brand-muted">/{p.slug}</div>
@@ -426,6 +656,13 @@ export default function AdminCataloguePage() {
                           <Eye className="w-4 h-4" />
                         </button>
                         <button
+                          onClick={() => openEditModal(p)}
+                          className="p-1.5 text-brand-navy hover:text-brand-gold rounded hover:bg-brand-gold/10 transition-colors"
+                          title="Edit Product"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
                           onClick={() => handleTogglePublished(p)}
                           className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors ${
                             p.isPublished
@@ -445,7 +682,8 @@ export default function AdminCataloguePage() {
                       </div>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -460,6 +698,70 @@ export default function AdminCataloguePage() {
           title={`Create New ${formCatalogueType} Product`}
           maxWidth="lg"
         >
+          {editingProductId && (
+            <div className="flex border-b border-brand-border mb-4 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setEditModalTab('details')}
+                className={`px-4 py-2 border-b-2 transition-colors ${editModalTab === 'details' ? 'border-brand-navy text-brand-navy' : 'border-transparent text-brand-muted hover:text-brand-navy'}`}
+              >
+                Product Details
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditModalTab('inventory')}
+                className={`px-4 py-2 border-b-2 transition-colors ${editModalTab === 'inventory' ? 'border-brand-navy text-brand-navy' : 'border-transparent text-brand-muted hover:text-brand-navy'}`}
+              >
+                Inventory ({editingVariants.length} Variants)
+              </button>
+            </div>
+          )}
+
+          {editingProductId && editModalTab === 'inventory' ? (
+            <div className="space-y-3 text-xs">
+              <p className="text-brand-muted">
+                Variant-level physical stock (Physical = Available + Reserved). Use Inventory Management &gt; Stock In / Stock Out to update quantities.
+              </p>
+              <div className="border border-brand-border rounded-xs overflow-x-auto max-h-80">
+                <table className="w-full text-left border-collapse">
+                  <thead className="bg-canvas border-b border-brand-border text-[10px] font-bold uppercase text-brand-muted">
+                    <tr>
+                      <th className="p-2.5">SKU</th>
+                      <th className="p-2.5">Size</th>
+                      <th className="p-2.5">Colour</th>
+                      <th className="p-2.5 text-right">Available</th>
+                      <th className="p-2.5 text-right">Reserved</th>
+                      <th className="p-2.5 text-right">Physical</th>
+                      <th className="p-2.5 text-right">Min Level</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-brand-border">
+                    {editingVariants.map((v: any) => {
+                      const avail = (v.inventoryStocks || []).reduce((a: number, s: any) => a + s.availableQty, 0);
+                      const resv = (v.inventoryStocks || []).reduce((a: number, s: any) => a + s.reservedQty, 0);
+                      const minLvl = v.inventoryStocks?.[0]?.minStockLevel ?? 10;
+                      return (
+                        <tr key={v.id} className="hover:bg-canvas/50">
+                          <td className="p-2.5 font-mono text-[11px]">{v.sku}</td>
+                          <td className="p-2.5 font-semibold">{v.size}</td>
+                          <td className="p-2.5">
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="w-2.5 h-2.5 rounded-full border border-black/20" style={{ backgroundColor: v.colorHex }} />
+                              {v.colorName}
+                            </span>
+                          </td>
+                          <td className="p-2.5 text-right font-mono font-bold text-brand-navy">{avail}</td>
+                          <td className="p-2.5 text-right font-mono text-brand-muted">{resv}</td>
+                          <td className="p-2.5 text-right font-mono font-bold text-brand-navy">{avail + resv}</td>
+                          <td className="p-2.5 text-right font-mono text-brand-muted">{minLvl}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : (
           <form onSubmit={handleCreateProduct} className="space-y-4 text-xs">
             {formError && (
               <Alert variant="error" title="Creation Error">
@@ -588,6 +890,135 @@ export default function AdminCataloguePage() {
               />
             </div>
 
+            {/* Product Images Upload */}
+            <div className="space-y-2">
+              <label className="block font-semibold text-brand-navy">
+                Product Images <span className="text-brand-slate font-normal">(JPG, PNG, WebP • Max 10MB)</span>
+              </label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/jpg,image/png,image/webp"
+                  multiple
+                  disabled={uploadingImages}
+                  onChange={(e) => handleImageUpload(e.target.files)}
+                  className="block w-full text-xs text-brand-slate file:mr-3 file:py-1.5 file:px-3 file:rounded-xs file:border file:border-brand-border file:text-xs file:font-semibold file:bg-brand-canvas file:text-brand-navy hover:file:bg-brand-gold/10"
+                />
+                {uploadingImages && <span className="text-xs text-brand-gold font-medium shrink-0">Uploading...</span>}
+              </div>
+              {formImages.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                  {formImages.map((img, idx) => (
+                    <div key={`${img.url}-${idx}`} className={`relative border rounded-xs p-1.5 bg-white ${img.isPrimary ? 'border-brand-gold ring-1 ring-brand-gold' : 'border-brand-border'}`}>
+                      <img src={img.url} alt={img.altText || 'Preview'} className="w-full h-20 object-cover rounded-xs" />
+                      <div className="flex items-center justify-between gap-1 mt-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setPrimaryImage(idx)}
+                          className={`text-[10px] px-1.5 py-0.5 rounded-xs font-semibold ${img.isPrimary ? 'bg-brand-gold text-brand-navy' : 'bg-brand-canvas text-brand-slate hover:text-brand-navy'}`}
+                        >
+                          {img.isPrimary ? 'Primary' : 'Set Cover'}
+                        </button>
+                        <div className="flex items-center gap-1">
+                          <button type="button" onClick={() => moveImage(idx, -1)} disabled={idx === 0} className="text-[10px] px-1 text-brand-slate hover:text-brand-navy disabled:opacity-30">↑</button>
+                          <button type="button" onClick={() => moveImage(idx, 1)} disabled={idx === formImages.length - 1} className="text-[10px] px-1 text-brand-slate hover:text-brand-navy disabled:opacity-30">↓</button>
+                          <button type="button" onClick={() => removeImage(idx)} className="text-[10px] px-1 text-red-600 hover:text-red-800">✕</button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Available Sizes */}
+            <div className="space-y-2">
+              <label className="block font-semibold text-brand-navy">
+                Available Sizes <span className="text-red-500">*</span>
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {STANDARD_SIZES.map((sz) => {
+                  const active = formSizes.includes(sz);
+                  return (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => toggleSize(sz)}
+                      className={`px-2.5 py-1 text-xs font-semibold rounded-xs border transition-colors ${active ? 'bg-brand-navy text-white border-brand-navy' : 'bg-white text-brand-slate border-brand-border hover:border-brand-navy'}`}
+                    >
+                      {sz}
+                    </button>
+                  );
+                })}
+                {formSizes.filter((s) => !STANDARD_SIZES.includes(s)).map((sz) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    onClick={() => toggleSize(sz)}
+                    className="px-2.5 py-1 text-xs font-semibold rounded-xs border bg-brand-gold/20 text-brand-navy border-brand-gold"
+                  >
+                    {sz} ✕
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2 max-w-xs">
+                <Input
+                  placeholder="Custom size (e.g. 6XL)"
+                  value={customSizeInput}
+                  onChange={(e) => setCustomSizeInput(e.target.value)}
+                />
+                <Button type="button" variant="outline" size="sm" onClick={addCustomSize}>Add</Button>
+              </div>
+            </div>
+
+            {/* Available Colours */}
+            <div className="space-y-2">
+              <label className="block font-semibold text-brand-navy">
+                Available Colours <span className="text-red-500">*</span>
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {STANDARD_COLOURS.map((col) => {
+                  const active = formColours.some((c) => c.name === col.name);
+                  return (
+                    <button
+                      key={col.name}
+                      type="button"
+                      onClick={() => toggleColour(col)}
+                      className={`px-2.5 py-1 text-xs font-semibold rounded-xs border flex items-center gap-1.5 transition-colors ${active ? 'bg-brand-navy text-white border-brand-navy' : 'bg-white text-brand-slate border-brand-border hover:border-brand-navy'}`}
+                    >
+                      <span className="w-3 h-3 rounded-full border border-black/20 shrink-0" style={{ backgroundColor: col.hex }} />
+                      {col.name}
+                    </button>
+                  );
+                })}
+                {formColours.filter((c) => !STANDARD_COLOURS.some((sc) => sc.name === c.name)).map((col) => (
+                  <button
+                    key={col.name}
+                    type="button"
+                    onClick={() => toggleColour(col)}
+                    className="px-2.5 py-1 text-xs font-semibold rounded-xs border flex items-center gap-1.5 bg-brand-gold/20 text-brand-navy border-brand-gold"
+                  >
+                    <span className="w-3 h-3 rounded-full border border-black/20 shrink-0" style={{ backgroundColor: col.hex }} />
+                    {col.name} ✕
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2 max-w-md">
+                <input
+                  type="color"
+                  value={customColourHex}
+                  onChange={(e) => setCustomColourHex(e.target.value)}
+                  className="w-8 h-8 p-0.5 border border-brand-border rounded-xs cursor-pointer"
+                />
+                <Input
+                  placeholder="Custom colour name"
+                  value={customColourName}
+                  onChange={(e) => setCustomColourName(e.target.value)}
+                />
+                <Button type="button" variant="outline" size="sm" onClick={addCustomColour}>Add</Button>
+              </div>
+            </div>
+
             {/* Default Variants Notice */}
             <div className="p-3 bg-canvas border border-brand-border rounded">
               <span className="font-semibold text-brand-navy block mb-1">
@@ -634,6 +1065,7 @@ export default function AdminCataloguePage() {
               </Button>
             </div>
           </form>
+          )}
         </Modal>
       )}
 

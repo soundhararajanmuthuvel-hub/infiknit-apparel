@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@infiknit/database';
 import { requirePermission } from '@/lib/auth/server';
+import { dispatchStockForOrder } from '@/lib/inventory';
 import Decimal from 'decimal.js';
 
 export async function POST(
@@ -73,6 +74,8 @@ export async function POST(
           dispatchedAt: new Date()
         }
       });
+
+      await dispatchStockForOrder(tx, id, auth.session.userId, order.orderNumber);
 
       await tx.orderStatusHistory.create({
         data: {

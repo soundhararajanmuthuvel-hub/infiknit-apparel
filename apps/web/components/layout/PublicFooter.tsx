@@ -1,11 +1,19 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { Mail, Phone, MapPin, Shield } from 'lucide-react';
 
 export const PublicFooter: React.FC = () => {
+  const pathname = usePathname();
+  if (pathname?.startsWith('/admin')) {
+    return null;
+  }
+
   return (
-    <footer className="bg-brand-navy text-brand-canvas pt-16 pb-12 border-t border-brand-navy-light">
+    <footer className="bg-[#101E30] text-brand-canvas pt-16 pb-12 border-t border-[#1E2C3F]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
           {/* Brand Column */}
@@ -34,6 +42,12 @@ export const PublicFooter: React.FC = () => {
               B2B Catalogues
             </h4>
             <ul className="space-y-2 text-xs text-brand-canvas/80">
+              <li>
+                <Link href="/shop" className="hover:text-brand-gold transition-colors flex items-center justify-between">
+                  <span>Shop All Products</span>
+                  <span className="text-[10px] bg-brand-gold text-brand-navy px-1.5 py-0.5 rounded-xs font-bold">All</span>
+                </Link>
+              </li>
               <li>
                 <Link href="/catalogue/sample" className="hover:text-brand-gold transition-colors flex items-center justify-between">
                   <span>Sample Products</span>

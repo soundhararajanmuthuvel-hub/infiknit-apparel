@@ -13,7 +13,8 @@ export const MODULES = [
   'audit',
   'banners',
   'leads_b2b',
-  'leads_b2c'
+  'leads_b2c',
+  'inventory'
 ] as const;
 
 export type Module = (typeof MODULES)[number];
@@ -24,7 +25,12 @@ export const ACTIONS = [
   'edit',
   'delete',
   'approve',
-  'export'
+  'export',
+  'manage',
+  'receive',
+  'issue',
+  'adjust',
+  'reports'
 ] as const;
 
 export type Action = (typeof ACTIONS)[number];

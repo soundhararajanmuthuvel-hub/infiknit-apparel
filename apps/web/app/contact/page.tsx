@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Mail, Phone, MapPin, Send, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Alert } from '@/components/ui/Alert';
 
-export default function ContactPage() {
+function ContactFormContent() {
+  const searchParams = useSearchParams();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -15,6 +17,30 @@ export default function ContactPage() {
     subject: '',
     message: ''
   });
+
+  useEffect(() => {
+    const prod = searchParams?.get('product');
+    const type = searchParams?.get('type');
+    if (prod) {
+      setFormData(prev => ({
+        ...prev,
+        subject: `Enquiry: ${prod} (${type || 'B2B'})`,
+        message: prev.message || `I would like to inquire about specifications, custom branding, and pricing for ${prod}.`
+      }));
+    } else if (type === 'BULK') {
+      setFormData(prev => ({
+        ...prev,
+        subject: 'Bulk Production Inquiry (500+ MOQ)',
+        message: prev.message || 'We are looking for bulk custom apparel manufacturing. Please share quotation details.'
+      }));
+    } else if (type === 'MANUFACTURING') {
+      setFormData(prev => ({
+        ...prev,
+        subject: 'Industrial Manufacturing Inquiry',
+        message: prev.message || 'We would like to discuss our apparel manufacturing requirements and factory capabilities.'
+      }));
+    }
+  }, [searchParams]);
   const [isLoading, setIsLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -215,5 +241,19 @@ export default function ContactPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 py-20 text-center text-brand-muted">
+          Loading contact form...
+        </div>
+      }
+    >
+      <ContactFormContent />
+    </Suspense>
   );
 }

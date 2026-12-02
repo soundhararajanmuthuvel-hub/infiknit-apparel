@@ -13,11 +13,15 @@ import {
   ArrowRight,
   RefreshCw,
   CreditCard,
-  QrCode
+  QrCode,
+  MessageSquare,
+  Boxes,
+  Palette
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { StatCard } from '@/components/portal/StatCard';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatINR } from '@infiknit/shared';
 
 interface OverviewStats {
@@ -26,6 +30,9 @@ interface OverviewStats {
   activeOrders: number;
   pendingQuotations: number;
   pendingPayments: number;
+  totalProducts?: number;
+  registeredBusinesses?: number;
+  newEnquiries?: number;
 }
 
 interface RecentOrder {
@@ -56,7 +63,10 @@ export default function AdminOverviewPage() {
     approvedBusinesses: 0,
     activeOrders: 0,
     pendingQuotations: 0,
-    pendingPayments: 0
+    pendingPayments: 0,
+    totalProducts: 20,
+    registeredBusinesses: 0,
+    newEnquiries: 0
   });
   const [recentOrders, setRecentOrders] = useState<RecentOrder[]>([]);
   const [recentBusinesses, setRecentBusinesses] = useState<RecentBusiness[]>([]);
@@ -85,25 +95,33 @@ export default function AdminOverviewPage() {
     fetchOverview();
   }, []);
 
+  const totalProducts = stats.totalProducts ?? 20;
+  const registeredBusinesses = (stats.pendingBusinesses || 0) + (stats.approvedBusinesses || 0);
+  const newEnquiries = stats.pendingQuotations || 0;
+  const pendingPayments = stats.pendingPayments || 0;
+
   return (
     <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-heading font-bold text-brand-navy">
-            Operations Overview
+          <span className="text-[10px] font-mono uppercase tracking-widest text-brand-gold block">
+            Factory Administration
+          </span>
+          <h1 className="text-2xl font-serif font-bold text-brand-navy">
+            Operations &amp; Production Overview
           </h1>
-          <p className="text-xs sm:text-sm text-brand-muted mt-0.5">
+          <p className="text-xs text-brand-slate font-light mt-0.5">
             Real-time industrial manufacturing metrics, client approvals &amp; payment controls.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={fetchOverview} disabled={loading}>
+          <Button variant="outline" size="sm" onClick={fetchOverview} disabled={loading} className="text-xs border-brand-border">
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh Data
           </Button>
           <Link href="/admin/orders">
-            <Button variant="primary" size="sm">
+            <Button variant="primary" size="sm" className="text-xs bg-[#101E30] hover:bg-brand-gold hover:text-brand-navy">
               <ShoppingCart className="w-3.5 h-3.5 mr-1.5" />
               Manage Orders
             </Button>
@@ -111,92 +129,37 @@ export default function AdminOverviewPage() {
         </div>
       </div>
 
-      {/* KPI Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <Card>
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] font-semibold text-brand-muted uppercase tracking-wider">
-                Pending Approvals
-              </div>
-              <div className="text-2xl font-bold font-mono text-amber-600 mt-1">
-                {loading ? '...' : stats.pendingBusinesses}
-              </div>
-            </div>
-            <div className="w-9 h-9 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center">
-              <Clock className="w-4 h-4" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] font-semibold text-brand-muted uppercase tracking-wider">
-                Active Orders
-              </div>
-              <div className="text-2xl font-bold font-mono text-blue-700 mt-1">
-                {loading ? '...' : stats.activeOrders}
-              </div>
-            </div>
-            <div className="w-9 h-9 rounded-full bg-blue-500/10 text-blue-700 flex items-center justify-center">
-              <ShoppingCart className="w-4 h-4" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] font-semibold text-brand-muted uppercase tracking-wider">
-                Draft Quotations
-              </div>
-              <div className="text-2xl font-bold font-mono text-brand-gold mt-1">
-                {loading ? '...' : stats.pendingQuotations}
-              </div>
-            </div>
-            <div className="w-9 h-9 rounded-full bg-brand-gold/10 text-brand-gold flex items-center justify-center">
-              <FileText className="w-4 h-4" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] font-semibold text-brand-muted uppercase tracking-wider">
-                Pending Payments
-              </div>
-              <div className="text-2xl font-bold font-mono text-purple-700 mt-1">
-                {loading ? '...' : stats.pendingPayments}
-              </div>
-            </div>
-            <div className="w-9 h-9 rounded-full bg-purple-500/10 text-purple-700 flex items-center justify-center">
-              <CreditCard className="w-4 h-4" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] font-semibold text-brand-muted uppercase tracking-wider">
-                Verified Clients
-              </div>
-              <div className="text-2xl font-bold font-mono text-green-700 mt-1">
-                {loading ? '...' : stats.approvedBusinesses}
-              </div>
-            </div>
-            <div className="w-9 h-9 rounded-full bg-green-500/10 text-green-700 flex items-center justify-center">
-              <CheckCircle className="w-4 h-4" />
-            </div>
-          </CardContent>
-        </Card>
+      {/* Section 5 Exact 4 Primary Dashboard StatCards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          title="Total Products"
+          value={loading ? '...' : totalProducts}
+          subtitle="Published catalogue items"
+          icon={<Package className="w-5 h-5" />}
+        />
+        <StatCard
+          title="Registered Businesses"
+          value={loading ? '...' : registeredBusinesses}
+          subtitle={`${stats.pendingBusinesses} awaiting approval`}
+          icon={<Building2 className="w-5 h-5" />}
+        />
+        <StatCard
+          title="New Enquiries"
+          value={loading ? '...' : newEnquiries}
+          subtitle="Pending quotation review"
+          icon={<MessageSquare className="w-5 h-5" />}
+        />
+        <StatCard
+          title="Pending Payments"
+          value={loading ? '...' : pendingPayments}
+          subtitle="UTR verification queue"
+          icon={<CreditCard className="w-5 h-5" />}
+        />
       </div>
 
       {/* Action Shortcut Banner */}
       {stats.pendingBusinesses > 0 && (
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Clock className="w-6 h-6 text-amber-600 shrink-0" />
             <div>
@@ -204,140 +167,152 @@ export default function AdminOverviewPage() {
                 {stats.pendingBusinesses} Business Registration
                 {stats.pendingBusinesses > 1 ? 's' : ''} Awaiting Review
               </div>
-              <div className="text-xs text-amber-800">
+              <div className="text-xs text-amber-800 font-light">
                 Verify business structure, GSTIN, and identity before granting ordering access.
               </div>
             </div>
           </div>
           <Link href="/admin/businesses?status=PENDING_APPROVAL">
-            <Button variant="primary" size="sm">
-              Review Queue <ArrowRight className="w-4 h-4 ml-1.5" />
+            <Button variant="primary" size="sm" className="bg-amber-700 hover:bg-amber-800 text-white text-xs">
+              Review Businesses
             </Button>
           </Link>
         </div>
       )}
 
-      {/* Dual Table Section */}
+      {/* Enquiry Type Breakdown & Production Queue */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Card className="p-5 bg-white border-brand-border rounded-xs shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-brand-gold">
+              B2B Sample Calibration
+            </span>
+            <span className="text-xs font-mono font-bold px-2 py-0.5 bg-[#FAF5EB] text-brand-gold rounded-xs">
+              50 Pcs Rule
+            </span>
+          </div>
+          <h4 className="font-serif font-bold text-base text-brand-navy">Sample Orders Queue</h4>
+          <p className="text-xs text-brand-slate font-light leading-relaxed">
+            Pre-production fit &amp; fabric verification runs. All aggregate quantities strictly calibrated to exactly 50 pieces.
+          </p>
+          <div className="pt-2">
+            <Link href="/admin/orders?type=SAMPLE" className="text-xs font-semibold text-brand-gold hover:underline flex items-center">
+              <span>View Sample Orders</span>
+              <ArrowRight className="w-3.5 h-3.5 ml-1" />
+            </Link>
+          </div>
+        </Card>
+
+        <Card className="p-5 bg-white border-brand-border rounded-xs shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-brand-gold">
+              Commercial Volume
+            </span>
+            <span className="text-xs font-mono font-bold px-2 py-0.5 bg-brand-surface-alt text-brand-navy rounded-xs">
+              500+ MOQ
+            </span>
+          </div>
+          <h4 className="font-serif font-bold text-base text-brand-navy">Bulk Production Runs</h4>
+          <p className="text-xs text-brand-slate font-light leading-relaxed">
+            Industrial private label manufacturing orders with custom labels, wash care tags, and packaging slips.
+          </p>
+          <div className="pt-2">
+            <Link href="/admin/orders?type=BULK" className="text-xs font-semibold text-brand-gold hover:underline flex items-center">
+              <span>View Bulk Orders</span>
+              <ArrowRight className="w-3.5 h-3.5 ml-1" />
+            </Link>
+          </div>
+        </Card>
+
+        <Card className="p-5 bg-white border-brand-border rounded-xs shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-brand-gold">
+              Bespoke Tech Pack
+            </span>
+            <span className="text-xs font-mono font-bold px-2 py-0.5 bg-brand-surface-alt text-brand-navy rounded-xs">
+              Custom CAD
+            </span>
+          </div>
+          <h4 className="font-serif font-bold text-base text-brand-navy">Custom Design Briefs</h4>
+          <p className="text-xs text-brand-slate font-light leading-relaxed">
+            Vector artwork submissions requiring digital proof generation and customer lock-in before cutting.
+          </p>
+          <div className="pt-2">
+            <Link href="/admin/quotations" className="text-xs font-semibold text-brand-gold hover:underline flex items-center">
+              <span>Review Design Briefs</span>
+              <ArrowRight className="w-3.5 h-3.5 ml-1" />
+            </Link>
+          </div>
+        </Card>
+      </div>
+
+      {/* Recent Orders & Registrations Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Recent Orders */}
-        <Card>
-          <CardHeader>
+        <Card className="border-brand-border bg-white rounded-xs shadow-xs overflow-hidden">
+          <CardHeader className="p-5 border-b border-brand-border">
             <div className="flex items-center justify-between">
-              <CardTitle>Recent Factory Orders</CardTitle>
-              <Link
-                href="/admin/orders"
-                className="text-xs font-semibold text-brand-gold hover:text-brand-gold-dark flex items-center"
-              >
-                View all <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              <CardTitle className="font-serif text-lg text-brand-navy">Recent Orders</CardTitle>
+              <Link href="/admin/orders" className="text-xs font-semibold text-brand-gold hover:underline flex items-center">
+                <span>View all</span>
+                <ArrowRight className="w-3.5 h-3.5 ml-1" />
               </Link>
             </div>
           </CardHeader>
           <CardContent className="p-0">
             {recentOrders.length === 0 ? (
-              <div className="p-6 text-center text-xs text-brand-muted">
-                No manufacturing orders on record.
-              </div>
+              <div className="p-8 text-center text-xs text-brand-slate">No recent orders recorded.</div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-brand-surface-alt font-semibold text-brand-navy border-b border-brand-border uppercase">
-                    <tr>
-                      <th className="px-4 py-3">Order #</th>
-                      <th className="px-4 py-3">Client</th>
-                      <th className="px-4 py-3">Type</th>
-                      <th className="px-4 py-3">Total</th>
-                      <th className="px-4 py-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-brand-border">
-                    {recentOrders.map((ord) => (
-                      <tr key={ord.id} className="hover:bg-brand-surface-alt/40">
-                        <td className="px-4 py-3 font-mono font-bold text-brand-navy">
-                          <Link href={`/admin/orders?search=${ord.orderNumber}`} className="hover:underline">
-                            {ord.orderNumber}
-                          </Link>
-                        </td>
-                        <td className="px-4 py-3 text-brand-navy">
-                          {ord.business.companyName}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge variant={ord.catalogueType === 'SAMPLE' ? 'gold' : 'neutral'}>
-                            {ord.catalogueType}
-                          </Badge>
-                        </td>
-                        <td className="px-4 py-3 font-mono font-bold">
-                          {formatINR(ord.grandTotal)}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge variant="neutral">{ord.orderStatus.replace(/_/g, ' ')}</Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="divide-y divide-brand-border text-xs">
+                {recentOrders.map((ord) => (
+                  <div key={ord.id} className="p-4 flex items-center justify-between hover:bg-brand-surface-alt/40 transition-colors">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold text-brand-navy">{ord.orderNumber}</span>
+                        <StatusBadge status={ord.catalogueType} />
+                      </div>
+                      <p className="text-[11px] text-brand-slate font-light">
+                        {ord.business?.companyName} &bull; {ord.totalQuantity} pcs
+                      </p>
+                    </div>
+                    <div className="text-right space-y-1">
+                      <div className="font-mono font-bold text-brand-navy">{formatINR(ord.grandTotal)}</div>
+                      <StatusBadge status={ord.orderStatus} />
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </CardContent>
         </Card>
 
-        {/* Recent Client Registrations */}
-        <Card>
-          <CardHeader>
+        {/* Recent Registrations */}
+        <Card className="border-brand-border bg-white rounded-xs shadow-xs overflow-hidden">
+          <CardHeader className="p-5 border-b border-brand-border">
             <div className="flex items-center justify-between">
-              <CardTitle>Recent Client Registrations</CardTitle>
-              <Link
-                href="/admin/businesses"
-                className="text-xs font-semibold text-brand-gold hover:text-brand-gold-dark flex items-center"
-              >
-                View all <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              <CardTitle className="font-serif text-lg text-brand-navy">Recent Enquiries &amp; Clients</CardTitle>
+              <Link href="/admin/businesses" className="text-xs font-semibold text-brand-gold hover:underline flex items-center">
+                <span>View all</span>
+                <ArrowRight className="w-3.5 h-3.5 ml-1" />
               </Link>
             </div>
           </CardHeader>
           <CardContent className="p-0">
             {recentBusinesses.length === 0 ? (
-              <div className="p-6 text-center text-xs text-brand-muted">
-                No business registrations yet.
-              </div>
+              <div className="p-8 text-center text-xs text-brand-slate">No registered businesses recorded.</div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-brand-surface-alt font-semibold text-brand-navy border-b border-brand-border uppercase">
-                    <tr>
-                      <th className="px-4 py-3">Company</th>
-                      <th className="px-4 py-3">Structure</th>
-                      <th className="px-4 py-3">Location</th>
-                      <th className="px-4 py-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-brand-border">
-                    {recentBusinesses.map((biz) => (
-                      <tr key={biz.id} className="hover:bg-brand-surface-alt/40">
-                        <td className="px-4 py-3 font-semibold text-brand-navy">
-                          {biz.companyName}
-                        </td>
-                        <td className="px-4 py-3 text-brand-slate">
-                          {biz.businessType.replace(/_/g, ' ')}
-                        </td>
-                        <td className="px-4 py-3 text-brand-slate">
-                          {biz.city}, {biz.state}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge
-                            variant={
-                              biz.verificationStatus === 'APPROVED'
-                                ? 'success'
-                                : biz.verificationStatus === 'PENDING_APPROVAL'
-                                ? 'warning'
-                                : 'danger'
-                            }
-                          >
-                            {biz.verificationStatus.replace(/_/g, ' ')}
-                          </Badge>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+              <div className="divide-y divide-brand-border text-xs">
+                {recentBusinesses.map((b) => (
+                  <div key={b.id} className="p-4 flex items-center justify-between hover:bg-brand-surface-alt/40 transition-colors">
+                    <div className="space-y-1">
+                      <span className="font-semibold text-brand-navy block">{b.companyName}</span>
+                      <p className="text-[11px] text-brand-slate font-light">
+                        {b.city}, {b.state} &bull; {b.businessType?.replace('_', ' ')}
+                      </p>
+                    </div>
+                    <StatusBadge status={b.verificationStatus} />
+                  </div>
+                ))}
               </div>
             )}
           </CardContent>

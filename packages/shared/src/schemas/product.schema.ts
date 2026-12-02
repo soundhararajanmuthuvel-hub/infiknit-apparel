@@ -25,6 +25,14 @@ export const quantityPriceTierSchema = z.object({
   path: ['maxQuantity']
 });
 
+export const productImageSchema = z.object({
+  id: z.string().uuid().optional(),
+  url: z.string().min(1, 'Image URL is required'),
+  altText: z.string().max(200).nullable().optional(),
+  sortOrder: z.number().int().nonnegative().default(0),
+  isPrimary: z.boolean().default(false)
+});
+
 export const productSchema = z.object({
   catalogueType: z.enum(['SAMPLE', 'BULK'], {
     errorMap: () => ({ message: 'Catalogue type must be explicitly SAMPLE or BULK' })
@@ -37,8 +45,11 @@ export const productSchema = z.object({
   basePrice: z.number().positive('Base price must be greater than zero'),
   isPublished: z.boolean().default(false),
   variants: z.array(productVariantSchema).default([]),
-  tiers: z.array(quantityPriceTierSchema).default([])
+  tiers: z.array(quantityPriceTierSchema).default([]),
+  images: z.array(productImageSchema).default([])
 });
+
+export type ProductImageInput = z.infer<typeof productImageSchema>;
 
 export type ProductInput = z.infer<typeof productSchema>;
 export type ProductVariantInput = z.infer<typeof productVariantSchema>;

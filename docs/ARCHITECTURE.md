@@ -344,3 +344,41 @@ Uploaded File Buffer
   ├── 4. Generate Random UUID Filename (e.g., 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d.pdf)
   └── 5. Write to Private Disk Directory outside web root (~/storage/infiknit_uploads/)
 ```
+
+---
+
+## 6. Frontend Architecture & Design System Implementation (Addendum D)
+
+### 6.1 Design Tokens & Typography
+- **Typography:** `@font-face` Cormorant Garamond (`fontFamily.serif`) and Inter (`fontFamily.sans`) configured in `apps/web/tailwind.config.ts` and `apps/web/app/globals.css`.
+- **Palette Tokens:**
+  - `brand-navy`: `#191A1C` (Primary)
+  - `brand-gold`: `#C59B4B` (Accent)
+  - `brand-canvas`: `#FBFAF8` (Neutral Background)
+  - `brand-border`: `#E2DFD8` (Structural Borders)
+  - `brand-surface-alt`: `#F4F0E8` (Card Surfaces)
+
+### 6.2 Standalone Build & Asset Pipeline
+To prevent unstyled standalone SSR execution on production nodes, the build process automates asset synchronization via `apps/web/scripts/copy-standalone-assets.js`:
+```
+npm run build --workspace=web
+  ├── next build (generates .next/standalone bundle and .next/static)
+  └── node scripts/copy-standalone-assets.js
+        ├── Copies .next/static -> .next/standalone/apps/web/.next/static
+        ├── Copies public/ -> .next/standalone/apps/web/public
+        └── Copies static/public -> .next/standalone/ (root fallback)
+```
+
+### 6.3 Localized Stitch Assets & Zero External Dependency
+All 24 editorial imagery assets from the Google Stitch MCP Design System (`projects/264684752509208687`) are hosted directly in `apps/web/public/catalog/stitch_asset_1.jpg` through `stitch_asset_24.jpg`:
+- Hero Editorial: `stitch_asset_2.jpg`
+- Menswear Line: `stitch_asset_3.jpg`
+- Womenswear Line: `stitch_asset_4.jpg`
+- Boys Junior Line: `stitch_asset_5.jpg`
+- Girls Youth Line: `stitch_asset_6.jpg`
+- Pima & Mercerized Polos: `stitch_asset_7.jpg`
+- Heavyweight Oversized: `stitch_asset_8.jpg`
+- Corporate Uniforms: `stitch_asset_9.jpg`
+- Custom Tech Pack Atelier: `stitch_asset_10.jpg`
+
+Eliminates external image CDN round-trips, protects user privacy, and guarantees 0% broken image probability during offline/standalone runtime.

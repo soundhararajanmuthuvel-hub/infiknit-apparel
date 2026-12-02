@@ -67,6 +67,7 @@ model User {
   auditLogs            AuditLog[]
   assignedEnquiries    Enquiry[]
   enquiryHistories     EnquiryHistory[]
+  stockMovements       StockMovement[]
 
   @@map("users")
 }
@@ -178,6 +179,8 @@ model ProductVariant {
   updatedAt       DateTime @updatedAt @map("updated_at")
 
   product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  inventoryStocks InventoryStock[]
+  stockMovements  StockMovement[]
 
   @@map("product_variants")
 }
@@ -670,4 +673,89 @@ model EnquiryHistory {
 
   @@index([enquiryId, createdAt])
   @@map("enquiry_history")
+}
+
+// ==========================================
+// INVENTORY MANAGEMENT (PHASE 1)
+// ==========================================
+
+model InventoryLocation {
+  id        String   @id @default(uuid())
+  name      String
+  code      String   @unique
+  type      String   @default("WAREHOUSE") // WAREHOUSE, FACTORY, SHOWROOM
+  isDefault Boolean  @default(false) @map("is_default")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  stocks    InventoryStock[]
+  movements StockMovement[]
+
+  @@map("inventory_locations")
+}
+
+model InventoryStock {
+  id              String    @id @default(uuid())
+  variantId       String    @map("variant_id")
+  locationId      String    @map("location_id")
+  availableQty    Int       @default(0) @map("available_qty")
+  reservedQty     Int       @default(0) @map("reserved_qty")
+  minStockLevel   Int       @default(10) @map("min_stock_level")
+  unitCost        Decimal   @default(0.00) @db.Decimal(12, 2) @map("unit_cost")
+  alertReviewedAt DateTime? @map("alert_reviewed_at")
+  lastRestockedAt DateTime? @map("last_restocked_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  variant         ProductVariant    @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  location        InventoryLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([variantId, locationId])
+  @@index([variantId])
+  @@index([locationId])
+  @@map("inventory_stocks")
+}
+
+model StockMovement {
+  id              String   @id @default(uuid())
+  variantId       String   @map("variant_id")
+  locationId      String   @map("location_id")
+  type            String   // STOCK_IN, STOCK_OUT, ADJUSTMENT, RESERVE, RELEASE, DISPATCH, PRODUCTION_IN
+  quantity        Int
+  previousQty     Int      @map("previous_qty")
+  newQty          Int      @map("new_qty")
+  unitCost        Decimal? @db.Decimal(12, 2) @map("unit_cost")
+  referenceNumber String?  @map("reference_number")
+  supplier        String?
+  reason          String?
+  notes           String?  @db.Text
+  attachmentUrl   String?  @map("attachment_url")
+  performedById   String?  @map("performed_by_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  variant         ProductVariant    @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  location        InventoryLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  performedBy     User?             @relation(fields: [performedById], references: [id], onDelete: SetNull)
+
+  @@index([variantId, createdAt])
+  @@index([type, createdAt])
+  @@index([referenceNumber])
+  @@map("stock_movements")
+}
+
+model StockReservation {
+  id          String   @id @default(uuid())
+  orderId     String   @map("order_id")
+  orderItemId String   @unique @map("order_item_id")
+  variantId   String   @map("variant_id")
+  locationId  String   @map("location_id")
+  quantity    Int
+  status      String   @default("RESERVED") // RESERVED, RELEASED, DISPATCHED
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([orderId])
+  @@index([variantId, status])
+  @@map("stock_reservations")
 }

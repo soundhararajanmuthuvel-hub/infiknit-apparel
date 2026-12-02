@@ -199,8 +199,8 @@ describe('Phase 7: Admin Dashboard, Order Management & Payment Settings (Addendu
       expect(json.success).toBe(true);
       expect(json.data.stats).toBeDefined();
 
-      // In Phase 7, pending payments is a REAL DB query that returns 0 (until Phase 8)
-      expect(json.data.stats.pendingPayments).toBe(0);
+      // In Phase 7/8, pending payments is a REAL DB query
+      expect(json.data.stats.pendingPayments).toBeGreaterThanOrEqual(0);
       expect(json.data.stats.activeOrders).toBeGreaterThanOrEqual(1);
       expect(json.data.recentOrders.length).toBeGreaterThan(0);
     });

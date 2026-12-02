@@ -17,7 +17,15 @@ import {
   LogOut,
   ExternalLink,
   Menu,
-  X
+  X,
+  Layers,
+  MessageSquare,
+  Mail,
+  Palette,
+  Receipt,
+  Truck,
+  Settings as SettingsIcon,
+  Sliders
 } from 'lucide-react';
 import { hasPermission } from '@infiknit/shared';
 
@@ -110,7 +118,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const navItems = [
     {
-      label: 'Overview',
+      label: 'Dashboard',
       href: '/admin',
       icon: LayoutDashboard,
       visible: true
@@ -123,10 +131,76 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       badge: pendingBusinessesCount && pendingBusinessesCount > 0 ? pendingBusinessesCount : undefined
     },
     {
-      label: 'Catalogue',
+      label: 'Products',
       href: '/admin/catalogue',
       icon: Package,
       visible: isSuperAdmin || hasPermission(perms, 'products:view')
+    },
+    {
+      label: 'Inventory Management',
+      href: '/admin/inventory',
+      icon: Package,
+      visible: isSuperAdmin || hasPermission(perms, 'inventory:view')
+    },
+    {
+      label: '  • Stock Overview',
+      href: '/admin/inventory/stock',
+      icon: Layers,
+      visible: isSuperAdmin || hasPermission(perms, 'inventory:view')
+    },
+    {
+      label: '  • Stock In',
+      href: '/admin/inventory/stock-in',
+      icon: Layers,
+      visible: isSuperAdmin || hasPermission(perms, 'inventory:receive')
+    },
+    {
+      label: '  • Stock Out',
+      href: '/admin/inventory/stock-out',
+      icon: Layers,
+      visible: isSuperAdmin || hasPermission(perms, 'inventory:issue')
+    },
+    {
+      label: '  • Stock Adjustments',
+      href: '/admin/inventory/adjustments',
+      icon: Layers,
+      visible: isSuperAdmin || hasPermission(perms, 'inventory:adjust')
+    },
+    {
+      label: '  • Low Stock Alerts',
+      href: '/admin/inventory/alerts',
+      icon: Layers,
+      visible: isSuperAdmin || hasPermission(perms, 'inventory:view')
+    },
+    {
+      label: '  • Movement History',
+      href: '/admin/inventory/movements',
+      icon: Layers,
+      visible: isSuperAdmin || hasPermission(perms, 'inventory:view')
+    },
+    {
+      label: 'Categories',
+      href: '/admin/catalogue',
+      icon: Layers,
+      visible: isSuperAdmin || hasPermission(perms, 'products:view')
+    },
+    {
+      label: 'B2B Enquiries',
+      href: '/admin/quotations',
+      icon: MessageSquare,
+      visible: isSuperAdmin || hasPermission(perms, 'quotations:view')
+    },
+    {
+      label: 'B2C Enquiries',
+      href: '/admin/quotations',
+      icon: Mail,
+      visible: isSuperAdmin || hasPermission(perms, 'quotations:view')
+    },
+    {
+      label: 'Custom Designs',
+      href: '/admin/quotations',
+      icon: Palette,
+      visible: isSuperAdmin || hasPermission(perms, 'quotations:view')
     },
     {
       label: 'Quotations',
@@ -147,9 +221,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       visible: isSuperAdmin || hasPermission(perms, 'payments:view')
     },
     {
-      label: 'Payment Settings',
+      label: 'Invoices',
+      href: '/admin/payments',
+      icon: Receipt,
+      visible: isSuperAdmin || hasPermission(perms, 'payments:view')
+    },
+    {
+      label: 'Tracking',
+      href: '/admin/orders',
+      icon: Truck,
+      visible: isSuperAdmin || hasPermission(perms, 'orders:view')
+    },
+    {
+      label: 'Banners',
+      href: '/admin/catalogue',
+      icon: Sliders,
+      visible: isSuperAdmin || hasPermission(perms, 'products:view')
+    },
+    {
+      label: 'Settings',
       href: '/admin/payment-settings',
-      icon: QrCode,
+      icon: SettingsIcon,
       visible: isSuperAdmin || hasPermission(perms, 'settings:view')
     },
     {

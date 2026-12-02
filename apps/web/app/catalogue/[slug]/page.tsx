@@ -1,9 +1,12 @@
 import React from 'react';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@infiknit/database';
 import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { ProductGallery } from '@/components/catalogue/ProductGallery';
 import { ProductConfigurator } from '@/components/catalogue/ProductConfigurator';
-import { ShieldCheck, Ruler, Layers, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Ruler, Layers, CheckCircle2, MessageSquare, ArrowRight, Sparkles } from 'lucide-react';
 import { formatINR } from '@infiknit/shared';
 
 interface ProductDetailPageProps {
@@ -28,6 +31,11 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
   const product = await prisma.product.findUnique({
     where: { slug: params.slug },
     include: {
+      category: true,
+      material: true,
+      images: {
+        orderBy: { sortOrder: 'asc' }
+      },
       variants: {
         where: { isActive: true }
       },
@@ -43,130 +51,232 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
 
   const isSample = product.catalogueType === 'SAMPLE';
 
+  const defaultImage = isSample
+    ? '/catalog/stitch_asset_2.jpg'
+    : '/catalog/stitch_asset_7.jpg';
+
+  const displayImages = product.images.length > 0
+    ? product.images.map((img) => ({
+        url: img.url,
+        altText: img.altText,
+        isPrimary: img.isPrimary
+      }))
+    : [{ url: defaultImage, altText: product.title, isPrimary: true }];
+
+  const availableSizes = Array.from(new Set(product.variants.map((v) => v.size)));
+  const availableColors = Array.from(new Set(product.variants.map((v) => v.colorName)));
+
+  const productCode = product.slug.slice(0, 12).toUpperCase();
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-12">
-      {/* Product Header */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-        <div className="space-y-6">
-          <div className="flex items-center gap-2">
-            <Badge variant={isSample ? 'gold' : 'neutral'}>
-              {isSample ? 'Sample Catalogue' : 'Bulk Production'}
-            </Badge>
-            <span className="text-xs font-mono font-bold text-brand-navy bg-brand-surface-alt px-2.5 py-1 rounded-xs border border-brand-border">
-              {isSample ? 'EXACTLY 50 PCS' : 'MOQ 500+ PCS'}
-            </span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-12">
+      {/* Breadcrumb Navigation */}
+      <nav className="flex items-center gap-2 text-xs text-brand-slate" aria-label="Breadcrumb">
+        <Link href="/" className="hover:text-brand-navy">Home</Link>
+        <span className="text-brand-border">/</span>
+        <Link href="/shop" className="hover:text-brand-navy">Products</Link>
+        <span className="text-brand-border">/</span>
+        <Link href={isSample ? '/catalogue/sample' : '/catalogue/bulk'} className="hover:text-brand-navy">
+          {isSample ? 'Sample Catalogue' : 'Bulk Catalogue'}
+        </Link>
+        <span className="text-brand-border">/</span>
+        <span className="text-brand-navy font-semibold truncate max-w-xs">{product.title}</span>
+      </nav>
+
+      {/* Product Main Display Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        {/* Left Column: Image Gallery with Thumbnails */}
+        <div className="lg:col-span-6">
+          <ProductGallery images={displayImages} title={product.title} />
+        </div>
+
+        {/* Right Column: Product Specs & Actions */}
+        <div className="lg:col-span-6 space-y-6">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Badge variant={isSample ? 'gold' : 'neutral'}>
+                {isSample ? 'Sample Catalogue' : 'Bulk Production'}
+              </Badge>
+              <span className="text-xs font-mono font-bold text-brand-navy bg-brand-surface-alt px-2.5 py-1 rounded-xs border border-brand-border">
+                {isSample ? 'EXACTLY 50 PCS' : 'MOQ 500+ PCS'}
+              </span>
+              <span className="text-[11px] font-mono text-brand-slate">
+                CODE: {productCode}
+              </span>
+            </div>
+
+            <h1 className="text-3xl sm:text-4xl font-serif font-semibold text-brand-navy tracking-tight">
+              {product.title}
+            </h1>
+
+            <p className="text-xs sm:text-sm text-brand-slate leading-relaxed font-light">
+              {product.description}
+            </p>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-semibold text-brand-navy tracking-tight">
-            {product.title}
-          </h1>
-
-          <p className="text-sm text-brand-slate leading-relaxed">
-            {product.description}
-          </p>
-
+          {/* Key Specifications Grid */}
           <div className="grid grid-cols-2 gap-4 border-t border-b border-brand-border py-4 text-xs">
             <div className="space-y-1">
-              <span className="text-brand-slate uppercase tracking-wider">Fabric Weight</span>
+              <span className="text-brand-slate uppercase tracking-wider text-[11px] font-mono">Fabric Weight</span>
               <p className="font-mono font-bold text-base text-brand-navy">{product.gsm} GSM</p>
             </div>
             <div className="space-y-1">
-              <span className="text-brand-slate uppercase tracking-wider">Composition</span>
-              <p className="font-semibold text-brand-navy">{product.fabricComposition}</p>
+              <span className="text-brand-slate uppercase tracking-wider text-[11px] font-mono">Composition</span>
+              <p className="font-semibold text-brand-navy truncate">{product.fabricComposition}</p>
             </div>
           </div>
 
-          {/* Volume Tiers (for Bulk) */}
-          {!isSample && product.priceTiers.length > 0 && (
-            <div className="space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-brand-slate">
-                Volume Price Schedule
-              </h4>
-              <div className="border border-brand-border rounded-sm overflow-hidden text-xs">
-                <div className="bg-brand-surface-alt/70 px-4 py-2 font-semibold text-brand-slate border-b border-brand-border flex justify-between">
-                  <span>Order Quantity</span>
-                  <span>Price per Piece</span>
+          {/* Available Sizes & Colours */}
+          <div className="space-y-3">
+            {availableSizes.length > 0 && (
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-brand-slate block">
+                  Available Sizing Blocks
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {availableSizes.map((sz) => (
+                    <span
+                      key={sz}
+                      className="px-2.5 py-1 text-xs font-mono font-semibold bg-white border border-brand-border rounded-xs text-brand-navy"
+                    >
+                      {sz}
+                    </span>
+                  ))}
                 </div>
-                <div className="divide-y divide-brand-border">
+              </div>
+            )}
+
+            {availableColors.length > 0 && (
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-brand-slate block">
+                  Calibrated Mill Colours
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {availableColors.map((col) => (
+                    <span
+                      key={col}
+                      className="px-2.5 py-1 text-xs font-medium bg-brand-surface-alt border border-brand-border rounded-xs text-brand-navy"
+                    >
+                      {col}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Volume Price Schedule (For Bulk) */}
+          {!isSample && product.priceTiers.length > 0 && (
+            <div className="space-y-2 border-t border-brand-border pt-4">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-brand-slate block">
+                Tiered Volume Pricing (MOQ 500+)
+              </span>
+              <div className="border border-brand-border rounded-xs overflow-hidden text-xs">
+                <div className="bg-brand-surface-alt px-4 py-2 font-semibold text-brand-slate border-b border-brand-border flex justify-between">
+                  <span>Order Quantity Tier</span>
+                  <span>Unit Rate (Excl. Tax)</span>
+                </div>
+                <div className="divide-y divide-brand-border bg-white">
                   {product.priceTiers.map((tier) => (
-                    <div key={tier.id} className="px-4 py-2 flex justify-between text-brand-navy">
+                    <div key={tier.id} className="px-4 py-2 flex justify-between text-brand-navy font-mono">
                       <span>
                         {tier.minQuantity}
                         {tier.maxQuantity ? ` - ${tier.maxQuantity}` : '+'} units
                       </span>
-                      <span className="font-mono font-bold">{formatINR(tier.unitPrice.toString())}</span>
+                      <span className="font-bold text-brand-gold">{formatINR(tier.unitPrice.toString())}</span>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
           )}
-        </div>
 
-        {/* Manufacturing Standards & Compliance */}
-        <div className="p-6 bg-brand-surface border border-brand-border rounded-sm space-y-5">
-          <h3 className="text-base font-semibold text-brand-navy border-b border-brand-border pb-3">
-            Manufacturing &amp; Quality Specifications
-          </h3>
+          {/* Primary Action Buttons */}
+          <div className="space-y-2.5 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Link href={`/contact?product=${encodeURIComponent(product.title)}&type=BULK`} className="w-full">
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="w-full justify-center bg-[#101E30] hover:bg-brand-gold hover:text-brand-navy text-xs uppercase tracking-wider font-bold py-2.5 shadow-sm"
+                  leftIcon={<MessageSquare className="w-4 h-4" />}
+                >
+                  Enquire Now
+                </Button>
+              </Link>
+              <Link href="/contact?type=BULK" className="w-full">
+                <Button
+                  variant="secondary"
+                  size="md"
+                  className="w-full justify-center bg-brand-gold hover:bg-[#B0883E] text-brand-navy text-xs uppercase tracking-wider font-bold py-2.5"
+                  rightIcon={<ArrowRight className="w-4 h-4" />}
+                >
+                  Request Bulk Quote
+                </Button>
+              </Link>
+            </div>
+            <Link href="/catalogue/sample" className="block w-full">
+              <Button
+                variant="outline"
+                size="md"
+                className="w-full justify-center text-xs uppercase tracking-wider border-brand-border text-brand-navy hover:bg-brand-surface-alt"
+              >
+                Order Pre-Production Sample Run (50 Pcs)
+              </Button>
+            </Link>
+          </div>
 
-          <ul className="space-y-3 text-xs text-brand-navy/80">
-            <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-              <span>
-                <strong>Fabric Pre-Shrunk:</strong> Compact-washed to control dimensional shrinkage within &plusmn;3%.
-              </span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-              <span>
-                <strong>Stitching Tolerance:</strong> 10-12 stitches per inch with 4-thread overlock safety seams.
-              </span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-              <span>
-                <strong>Branding &amp; Decoration:</strong> Compatible with direct screen print, high-density puff, and custom woven tags.
-              </span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-              <span>
-                <strong>Packaging:</strong> Individual polybag packaging with master carton packing slips.
-              </span>
-            </li>
-          </ul>
-
-          <div className="p-4 bg-brand-surface-alt/80 rounded-sm space-y-1">
-            <p className="text-xs font-semibold text-brand-navy">Pre-Production Proof Guarantee</p>
-            <p className="text-xs text-brand-slate leading-relaxed">
-              Before cutting or printing, a formal factory design proof (v1) is uploaded to your portal for approval. Manufacturing is locked until you approve.
+          {/* Customization Options Strip */}
+          <div className="p-4 bg-brand-surface-alt border border-brand-border rounded-xs space-y-2 text-xs">
+            <div className="flex items-center gap-2 text-brand-gold font-semibold uppercase text-[11px] tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Customization &amp; Private Label Options</span>
+            </div>
+            <p className="text-brand-slate font-light leading-relaxed">
+              Compatible with custom neck tags, wash care labels, high-density screen printing, puff prints, embroidery, and individual branded polybag packaging.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Interactive Size/Color Breakdown Configurator */}
-      <ProductConfigurator
-        product={{
-          id: product.id,
-          title: product.title,
-          catalogueType: product.catalogueType,
-          basePrice: product.basePrice.toString(),
-          variants: product.variants.map((v) => ({
-            id: v.id,
-            sku: v.sku,
-            size: v.size,
-            colorName: v.colorName,
-            colorHex: v.colorHex
-          })),
-          priceTiers: product.priceTiers.map((t) => ({
-            id: t.id,
-            minQuantity: t.minQuantity,
-            maxQuantity: t.maxQuantity,
-            unitPrice: t.unitPrice.toString()
-          }))
-        }}
-      />
+      {/* Interactive Size/Color Breakdown Configurator (Preserved Working Feature) */}
+      <div className="pt-8 border-t border-brand-border space-y-4">
+        <div>
+          <span className="text-[10px] font-mono uppercase tracking-widest text-brand-gold block mb-1">
+            Order Configuration
+          </span>
+          <h3 className="font-serif text-2xl font-semibold text-brand-navy">
+            Configure Size &amp; Quantity Matrix
+          </h3>
+          <p className="text-xs text-brand-slate font-light mt-0.5">
+            {isSample
+              ? 'Select your variant quantities. Total aggregate quantity must equal exactly 50 pieces.'
+              : 'Select your variant quantities. Total aggregate quantity must equal at least 500 pieces (MOQ).'}
+          </p>
+        </div>
+
+        <ProductConfigurator
+          product={{
+            id: product.id,
+            title: product.title,
+            catalogueType: product.catalogueType,
+            basePrice: product.basePrice.toString(),
+            variants: product.variants.map((v) => ({
+              id: v.id,
+              sku: v.sku,
+              size: v.size,
+              colorName: v.colorName,
+              colorHex: v.colorHex
+            })),
+            priceTiers: product.priceTiers.map((t) => ({
+              id: t.id,
+              minQuantity: t.minQuantity,
+              maxQuantity: t.maxQuantity,
+              unitPrice: t.unitPrice.toString()
+            }))
+          }}
+        />
+      </div>
     </div>
   );
 }

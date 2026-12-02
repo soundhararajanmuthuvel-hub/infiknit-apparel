@@ -23,6 +23,7 @@ export async function GET(req: NextRequest) {
       activeOrders,
       pendingQuotations,
       pendingPayments,
+      totalProducts,
       recentOrders,
       recentBusinesses
     ] = await Promise.all([
@@ -32,8 +33,8 @@ export async function GET(req: NextRequest) {
         where: { orderStatus: { notIn: ['DELIVERED', 'CANCELLED'] } }
       }),
       prisma.quotation.count({ where: { status: 'DRAFT' } }),
-      // Real database query for Addendum A: count of PENDING_VERIFICATION payments
       prisma.payment.count({ where: { status: 'PENDING_VERIFICATION' } }),
+      prisma.product.count({ where: { isPublished: true } }),
       prisma.order.findMany({
         take: 5,
         orderBy: { createdAt: 'desc' },
@@ -53,16 +54,19 @@ export async function GET(req: NextRequest) {
           approvedBusinesses,
           activeOrders,
           pendingQuotations,
-          pendingPayments
+          pendingPayments,
+          totalProducts,
+          registeredBusinesses: pendingBusinesses + approvedBusinesses,
+          newEnquiries: pendingQuotations
         },
         recentOrders,
         recentBusinesses
       }
     });
-  } catch (error: any) {
-    console.error('Error fetching admin overview:', error);
+  } catch (err: any) {
+    console.error('Failed to aggregate overview stats:', err);
     return NextResponse.json(
-      { success: false, error: 'Internal server error fetching operations overview.' },
+      { success: false, error: 'Failed to aggregate overview statistics.' },
       { status: 500 }
     );
   }

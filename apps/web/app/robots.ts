@@ -9,6 +9,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         allow: [
           '/',
+          '/shop',
           '/about',
           '/contact',
           '/catalogue/sample',
@@ -18,6 +19,7 @@ export default function robots(): MetadataRoute.Robots {
           '/terms'
         ],
         disallow: [
+          '/shop?*',
           '/admin/',
           '/dashboard/',
           '/orders/',

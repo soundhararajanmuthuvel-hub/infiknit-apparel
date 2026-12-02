@@ -207,3 +207,59 @@ export async function savePaymentReceiptScreenshot(
     magicBytes
   };
 }
+
+export const ALLOWED_PRODUCT_IMAGE_MIME_TYPES = [
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp'
+];
+
+export const MAX_PRODUCT_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+
+export async function saveProductImage(
+  file: File | Blob,
+  originalFilename: string
+): Promise<{ url: string; fileName: string; mimeType: string; fileSize: number }> {
+  if (file.type && !ALLOWED_PRODUCT_IMAGE_MIME_TYPES.includes(file.type.toLowerCase())) {
+    throw new Error('Invalid image type. Only JPG, JPEG, PNG, and WebP are allowed.');
+  }
+
+  const bytes = await file.arrayBuffer();
+  const buffer = Buffer.from(bytes);
+
+  if (buffer.length === 0) {
+    throw new Error('Uploaded image file is empty.');
+  }
+
+  if (buffer.length > MAX_PRODUCT_IMAGE_SIZE_BYTES) {
+    throw new Error('Product image file size exceeds the 10MB limit.');
+  }
+
+  const headerHex = buffer.slice(0, 4).toString('hex').toUpperCase();
+  const isJpeg = headerHex.startsWith('FFD8FF');
+  const isPng = headerHex === '89504E47';
+  const isWebp = headerHex === '52494646' && buffer.slice(8, 12).toString('ascii') === 'WEBP';
+
+  if (!isJpeg && !isPng && !isWebp) {
+    throw new Error('Invalid image file signature. Only valid JPG, PNG, and WebP files are allowed.');
+  }
+
+  const ext = isPng ? '.png' : isWebp ? '.webp' : '.jpg';
+  const uniqueName = `prod-${Date.now()}-${crypto.randomUUID().slice(0, 8)}${ext}`;
+
+  const publicDir = path.join(process.cwd(), 'public', 'uploads', 'products');
+  if (!fs.existsSync(publicDir)) {
+    fs.mkdirSync(publicDir, { recursive: true });
+  }
+
+  const fullPath = path.join(publicDir, uniqueName);
+  fs.writeFileSync(fullPath, buffer);
+
+  return {
+    url: `/uploads/products/${uniqueName}`,
+    fileName: originalFilename,
+    mimeType: file.type || (isPng ? 'image/png' : isWebp ? 'image/webp' : 'image/jpeg'),
+    fileSize: buffer.length
+  };
+}
