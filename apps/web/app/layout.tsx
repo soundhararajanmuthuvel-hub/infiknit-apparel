@@ -104,9 +104,7 @@ export default function RootLayout({
         />
       </head>
       <body className="flex flex-col min-h-screen bg-brand-canvas text-brand-navy antialiased">
-        <PublicNavbar />
-        <main className="flex-1">{children}</main>
-        <PublicFooter />
+        {children}
       </body>
     </html>
   );

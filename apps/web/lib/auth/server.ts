@@ -46,6 +46,43 @@ export async function requireAuth(
       )
     };
   }
+
+  const dbUser = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: {
+      isActive: true,
+      userRoles: {
+        include: {
+          role: {
+            include: {
+              permissions: { include: { permission: true } }
+            }
+          }
+        }
+      }
+    }
+  });
+
+  if (!dbUser || !dbUser.isActive) {
+    return {
+      errorResponse: NextResponse.json(
+        { success: false, error: 'Account is deactivated or unavailable.' },
+        { status: 401 }
+      )
+    };
+  }
+
+  if (dbUser.userRoles.length > 0) {
+    session.role = dbUser.userRoles[0].role.name as any;
+    session.permissions = Array.from(
+      new Set(
+        dbUser.userRoles.flatMap((ur) =>
+          ur.role.permissions.map((rp) => rp.permission.slug as PermissionSlug)
+        )
+      )
+    );
+  }
+
   return { session };
 }
 

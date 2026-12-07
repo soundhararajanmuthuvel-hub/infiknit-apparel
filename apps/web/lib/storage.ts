@@ -248,16 +248,12 @@ export async function saveProductImage(
   const ext = isPng ? '.png' : isWebp ? '.webp' : '.jpg';
   const uniqueName = `prod-${Date.now()}-${crypto.randomUUID().slice(0, 8)}${ext}`;
 
-  const publicDir = path.join(process.cwd(), 'public', 'uploads', 'products');
-  if (!fs.existsSync(publicDir)) {
-    fs.mkdirSync(publicDir, { recursive: true });
-  }
-
-  const fullPath = path.join(publicDir, uniqueName);
+  const targetDir = getStorageDirectory('products');
+  const fullPath = path.join(targetDir, uniqueName);
   fs.writeFileSync(fullPath, buffer);
 
   return {
-    url: `/uploads/products/${uniqueName}`,
+    url: `/api/v1/products/images/${uniqueName}`,
     fileName: originalFilename,
     mimeType: file.type || (isPng ? 'image/png' : isWebp ? 'image/webp' : 'image/jpeg'),
     fileSize: buffer.length

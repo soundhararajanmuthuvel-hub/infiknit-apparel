@@ -180,13 +180,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     },
     {
       label: 'Categories',
-      href: '/admin/catalogue',
+      href: '/admin/categories',
       icon: Layers,
       visible: isSuperAdmin || hasPermission(perms, 'products:view')
     },
     {
       label: 'B2B Enquiries',
-      href: '/admin/quotations',
+      href: '/admin/b2b-enquiries',
       icon: MessageSquare,
       visible: isSuperAdmin || hasPermission(perms, 'quotations:view')
     },
@@ -228,21 +228,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     },
     {
       label: 'Tracking',
-      href: '/admin/orders',
+      href: '/admin/tracking',
       icon: Truck,
       visible: isSuperAdmin || hasPermission(perms, 'orders:view')
     },
     {
       label: 'Banners',
-      href: '/admin/catalogue',
+      href: '/admin/banners',
       icon: Sliders,
-      visible: isSuperAdmin || hasPermission(perms, 'products:view')
+      visible: isSuperAdmin || hasPermission(perms, 'banners:view')
     },
     {
       label: 'Settings',
       href: '/admin/payment-settings',
       icon: SettingsIcon,
       visible: isSuperAdmin || hasPermission(perms, 'settings:view')
+    },
+    {
+      label: 'User Management',
+      href: '/admin/users',
+      icon: SettingsIcon,
+      visible: isSuperAdmin || hasPermission(perms, 'users:view')
     },
     {
       label: 'Audit Logs',
@@ -298,7 +304,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               const Icon = item.icon;
               return (
                 <Link
-                  key={item.href}
+                  key={`${item.href}-${item.label}`}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-md text-xs font-semibold tracking-wide transition-colors ${

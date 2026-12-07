@@ -4,6 +4,9 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ['@infiknit/shared', '@infiknit/database'],
+  experimental: {
+    serverComponentsExternalPackages: ['pdfkit']
+  },
   images: {
     formats: ['image/avif', 'image/webp']
   },

@@ -1,30 +1,22 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
 import { Mail, Phone, MapPin, Shield } from 'lucide-react';
 
 export const PublicFooter: React.FC = () => {
-  const pathname = usePathname();
-  if (pathname?.startsWith('/admin')) {
-    return null;
-  }
-
   return (
     <footer className="bg-[#101E30] text-brand-canvas pt-16 pb-12 border-t border-[#1E2C3F]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12">
           {/* Brand Column */}
           <div className="space-y-4">
-            <div className="relative w-40 h-10 bg-white p-1 rounded-xs inline-block">
+            <div className="relative w-40 h-10 block">
               <Image
-                src="/brand/extracted_logo.jpg"
+                src="/brand/logo.png"
                 alt="InfiKnit Apparel Logo"
                 width={160}
                 height={40}
-                className="object-contain"
+                className="object-contain w-full h-full invert mix-blend-screen"
               />
             </div>
             <p className="text-xs text-brand-canvas/70 leading-relaxed">

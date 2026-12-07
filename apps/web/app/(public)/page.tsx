@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import { HeroBanner } from '@/components/home/HeroBanner';
+import { DynamicHeroBanner } from '@/components/home/DynamicHeroBanner';
 import { ManufacturingBenefits } from '@/components/home/ManufacturingBenefits';
 import { CategoryCard } from '@/components/home/CategoryCard';
 import { ProductCard } from '@/components/catalogue/ProductCard';
@@ -29,6 +30,16 @@ import { ProductCard } from '@/components/catalogue/ProductCard';
 export const revalidate = 0; // dynamic server-rendered
 
 export default async function HomePage() {
+  let activeBanners: any[] = [];
+  try {
+    activeBanners = await prisma.banner.findMany({
+      where: { isEnabled: true, isDeleted: false },
+      orderBy: [{ displayOrder: 'asc' }, { createdAt: 'desc' }]
+    });
+  } catch (err) {
+    console.error('Failed to load active banners:', err);
+  }
+
   // Query published products for Featured Showcase
   let featuredProducts: any[] = [];
   try {
@@ -173,9 +184,9 @@ export default async function HomePage() {
   ];
 
   return (
-    <div className="space-y-20 sm:space-y-28 pb-20 bg-brand-canvas">
+    <div className="space-y-12 sm:space-y-16 pb-16 bg-brand-canvas">
       {/* 7-10. LARGE PREMIUM HERO BANNER */}
-      <HeroBanner />
+      <DynamicHeroBanner banners={activeBanners} />
 
       {/* 11. MANUFACTURING BENEFITS STRIP */}
       <ManufacturingBenefits />

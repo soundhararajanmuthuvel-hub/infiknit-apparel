@@ -15,10 +15,6 @@ export const PublicNavbar: React.FC = () => {
   const pathname = usePathname();
   const router = useRouter();
 
-  if (pathname?.startsWith('/admin')) {
-    return null;
-  }
-
   const isActive = (path: string) => {
     if (path === '/') return pathname === '/';
     return pathname === path || pathname.startsWith(`${path}/`);
@@ -77,10 +73,10 @@ export const PublicNavbar: React.FC = () => {
             </div>
           </Link>
 
-          {/* 3. Search Bar (Desktop & Tablet) */}
+          {/* 3. Search Bar (Desktop 2XL+) */}
           <form
             onSubmit={handleSearchSubmit}
-            className="hidden md:flex flex-1 max-w-sm relative items-center"
+            className="hidden 2xl:flex w-44 shrink-0 relative items-center"
           >
             <input
               type="text"
@@ -182,14 +178,25 @@ export const PublicNavbar: React.FC = () => {
             </Link>
 
             <Link
+              href="/uniform-customization"
+              className={`text-xs uppercase tracking-wider font-semibold transition-colors whitespace-nowrap focus:outline-none focus:ring-1 focus:ring-brand-gold rounded-xs px-1 py-1 ${
+                isActive('/uniform-customization')
+                  ? 'text-brand-gold border-b-2 border-brand-gold pb-0.5'
+                  : 'text-brand-canvas/90 hover:text-brand-gold'
+              }`}
+            >
+              Uniforms
+            </Link>
+
+            <Link
               href="/about"
-              className={`text-xs uppercase tracking-wider font-semibold transition-colors focus:outline-none focus:ring-1 focus:ring-brand-gold rounded-xs px-1 py-1 ${
+              className={`text-xs uppercase tracking-wider font-semibold transition-colors whitespace-nowrap focus:outline-none focus:ring-1 focus:ring-brand-gold rounded-xs px-1 py-1 ${
                 isActive('/about')
                   ? 'text-brand-gold border-b-2 border-brand-gold pb-0.5'
                   : 'text-brand-canvas/90 hover:text-brand-gold'
               }`}
             >
-              Manufacturing
+              About Us
             </Link>
 
             <Link

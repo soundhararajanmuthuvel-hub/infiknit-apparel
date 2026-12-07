@@ -13,6 +13,10 @@ export interface EmailOptions {
   }>;
 }
 
+export function isEmailConfigured(): boolean {
+  return Boolean(process.env.SMTP_USER && process.env.SMTP_PASSWORD);
+}
+
 export function createSmtpTransport() {
   const host = process.env.SMTP_HOST || 'smtp.hostinger.com';
   const port = parseInt(process.env.SMTP_PORT || '465', 10);

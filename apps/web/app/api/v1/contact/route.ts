@@ -26,21 +26,57 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const inquiry = await prisma.contactInquiry.create({
-      data: {
-        name: parsed.data.name,
-        email: parsed.data.email,
-        phone: parsed.data.phone || null,
-        subject: parsed.data.subject || null,
-        message: parsed.data.message
+    const [inquiry, enquiry] = await prisma.$transaction(async (tx) => {
+      const createdInquiry = await tx.contactInquiry.create({
+        data: {
+          name: parsed.data.name,
+          email: parsed.data.email,
+          phone: parsed.data.phone || null,
+          subject: parsed.data.subject || null,
+          message: parsed.data.message
+        }
+      });
+
+      let newStatus = await tx.leadStatus.findFirst({
+        where: { name: { contains: 'New' } }
+      });
+      if (!newStatus) {
+        newStatus = await tx.leadStatus.findFirst();
       }
+      if (!newStatus) {
+        newStatus = await tx.leadStatus.create({
+          data: { name: 'New', slug: 'new' }
+        });
+      }
+
+      const refNumber = `ENQ-${Date.now().toString().slice(-6)}`;
+      const fullMessage = parsed.data.subject
+        ? `Subject: ${parsed.data.subject}\n\n${parsed.data.message}`
+        : parsed.data.message;
+
+      const createdEnquiry = await tx.enquiry.create({
+        data: {
+          referenceNumber: refNumber,
+          customerType: 'B2B',
+          fullName: parsed.data.name,
+          email: parsed.data.email,
+          phone: parsed.data.phone || 'Not provided',
+          businessName: parsed.data.subject || null,
+          message: fullMessage,
+          statusId: newStatus.id,
+          sourcePage: '/contact',
+          consentGiven: true
+        }
+      });
+
+      return [createdInquiry, createdEnquiry];
     });
 
     return NextResponse.json(
       {
         success: true,
         message: 'Your inquiry has been received. Our team will contact your business by email.',
-        data: { id: inquiry.id }
+        data: { id: inquiry.id, enquiryNumber: enquiry.referenceNumber }
       },
       { status: 201 }
     );
