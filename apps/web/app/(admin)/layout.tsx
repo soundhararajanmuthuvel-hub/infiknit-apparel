@@ -25,7 +25,9 @@ import {
   Receipt,
   Truck,
   Settings as SettingsIcon,
-  Sliders
+  Sliders,
+  ChevronDown,
+  ChevronRight
 } from 'lucide-react';
 import { hasPermission } from '@infiknit/shared';
 
@@ -43,6 +45,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [user, setUser] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+
+  const isRouteActive = (href: string) => {
+    if (!pathname) return false;
+    if (href === '/admin') return pathname === '/admin';
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  const toggleGroup = (groupKey: string) => {
+    setExpandedGroups((prev) => ({ ...prev, [groupKey]: !prev[groupKey] }));
+  };
   const [pendingBusinessesCount, setPendingBusinessesCount] = useState<number | null>(null);
 
   useEffect(() => {
@@ -192,13 +205,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     },
     {
       label: 'B2C Enquiries',
-      href: '/admin/quotations',
+      href: '/admin/b2c-enquiries',
       icon: Mail,
       visible: isSuperAdmin || hasPermission(perms, 'quotations:view')
     },
     {
       label: 'Custom Designs',
-      href: '/admin/quotations',
+      href: '/admin/custom-designs',
       icon: Palette,
       visible: isSuperAdmin || hasPermission(perms, 'quotations:view')
     },
@@ -258,11 +271,58 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
   ];
 
+  const navGroups: Array<{
+    key: string;
+    label: string;
+    items: typeof navItems;
+  }> = [
+    {
+      key: 'SALES',
+      label: 'SALES',
+      items: navItems.filter((i) =>
+        ['Dashboard', 'Businesses', 'B2B Enquiries', 'B2C Enquiries', 'Custom Designs', 'Quotations'].includes(i.label)
+      )
+    },
+    {
+      key: 'INVENTORY',
+      label: 'INVENTORY',
+      items: [
+        ...navItems.filter((i) => ['Products', 'Categories'].includes(i.label)),
+        { label: 'Stock Overview', href: '/admin/inventory/stock', icon: Layers, visible: isSuperAdmin || hasPermission(perms, 'inventory:view') },
+        { label: 'Stock In', href: '/admin/inventory/stock-in', icon: Layers, visible: isSuperAdmin || hasPermission(perms, 'inventory:view') },
+        { label: 'Stock Out', href: '/admin/inventory/stock-out', icon: Layers, visible: isSuperAdmin || hasPermission(perms, 'inventory:view') },
+        { label: 'Stock Adjustments', href: '/admin/inventory/adjustments', icon: Sliders, visible: isSuperAdmin || hasPermission(perms, 'inventory:view') },
+        { label: 'Low Stock Alerts', href: '/admin/inventory/alerts', icon: Layers, visible: isSuperAdmin || hasPermission(perms, 'inventory:view') },
+        { label: 'Movement History', href: '/admin/inventory/movements', icon: History, visible: isSuperAdmin || hasPermission(perms, 'inventory:view') }
+      ]
+    },
+    {
+      key: 'FINANCE',
+      label: 'FINANCE',
+      items: navItems.filter((i) => ['Orders', 'Payments'].includes(i.label))
+    },
+    {
+      key: 'OPERATIONS',
+      label: 'OPERATIONS',
+      items: navItems.filter((i) => ['Tracking'].includes(i.label))
+    },
+    {
+      key: 'WEBSITE',
+      label: 'WEBSITE',
+      items: navItems.filter((i) => ['Banners', 'Settings'].includes(i.label))
+    },
+    {
+      key: 'ADMINISTRATION',
+      label: 'ADMINISTRATION',
+      items: navItems.filter((i) => ['User Management', 'Audit Logs'].includes(i.label))
+    }
+  ];
+
   return (
     <div className="min-h-screen bg-[#F4F5F7] flex font-sans">
       {/* Dark Navy Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-brand-navy text-white flex flex-col transition-transform duration-200 md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 h-screen bg-brand-navy text-white flex flex-col transition-transform duration-200 md:sticky md:top-0 md:translate-x-0 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -296,41 +356,62 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 px-3 py-6 space-y-1 overflow-y-auto">
-          {navItems
-            .filter(item => item.visible)
-            .map(item => {
-              const active = pathname === item.href;
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={`${item.href}-${item.label}`}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-md text-xs font-semibold tracking-wide transition-colors ${
-                    active
-                      ? 'bg-brand-gold text-brand-navy font-bold'
-                      : 'text-gray-300 hover:text-white hover:bg-white/5'
-                  }`}
+        <nav className="flex-1 px-3 py-4 space-y-2 overflow-y-auto overflow-x-hidden">
+          {navGroups.map((group) => {
+            const visibleItems = group.items.filter((item) => item.visible);
+            if (visibleItems.length === 0) return null;
+            const hasActiveChild = visibleItems.some((item) => isRouteActive(item.href));
+            const isExpanded = expandedGroups[group.key] ?? hasActiveChild;
+
+            return (
+              <div key={group.key} className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.key)}
+                  className="w-full flex items-center justify-between px-3 py-1.5 text-[11px] font-bold tracking-wider text-gray-400 hover:text-white uppercase"
                 >
-                  <div className="flex items-center gap-3">
-                    <Icon className="w-4 h-4" />
-                    <span>{item.label}</span>
+                  <span>{group.label}</span>
+                  {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                </button>
+                {isExpanded && (
+                  <div className="space-y-1">
+                    {visibleItems.map((item) => {
+                      const active = isRouteActive(item.href);
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={`${item.href}-${item.label}`}
+                          href={item.href}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className={`flex items-center justify-between px-3.5 py-2 rounded-md text-xs font-semibold tracking-wide transition-colors ${
+                            active
+                              ? 'bg-brand-gold text-brand-navy font-bold'
+                              : 'text-gray-300 hover:text-white hover:bg-white/5'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <Icon className="w-4 h-4 shrink-0" />
+                            <span className="truncate">{item.label}</span>
+                          </div>
+                          {item.badge !== undefined && (
+                            <span
+                              className={`text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${
+                                active
+                                  ? 'bg-brand-navy text-white'
+                                  : 'bg-amber-500 text-brand-navy'
+                              }`}
+                            >
+                              {item.badge}
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
                   </div>
-                  {item.badge !== undefined && (
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                        active
-                          ? 'bg-brand-navy text-white'
-                          : 'bg-amber-500 text-brand-navy'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
+                )}
+              </div>
+            );
+          })}
         </nav>
 
         {/* User Info & Footer */}
