@@ -14,6 +14,9 @@ export interface EmailOptions {
 }
 
 export function isEmailConfigured(): boolean {
+  if (process.env.NODE_ENV !== 'production' && process.env.SMTP_TEST_MODE === 'mock') {
+    return true;
+  }
   return Boolean(process.env.SMTP_USER && process.env.SMTP_PASSWORD);
 }
 
@@ -36,6 +39,9 @@ export function createSmtpTransport() {
 }
 
 export async function sendInvoiceEmail(options: EmailOptions): Promise<{ success: boolean; messageId?: string; error?: string }> {
+  if (process.env.NODE_ENV !== 'production' && process.env.SMTP_TEST_MODE === 'mock') {
+    return { success: true, messageId: `mock-${Date.now()}@infiknit.test` };
+  }
   try {
     const transport = createSmtpTransport();
     const from = process.env.SMTP_FROM || 'InfiKnit Apparel <notifications@infiknitapparel.in>';

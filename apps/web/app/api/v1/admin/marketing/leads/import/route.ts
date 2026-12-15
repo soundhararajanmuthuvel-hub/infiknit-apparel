@@ -127,7 +127,7 @@ export async function POST(req: NextRequest) {
             utmCampaign: r.utmCampaign?.trim() || null,
             message: 'Imported via Marketing CSV',
             statusId: defaultStatus.id,
-            consentGiven: true
+            consentGiven: false
           }
         });
         importedCount++;

@@ -38,10 +38,16 @@ export async function PATCH(
     if (!existing) {
       return NextResponse.json({ success: false, error: 'Purchase Order not found.' }, { status: 404 });
     }
+    if (existing.status !== 'SUBMITTED') {
+      return NextResponse.json(
+        { success: false, error: `Purchase Order ${existing.poNumber} is already ${existing.status} and cannot be reviewed again.` },
+        { status: 409 }
+      );
+    }
 
     const updated = await prisma.$transaction(async (tx) => {
-      const po = await tx.purchaseOrder.update({
-        where: { id: params.id },
+      const res = await tx.purchaseOrder.updateMany({
+        where: { id: params.id, status: 'SUBMITTED' },
         data: {
           status,
           reviewerId: session.userId,
@@ -49,6 +55,12 @@ export async function PATCH(
           reviewedAt: new Date()
         }
       });
+
+      if (res.count === 0) {
+        return null;
+      }
+
+      const po = await tx.purchaseOrder.findUniqueOrThrow({ where: { id: params.id } });
 
       await tx.auditLog.create({
         data: {
@@ -67,6 +79,13 @@ export async function PATCH(
 
       return po;
     });
+
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, error: 'Purchase Order was already reviewed by another request.' },
+        { status: 409 }
+      );
+    }
 
     return NextResponse.json({
       success: true,

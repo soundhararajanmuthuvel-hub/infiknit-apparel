@@ -119,22 +119,29 @@ export async function POST(req: NextRequest) {
     const targetDir = getStorageDirectory('purchase-orders');
     const sanitized = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
     const uniqueName = `po-${Date.now()}-${crypto.randomUUID().slice(0, 8)}-${sanitized}`;
-    fs.writeFileSync(path.join(targetDir, uniqueName), buffer);
+    const fullPath = path.join(targetDir, uniqueName);
+    fs.writeFileSync(fullPath, buffer);
 
-    const po = await prisma.purchaseOrder.create({
-      data: {
-        poNumber,
-        poDate,
-        businessId: session.businessId,
-        quotationId: quotation.id,
-        submittedByUserId: session.userId,
-        fileStorageKey: uniqueName,
-        fileName: file.name,
-        mimeType: file.type || 'application/octet-stream',
-        fileSize: buffer.length,
-        status: 'SUBMITTED'
-      }
-    });
+    let po;
+    try {
+      po = await prisma.purchaseOrder.create({
+        data: {
+          poNumber,
+          poDate,
+          businessId: session.businessId,
+          quotationId: quotation.id,
+          submittedByUserId: session.userId,
+          fileStorageKey: uniqueName,
+          fileName: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          fileSize: buffer.length,
+          status: 'SUBMITTED'
+        }
+      });
+    } catch (dbErr) {
+      if (fs.existsSync(fullPath)) fs.unlinkSync(fullPath);
+      throw dbErr;
+    }
 
     return NextResponse.json(
       { success: true, message: 'Purchase Order uploaded and awaiting admin review.', data: po },

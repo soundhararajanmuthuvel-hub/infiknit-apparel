@@ -594,6 +594,21 @@ describe('Phase 8: Invoicing, UPI Payment Verification and Dispatch Management (
     });
 
     it('releases consignment dispatch now that full payment is verified', async () => {
+      // Create and approve QualityInspection first (mandatory QC gate)
+      const qcCreate = await fetch('http://localhost:3001/api/v1/admin/quality-control', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({ orderId, quantityInspected: 50, quantityPassed: 50, quantityRejected: 0, remarks: 'QA passed' })
+      });
+      const qcJson = await qcCreate.json();
+      if (qcJson?.data?.id) {
+        await fetch(`http://localhost:3001/api/v1/admin/quality-control/${qcJson.data.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+          body: JSON.stringify({ status: 'APPROVED' })
+        });
+      }
+
       const res = await fetch(`http://localhost:3001/api/v1/admin/orders/${orderId}/dispatch`, {
         method: 'POST',
         headers: {

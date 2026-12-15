@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Search, Plus, Download, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { parseCsv } from '@/lib/csv';
 
 interface LeadRow {
   id: string;
@@ -67,18 +68,10 @@ export default function MarketingLeadsPage() {
   };
 
   const handleExportCsv = () => {
-    const header = ['Ref', 'Name', 'Email', 'Phone', 'Company', 'Source', 'Campaign', 'Status'];
-    const rows = leads.map((l) => [
-      l.referenceNumber, l.fullName, l.email, l.phone, l.businessName || '', l.leadSource || '', l.campaignName || '', l.status?.name || ''
-    ]);
-    const csv = [header, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `infiknit-leads-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    const qs = new URLSearchParams();
+    if (search.trim()) qs.set('search', search.trim());
+    if (sourceFilter !== 'ALL') qs.set('source', sourceFilter);
+    window.location.href = `/api/v1/admin/marketing/leads/export?${qs.toString()}`;
   };
 
   const handleDownloadTemplate = () => {
@@ -95,16 +88,15 @@ export default function MarketingLeadsPage() {
   const handleCsvFile = async (file?: File) => {
     if (!file) return;
     const text = await file.text();
-    const lines = text.split(/\r?\n/).filter((l) => l.trim());
-    if (lines.length < 2) {
+    const rows = parseCsv(text);
+    if (rows.length < 2) {
       setFeedback('CSV file must include a header row and at least one data row.');
       return;
     }
-    const headers = lines[0].split(',').map((h) => h.replace(/^"|"$/g, '').trim().toLowerCase());
-    const parsed = lines.slice(1).map((line) => {
-      const cols = line.split(',').map((c) => c.replace(/^"|"$/g, '').trim());
+    const headers = rows[0].map((h) => h.trim().toLowerCase());
+    const parsed = rows.slice(1).map((cols) => {
       const obj: Record<string, string> = {};
-      headers.forEach((h, i) => { obj[h] = cols[i] || ''; });
+      headers.forEach((h, i) => { obj[h] = (cols[i] || '').trim(); });
       return {
         fullName: obj.fullname || obj.full_name || obj.name || '',
         email: obj.email || obj.email_address || '',

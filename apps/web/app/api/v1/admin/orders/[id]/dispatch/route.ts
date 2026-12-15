@@ -34,7 +34,8 @@ export async function POST(
       where: { id },
       include: {
         invoices: true,
-        payments: { where: { status: 'VERIFIED' } }
+        payments: { where: { status: 'VERIFIED' } },
+        qualityInspections: { where: { status: 'APPROVED' }, take: 1 }
       }
     });
 
@@ -58,6 +59,17 @@ export async function POST(
         {
           success: false,
           error: `Dispatch requires verified full payment: ₹${remaining.toFixed(2)} remaining unpaid.`
+        },
+        { status: 409 }
+      );
+    }
+
+    // MANDATORY DISPATCH GATE: Explicit Quality Control Approval Check
+    if (!order.qualityInspections || order.qualityInspections.length === 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Dispatch requires an explicitly APPROVED Quality Control inspection for this order.'
         },
         { status: 409 }
       );
