@@ -93,6 +93,16 @@ export const PERMISSIONS = {
   // Audit Logs
   AUDIT_VIEW: 'audit:view',
 
+  // Marketing & Lead Management
+  MARKETING_DASHBOARD_VIEW: 'marketing:dashboard:view',
+  MARKETING_LEADS_VIEW: 'marketing:leads:view',
+  MARKETING_LEADS_CREATE: 'marketing:leads:create',
+  MARKETING_LEADS_EDIT: 'marketing:leads:edit',
+  MARKETING_LEADS_DELETE: 'marketing:leads:delete',
+  MARKETING_CAMPAIGNS_VIEW: 'marketing:campaigns:view',
+  MARKETING_CAMPAIGNS_MANAGE: 'marketing:campaigns:manage',
+  MARKETING_REPORTS_VIEW: 'marketing:reports:view',
+
   // Banners (Addendum B)
   BANNERS_VIEW: 'banners:view',
   BANNERS_CREATE: 'banners:create',

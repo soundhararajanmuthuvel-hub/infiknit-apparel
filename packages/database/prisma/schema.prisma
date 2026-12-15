@@ -43,6 +43,7 @@ model Business {
   payments           Payment[]
 
   @@map("businesses")
+  purchaseOrders PurchaseOrder[]
 }
 
 model User {
@@ -70,6 +71,10 @@ model User {
   stockMovements       StockMovement[]
 
   @@map("users")
+  submittedPurchaseOrders PurchaseOrder[] @relation("SubmittedPurchaseOrders")
+  reviewedPurchaseOrders  PurchaseOrder[] @relation("ReviewedPurchaseOrders")
+  inspectedQc             QualityInspection[] @relation("InspectedQc")
+  approvedQc              QualityInspection[] @relation("ApprovedQc")
 }
 
 model Role {
@@ -335,6 +340,7 @@ model Quotation {
   orders             Order[]
 
   @@map("quotations")
+  purchaseOrders PurchaseOrder[]
 }
 
 model QuotationItem {
@@ -396,6 +402,8 @@ model Order {
   payments             Payment[]
 
   @@map("orders")
+  purchaseOrders     PurchaseOrder[]
+  qualityInspections QualityInspection[]
 }
 
 model OrderItem {
@@ -622,6 +630,21 @@ model Enquiry {
   assignedAdminId      String?          @map("assigned_admin_id")
   followUpDate         DateTime?        @map("follow_up_date")
   sourcePage           String?          @map("source_page")
+  location             String?
+  leadSource           String?          @map("lead_source")
+  campaignId           String?          @map("campaign_id")
+  campaignName         String?          @map("campaign_name")
+  adName               String?          @map("ad_name")
+  utmSource            String?          @map("utm_source")
+  utmMedium            String?          @map("utm_medium")
+  utmCampaign          String?          @map("utm_campaign")
+  utmContent           String?          @map("utm_content")
+  utmTerm              String?          @map("utm_term")
+  interestedProduct    String?          @map("interested_product")
+  estimatedQuantity    Int?             @map("estimated_quantity")
+  priority             String           @default("MEDIUM")
+  notes                String?          @db.Text
+  followUpCompletedAt  DateTime?        @map("follow_up_completed_at")
   consentGiven         Boolean          @default(false) @map("consent_given") // Explicit consent required; defaults to false
   consentTimestamp     DateTime         @default(now()) @map("consent_timestamp")
   privacyPolicyVersion String           @default("1.0") @map("privacy_policy_version")
@@ -630,8 +653,9 @@ model Enquiry {
   createdAt            DateTime         @default(now()) @map("created_at")
   updatedAt            DateTime         @updatedAt @map("updated_at")
 
-  status               LeadStatus       @relation(fields: [statusId], references: [id])
-  assignedAdmin        User?            @relation(fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  status               LeadStatus          @relation(fields: [statusId], references: [id])
+  assignedAdmin        User?               @relation(fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  campaign             MarketingCampaign?  @relation(fields: [campaignId], references: [id], onDelete: SetNull)
   items                EnquiryItem[]
   history              EnquiryHistory[]
 
@@ -758,4 +782,88 @@ model StockReservation {
   @@index([orderId])
   @@index([variantId, status])
   @@map("stock_reservations")
+}
+
+model PurchaseOrder {
+  id                String    @id @default(uuid())
+  poNumber          String    @map("po_number")
+  poDate            DateTime  @map("po_date")
+  businessId        String    @map("business_id")
+  quotationId       String    @map("quotation_id")
+  orderId           String?   @map("order_id")
+  submittedByUserId String    @map("submitted_by_user_id")
+  fileStorageKey    String    @map("file_storage_key")
+  fileName          String    @map("file_name")
+  mimeType          String    @map("mime_type")
+  fileSize          Int       @map("file_size")
+  status            String    @default("SUBMITTED") // SUBMITTED, APPROVED, REJECTED
+  reviewerId        String?   @map("reviewer_id")
+  reviewNotes       String?   @db.Text @map("review_notes")
+  reviewedAt        DateTime? @map("reviewed_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  business    Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  order       Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  submittedBy User      @relation("SubmittedPurchaseOrders", fields: [submittedByUserId], references: [id])
+  reviewer    User?     @relation("ReviewedPurchaseOrders", fields: [reviewerId], references: [id])
+
+  @@index([businessId])
+  @@index([quotationId])
+  @@index([status])
+  @@map("purchase_orders")
+}
+
+model QualityInspection {
+  id                String    @id @default(uuid())
+  inspectionRef     String    @unique @map("inspection_ref")
+  orderId           String    @map("order_id")
+  inspectorId       String    @map("inspector_id")
+  inspectionDate    DateTime  @default(now()) @map("inspection_date")
+  quantityInspected Int       @map("quantity_inspected")
+  quantityPassed    Int       @map("quantity_passed")
+  quantityRejected  Int       @map("quantity_rejected")
+  remarks           String?   @db.Text
+  status            String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  approvedById      String?   @map("approved_by_id")
+  approvedAt        DateTime? @map("approved_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  order      Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  inspector  User  @relation("InspectedQc", fields: [inspectorId], references: [id])
+  approvedBy User? @relation("ApprovedQc", fields: [approvedById], references: [id])
+
+  @@index([orderId])
+  @@index([status])
+  @@map("quality_inspections")
+}
+
+model MarketingCampaign {
+  id               String    @id @default(uuid())
+  name             String
+  platform         String    // Meta / Facebook, Instagram, Google, LinkedIn, WhatsApp, Other
+  objective        String?
+  startDate        DateTime? @map("start_date")
+  endDate          DateTime? @map("end_date")
+  budget           Decimal   @db.Decimal(12, 2) @default(0.00)
+  actualSpend      Decimal   @db.Decimal(12, 2) @default(0.00) @map("actual_spend")
+  status           String    @default("ACTIVE") // DRAFT, ACTIVE, PAUSED, COMPLETED
+  landingPageUrl   String?   @map("landing_page_url")
+  utmCampaign      String?   @map("utm_campaign")
+  impressions      Int       @default(0)
+  clicks           Int       @default(0)
+  leadsCount       Int       @default(0) @map("leads_count")
+  conversionsCount Int       @default(0) @map("conversions_count")
+  notes            String?   @db.Text
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  enquiries Enquiry[]
+
+  @@index([status])
+  @@index([platform])
+  @@index([utmCampaign])
+  @@map("marketing_campaigns")
 }

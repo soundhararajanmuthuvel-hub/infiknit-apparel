@@ -54,8 +54,8 @@ export const PublicNavbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 w-full bg-[#101E30] text-brand-canvas shadow-lg border-b border-[#1E2C3F]">
       {/* Main Header Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20 gap-4">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 xl:px-4 2xl:px-8">
+        <div className="flex items-center justify-between h-20 gap-2 lg:gap-3">
           {/* Logo */}
           <Link
             href="/"
@@ -89,7 +89,7 @@ export const PublicNavbar: React.FC = () => {
           </form>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden xl:flex items-center gap-5" aria-label="Main Navigation">
+          <nav className="hidden min-[1360px]:flex items-center gap-3 2xl:gap-5 text-xs tracking-wider" aria-label="Main Navigation">
             <Link
               href="/"
               className={`text-xs uppercase tracking-wider font-semibold transition-colors focus:outline-none focus:ring-1 focus:ring-brand-gold rounded-xs px-1 py-1 ${
@@ -236,7 +236,7 @@ export const PublicNavbar: React.FC = () => {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="flex xl:hidden items-center gap-2">
+          <div className="flex min-[1360px]:hidden items-center gap-2">
             <Link href="/login" className="sm:hidden p-1.5 text-brand-canvas hover:text-brand-gold">
               <Lock className="w-5 h-5 text-brand-gold" />
             </Link>

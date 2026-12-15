@@ -64,7 +64,13 @@ export async function POST(req: NextRequest) {
           businessName: parsed.data.subject || null,
           message: fullMessage,
           statusId: newStatus.id,
-          sourcePage: '/contact',
+          sourcePage: typeof body?.sourcePage === 'string' && body.sourcePage.trim() ? body.sourcePage.trim().slice(0, 200) : (req.headers.get('referer')?.slice(0, 200) || '/contact'),
+          leadSource: typeof body?.utm_source === 'string' && body.utm_source.trim() ? body.utm_source.trim().slice(0, 100) : 'Website',
+          utmSource: typeof body?.utm_source === 'string' ? body.utm_source.trim().slice(0, 100) || null : null,
+          utmMedium: typeof body?.utm_medium === 'string' ? body.utm_medium.trim().slice(0, 100) || null : null,
+          utmCampaign: typeof body?.utm_campaign === 'string' ? body.utm_campaign.trim().slice(0, 100) || null : null,
+          utmContent: typeof body?.utm_content === 'string' ? body.utm_content.trim().slice(0, 100) || null : null,
+          utmTerm: typeof body?.utm_term === 'string' ? body.utm_term.trim().slice(0, 100) || null : null,
           consentGiven: true
         }
       });

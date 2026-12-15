@@ -102,7 +102,7 @@ export const PublicFooter: React.FC = () => {
             <ul className="space-y-2 text-xs text-brand-canvas/80">
               <li className="flex items-start gap-2.5">
                 <Mail className="w-4 h-4 text-brand-gold flex-shrink-0 mt-0.5" />
-                <span>fiveelementsinternational@gmail.com</span>
+                <span className="break-all">fiveelementsinternational@gmail.com</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Phone className="w-4 h-4 text-brand-gold flex-shrink-0 mt-0.5" />

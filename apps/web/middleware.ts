@@ -179,7 +179,8 @@ export async function middleware(req: NextRequest) {
       pathname.includes('/payments/utr') ||
       pathname.includes('/payment-settings/qr') ||
       pathname.includes('/banners') ||
-      pathname.includes('/custom-design/upload');
+      pathname.includes('/custom-design/upload') ||
+      pathname.includes('/purchase-orders');
 
     const contentType = req.headers.get('content-type') || '';
 

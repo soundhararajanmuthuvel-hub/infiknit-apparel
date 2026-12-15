@@ -152,15 +152,28 @@ export async function POST(req: NextRequest) {
 
     const grandTotal = taxableAmount.plus(taxTotal).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
-    // Generate unique sequential quotation number
-    const count = await prisma.quotation.count();
+    // Generate unique sequential quotation number with concurrency-safe P2002 retry
     const year = new Date().getFullYear();
-    const quotationNumber = `QT-${year}-${String(count + 1).padStart(4, '0')}`;
+    const prefix = `QT-${year}-`;
+    let quotationNumber = '';
+    let quotation: any = null;
 
-    const quotation = await prisma.$transaction(async (tx) => {
-      const created = await tx.quotation.create({
-        data: {
-          quotationNumber,
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        quotation = await prisma.$transaction(async (tx) => {
+          const latest = await tx.quotation.findFirst({
+            where: { quotationNumber: { startsWith: prefix } },
+            orderBy: { quotationNumber: 'desc' },
+            select: { quotationNumber: true }
+          });
+          const lastSeq = latest
+            ? parseInt(latest.quotationNumber.slice(prefix.length), 10) || 0
+            : 0;
+          quotationNumber = `${prefix}${String(lastSeq + 1 + attempt).padStart(4, '0')}`;
+
+          const created = await tx.quotation.create({
+            data: {
+              quotationNumber,
           businessId: data.businessId,
           designSubmissionId: data.designSubmissionId || null,
           subtotal: subtotal.toNumber(),
@@ -200,8 +213,16 @@ export async function POST(req: NextRequest) {
         }
       });
 
-      return created;
-    });
+          return created;
+        });
+        break;
+      } catch (err: any) {
+        if (err?.code === 'P2002' && attempt < 4) {
+          continue;
+        }
+        throw err;
+      }
+    }
 
     return NextResponse.json(
       {
