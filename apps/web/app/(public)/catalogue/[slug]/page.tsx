@@ -93,23 +93,23 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
         {/* Right Column: Product Specs & Actions */}
         <div className="lg:col-span-6 space-y-6">
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <Badge variant={isSample ? 'gold' : 'neutral'}>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#F0F7F8] text-[#0F4C5C]">
                 {isSample ? 'Sample Catalogue' : 'Bulk Production'}
-              </Badge>
-              <span className="text-xs font-mono font-bold text-brand-navy bg-brand-surface-alt px-2.5 py-1 rounded-xs border border-brand-border">
+              </span>
+              <span className="text-xs font-mono font-bold text-[#111827] bg-[#F8FAFC] px-2.5 py-1 rounded border border-[#E5E7EB]">
                 {isSample ? 'EXACTLY 50 PCS' : 'MOQ 500+ PCS'}
               </span>
-              <span className="text-[11px] font-mono text-brand-slate">
+              <span className="text-[11px] font-mono text-[#6B7280]">
                 CODE: {productCode}
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-serif font-semibold text-brand-navy tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight">
               {product.title}
             </h1>
 
-            <p className="text-xs sm:text-sm text-brand-slate leading-relaxed font-light">
+            <p className="text-sm text-[#6B7280] leading-relaxed">
               {product.description}
             </p>
           </div>

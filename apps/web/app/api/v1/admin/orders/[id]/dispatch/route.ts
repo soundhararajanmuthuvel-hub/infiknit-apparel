@@ -75,10 +75,10 @@ export async function POST(
       );
     }
 
-    // Full payment confirmed! Release order dispatch
+    // Full payment & QC confirmed! Atomically claim dispatch to prevent concurrent double-dispatch
     const updated = await prisma.$transaction(async (tx) => {
-      const ord = await tx.order.update({
-        where: { id },
+      const claim = await tx.order.updateMany({
+        where: { id, orderStatus: { not: 'DISPATCHED' } },
         data: {
           orderStatus: 'DISPATCHED',
           trackingCourier,
@@ -86,6 +86,12 @@ export async function POST(
           dispatchedAt: new Date()
         }
       });
+
+      if (claim.count === 0) {
+        return null;
+      }
+
+      const ord = await tx.order.findUniqueOrThrow({ where: { id } });
 
       await dispatchStockForOrder(tx, id, auth.session.userId, order.orderNumber);
 
@@ -116,6 +122,13 @@ export async function POST(
 
       return ord;
     });
+
+    if (!updated) {
+      return NextResponse.json(
+        { success: false, error: 'Order has already been dispatched.' },
+        { status: 409 }
+      );
+    }
 
     return NextResponse.json({
       success: true,

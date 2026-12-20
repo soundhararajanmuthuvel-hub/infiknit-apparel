@@ -2,7 +2,8 @@ import { PrismaClient } from '@prisma/client';
 
 const dbUrl = process.env.DATABASE_URL || '';
 if (!dbUrl.endsWith('/infiknit_apparel_test')) {
-  console.error(`REFUSING TO RUN: DATABASE_URL must point to infiknit_apparel_test (got: ${dbUrl})`);
+  const dbName = dbUrl.split('/').pop()?.split('?')[0] || 'unknown';
+  console.error(`REFUSING TO RUN: DATABASE_URL must point to infiknit_apparel_test (got database: ${dbName})`);
   process.exit(1);
 }
 

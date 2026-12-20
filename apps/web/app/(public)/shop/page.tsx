@@ -180,28 +180,60 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const currentPage = Math.min(filters.page, totalPages);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
-      {/* Page Header */}
-      <div className="space-y-4 max-w-3xl">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="gold">Industrial Showcase</Badge>
-          <span className="text-xs font-mono font-bold text-brand-navy bg-brand-surface-alt px-2.5 py-1 rounded-xs border border-brand-border flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-brand-gold" />
-            <span>Sample (50 pcs) &bull; Bulk (500+ MOQ)</span>
-          </span>
+    <div className="bg-white min-h-screen">
+      <div className="border-b border-[#E5E7EB] bg-[#F8FAFC]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="space-y-3 max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0F4C5C]">
+                B2B Wholesale Catalogue • Tiruppur Manufacturing
+              </p>
+              <h1 className="text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight">
+                Manufacturing Catalogue
+              </h1>
+              <p className="text-sm sm:text-base text-[#6B7280] leading-relaxed">
+                Evaluate 50-piece physical sample runs or source 500+ MOQ bulk production. Approved business accounts see wholesale tier pricing.
+              </p>
+            </div>
+
+            {/* Segmented Catalogue Type Tabs */}
+            <div className="inline-flex p-1 rounded-lg bg-white border border-[#E5E7EB] shadow-sm self-start">
+              {[
+                { label: 'All Styles', type: 'ALL' },
+                { label: 'Sample (50 pcs)', type: 'SAMPLE' },
+                { label: 'Bulk (500+ MOQ)', type: 'BULK' }
+              ].map((tab) => {
+                const active = (filters.catalogueType || 'ALL') === tab.type;
+                return (
+                  <Link
+                    key={tab.type}
+                    href={buildShopUrl({ ...filters, catalogueType: tab.type as any, page: 1 })}
+                    className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors ${
+                      active
+                        ? 'bg-[#0F4C5C] text-white'
+                        : 'text-[#374151] hover:bg-[#F3F4F6]'
+                    }`}
+                  >
+                    {tab.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-[#E5E7EB] text-xs text-[#374151]">
+            <ShieldCheck className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+            <span>
+              <strong>Strict B2B Separation:</strong> Sample orders require <strong>exactly 50 pieces</strong>; Bulk orders require <strong>at least 500 pieces</strong>.
+              {!showPrices && (
+                <> <Link href="/login" className="text-[#0F4C5C] font-semibold underline ml-1">Sign in</Link> or <Link href="/register" className="text-[#0F4C5C] font-semibold underline">Register</Link> for approved wholesale pricing.</>
+              )}
+            </span>
+          </div>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-brand-navy tracking-tight">
-          Shop All Products
-        </h1>
-        <p className="text-sm text-brand-slate leading-relaxed">
-          Explore the full industrial knitwear collection. Choose between dedicated 50-piece physical evaluation samples or industrial bulk manufacturing runs.
-        </p>
       </div>
 
-      {/* Mandatory Quantity Rules Alert */}
-      <Alert variant="info" title="Dual Catalogue Architecture">
-        InfiKnit operates on two strict order types: <strong>Sample orders</strong> must total <strong>EXACTLY 50 pieces</strong> across all sizes/colors; <strong>Bulk production orders</strong> require a minimum of <strong>500 pieces MOQ</strong>. Card labels specify the respective requirement.
-      </Alert>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
       {/* Interactive Filter Bar */}
       <ShopFilterBar
@@ -309,6 +341,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           </Link>
         </div>
       )}
+      </div>
     </div>
   );
 }

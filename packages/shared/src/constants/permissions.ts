@@ -103,6 +103,10 @@ export const PERMISSIONS = {
   MARKETING_CAMPAIGNS_MANAGE: 'marketing:campaigns:manage',
   MARKETING_REPORTS_VIEW: 'marketing:reports:view',
 
+  // Reseller Portal
+  RESELLER_PORTAL_ACCESS: 'reseller:portal:access',
+  RESELLER_MANAGE: 'reseller:manage',
+
   // Banners (Addendum B)
   BANNERS_VIEW: 'banners:view',
   BANNERS_CREATE: 'banners:create',

@@ -70,18 +70,6 @@ export async function PATCH(
       );
     }
 
-    // Atomic database-level send claim to prevent concurrent duplicate emails
-    const claim = await prisma.quotation.updateMany({
-      where: { id: params.id, status: 'DRAFT' },
-      data: { status: 'SENDING' }
-    });
-    if (claim.count === 0) {
-      return NextResponse.json(
-        { success: false, error: 'Quotation is already being sent or has already been sent.' },
-        { status: 409 }
-      );
-    }
-
     const customerName = primaryUser?.fullName || quotation.business.companyName || 'Customer';
     const pdfBuffer = await generateProformaPdf({
       documentType: 'PROFORMA',
@@ -105,6 +93,18 @@ export async function PATCH(
       advancePercentage: 0,
       balancePercentage: 100
     });
+
+    // Atomic database-level send claim to prevent concurrent duplicate emails
+    const claim = await prisma.quotation.updateMany({
+      where: { id: params.id, status: 'DRAFT' },
+      data: { status: 'SENDING' }
+    });
+    if (claim.count === 0) {
+      return NextResponse.json(
+        { success: false, error: 'Quotation is already being sent or has already been sent.' },
+        { status: 409 }
+      );
+    }
 
     let emailResult: { success: boolean; messageId?: string; error?: string };
     try {

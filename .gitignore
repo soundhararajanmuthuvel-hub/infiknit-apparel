@@ -19,3 +19,6 @@ storage/infiknit_uploads/*
 !storage/infiknit_uploads/.gitkeep
 dist/
 
+
+# Private runtime uploads
+apps/web/storage/
