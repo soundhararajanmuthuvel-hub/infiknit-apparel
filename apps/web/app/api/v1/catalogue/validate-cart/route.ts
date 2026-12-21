@@ -21,6 +21,12 @@ export async function POST(req: NextRequest) {
     }
 
     const { productId, items } = parsed.data;
+    const requestedOrderType =
+      body?.orderType === 'SAMPLE' || body?.orderType === 'BULK'
+        ? body.orderType
+        : body?.catalogueType === 'SAMPLE' || body?.catalogueType === 'BULK'
+          ? body.catalogueType
+          : null;
 
     // Fetch product with variants and tiers
     const product = await prisma.product.findUnique({
@@ -57,8 +63,10 @@ export async function POST(req: NextRequest) {
       };
     });
 
+    const effectiveOrderType = requestedOrderType ?? product.catalogueType;
+
     const pricing = calculateProductCartPricing(
-      product.catalogueType,
+      effectiveOrderType,
       Number(product.basePrice),
       product.priceTiers.map(t => ({
         minQuantity: t.minQuantity,

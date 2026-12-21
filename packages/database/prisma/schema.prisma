@@ -12,7 +12,6 @@ enum CustomerType {
   B2C
 }
 
-
 // ==========================================
 // BUSINESS & AUTHENTICATION (RBAC)
 // ==========================================
@@ -35,16 +34,20 @@ model Business {
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
 
-  users              User[]
-  orders             Order[]
-  quotations         Quotation[]
-  designSubmissions  DesignSubmission[]
-  invoices           Invoice[]
-  payments           Payment[]
+  users                        User[]
+  orders                       Order[]
+  quotations                   Quotation[]
+  designSubmissions            DesignSubmission[]
+  invoices                     Invoice[]
+  payments                     Payment[]
+  purchaseOrders               PurchaseOrder[]
+  resellerPrices               ResellerPrice[]
+  ResellerCustomer             ResellerCustomer[]
+  ResellerCommission           ResellerCommission[]
+  ResellerCustomerQuotation    ResellerCustomerQuotation[]
+  ResellerCommissionSettlement ResellerCommissionSettlement[]
 
   @@map("businesses")
-  purchaseOrders PurchaseOrder[]
-  resellerPrices ResellerPrice[]
 }
 
 model User {
@@ -64,26 +67,26 @@ model User {
   createdAt            DateTime  @default(now()) @map("created_at")
   updatedAt            DateTime  @updatedAt @map("updated_at")
 
-  business             Business? @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  userRoles            UserRole[]
-  auditLogs            AuditLog[]
-  assignedEnquiries    Enquiry[]
-  enquiryHistories     EnquiryHistory[]
-  stockMovements       StockMovement[]
-
-  @@map("users")
-  submittedPurchaseOrders PurchaseOrder[] @relation("SubmittedPurchaseOrders")
-  reviewedPurchaseOrders  PurchaseOrder[] @relation("ReviewedPurchaseOrders")
+  business                Business?           @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  userRoles               UserRole[]
+  auditLogs               AuditLog[]
+  assignedEnquiries       Enquiry[]
+  enquiryHistories        EnquiryHistory[]
+  stockMovements          StockMovement[]
+  submittedPurchaseOrders PurchaseOrder[]     @relation("SubmittedPurchaseOrders")
+  reviewedPurchaseOrders  PurchaseOrder[]     @relation("ReviewedPurchaseOrders")
   inspectedQc             QualityInspection[] @relation("InspectedQc")
   approvedQc              QualityInspection[] @relation("ApprovedQc")
+
+  @@map("users")
 }
 
 model Role {
-  id          String           @id @default(uuid())
-  name        String           @unique
-  description String? @db.Text
-  createdAt   DateTime         @default(now()) @map("created_at")
-  updatedAt   DateTime         @updatedAt @map("updated_at")
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
   userRoles   UserRole[]
   permissions RolePermission[]
@@ -92,14 +95,14 @@ model Role {
 }
 
 model Permission {
-  id          String           @id @default(uuid())
-  slug        String           @unique // module:action
+  id          String   @id @default(uuid())
+  slug        String   @unique // module:action
   module      String
   action      String
-  description String? @db.Text
-  createdAt   DateTime         @default(now()) @map("created_at")
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
 
-  roles       RolePermission[]
+  roles RolePermission[]
 
   @@map("permissions")
 }
@@ -109,20 +112,20 @@ model UserRole {
   roleId    String   @map("role_id")
   createdAt DateTime @default(now()) @map("created_at")
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
   @@id([userId, roleId])
   @@map("user_roles")
 }
 
 model RolePermission {
-  roleId       String     @map("role_id")
-  permissionId String     @map("permission_id")
-  createdAt    DateTime   @default(now()) @map("created_at")
+  roleId       String   @map("role_id")
+  permissionId String   @map("permission_id")
+  createdAt    DateTime @default(now()) @map("created_at")
 
-  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   @@id([roleId, permissionId])
   @@map("role_permissions")
@@ -133,44 +136,45 @@ model RolePermission {
 // ==========================================
 
 model ProductCategory {
-  id          String    @id @default(uuid())
+  id          String   @id @default(uuid())
   name        String
-  slug        String    @unique
-  description String? @db.Text
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
+  slug        String   @unique
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
-  products    Product[]
+  products Product[]
 
   @@map("product_categories")
 }
 
 model Product {
-  id                String              @id @default(uuid())
-  catalogueType     String              @map("catalogue_type") // SAMPLE, BULK
-  categoryId        String?             @map("category_id")
+  id                String   @id @default(uuid())
+  catalogueType     String   @map("catalogue_type") // SAMPLE, BULK
+  categoryId        String?  @map("category_id")
   title             String
-  slug              String              @unique
-  description       String @db.Text
-  fabricComposition String              @map("fabric_composition")
+  slug              String   @unique
+  description       String   @db.Text
+  fabricComposition String   @map("fabric_composition")
   gsm               Int
-  basePrice         Decimal @db.Decimal(12, 2)             @map("base_price")
-  materialId        String?             @map("material_id")
-  isPublished       Boolean             @default(false) @map("is_published")
-  createdAt         DateTime            @default(now()) @map("created_at")
-  updatedAt         DateTime            @updatedAt @map("updated_at")
+  basePrice         Decimal  @map("base_price") @db.Decimal(12, 2)
+  materialId        String?  @map("material_id")
+  isPublished       Boolean  @default(false) @map("is_published")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
 
-  category          ProductCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  material          Material?           @relation(fields: [materialId], references: [id], onDelete: SetNull)
-  variants          ProductVariant[]
-  images            ProductImage[]
-  priceTiers        QuantityPriceTier[]
-  orderItems        OrderItem[]
-  enquiryItems      EnquiryItem[]
+  category       ProductCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  material       Material?           @relation(fields: [materialId], references: [id], onDelete: SetNull)
+  variants       ProductVariant[]
+  images         ProductImage[]
+  priceTiers     QuantityPriceTier[]
+  orderItems     OrderItem[]
+  enquiryItems   EnquiryItem[]
+  resellerPrices ResellerPrice[]
+  designSubmissions DesignSubmission[]
 
   @@index([catalogueType])
   @@map("products")
-  resellerPrices ResellerPrice[]
 }
 
 model ProductVariant {
@@ -180,12 +184,12 @@ model ProductVariant {
   size            String
   colorName       String   @map("color_name")
   colorHex        String   @map("color_hex")
-  priceAdjustment Decimal @db.Decimal(12, 2)  @default(0.00) @map("price_adjustment")
+  priceAdjustment Decimal  @default(0.00) @map("price_adjustment") @db.Decimal(12, 2)
   isActive        Boolean  @default(true) @map("is_active")
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product         Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
   inventoryStocks InventoryStock[]
   stockMovements  StockMovement[]
 
@@ -201,7 +205,7 @@ model ProductImage {
   isPrimary Boolean  @default(false) @map("is_primary")
   createdAt DateTime @default(now()) @map("created_at")
 
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@map("product_images")
 }
@@ -211,10 +215,10 @@ model QuantityPriceTier {
   productId   String   @map("product_id")
   minQuantity Int      @map("min_quantity")
   maxQuantity Int?     @map("max_quantity")
-  unitPrice   Decimal @db.Decimal(12, 2)  @map("unit_price")
+  unitPrice   Decimal  @map("unit_price") @db.Decimal(12, 2)
   createdAt   DateTime @default(now()) @map("created_at")
 
-  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@map("quantity_price_tiers")
 }
@@ -224,90 +228,95 @@ model QuantityPriceTier {
 // ==========================================
 
 model DesignSubmission {
-  id                  String              @id @default(uuid())
-  businessId          String              @map("business_id")
-  userId              String              @map("user_id")
-  garmentType         String              @map("garment_type")
-  fabricPreferences   String              @map("fabric_preferences")
-  colorSpecifications String              @map("color_specifications")
-  sizeBreakdown       String              @map("size_breakdown") // JSON string for SQLite/MySQL cross compatibility
-  totalQuantity       Int                 @map("total_quantity")
+  id                  String   @id @default(uuid())
+  businessId          String   @map("business_id")
+  userId              String   @map("user_id")
+  resellerCustomerId  String?  @map("reseller_customer_id")
+  productId           String?  @map("product_id")
+  garmentType         String   @map("garment_type")
+  fabricPreferences   String   @map("fabric_preferences")
+  colorSpecifications String   @map("color_specifications")
+  sizeBreakdown       String   @map("size_breakdown") // JSON string for SQLite/MySQL cross compatibility
+  totalQuantity       Int      @map("total_quantity")
   instructions        String?
-  orderType           String              @default("BULK") @map("order_type") // SAMPLE, BULK
-  status              String              @default("SUBMITTED") // SUBMITTED, IN_REVIEW, PROOF_GENERATED, REVISION_REQUESTED, APPROVED
-  createdAt           DateTime            @default(now()) @map("created_at")
-  updatedAt           DateTime            @updatedAt @map("updated_at")
+  orderType           String   @default("BULK") @map("order_type") // SAMPLE, BULK
+  status              String   @default("SUBMITTED") // SUBMITTED, IN_REVIEW, PROOF_GENERATED, REVISION_REQUESTED, APPROVED
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
 
-  business            Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  artworkFiles        DesignArtworkFile[]
-  proofs              DesignProof[]
-  orders              Order[]
-  quotations          Quotation[]
+  business     Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  resellerCustomer ResellerCustomer? @relation(fields: [resellerCustomerId], references: [id], onDelete: SetNull)
+  product      Product?            @relation(fields: [productId], references: [id], onDelete: SetNull)
+  artworkFiles DesignArtworkFile[]
+  proofs       DesignProof[]
+  orders       Order[]
+  quotations   Quotation[]
 
+  @@index([resellerCustomerId])
   @@map("design_submissions")
 }
 
 model DesignArtworkFile {
-  id               String           @id @default(uuid())
-  submissionId     String           @map("submission_id")
-  fileName         String           @map("file_name")
-  storagePath      String           @map("storage_path")
-  mimeType         String           @map("mime_type")
-  fileSize         Int              @map("file_size")
-  magicBytes       String           @map("magic_bytes")
-  createdAt        DateTime         @default(now()) @map("created_at")
+  id           String   @id @default(uuid())
+  submissionId String   @map("submission_id")
+  fileName     String   @map("file_name")
+  storagePath  String   @map("storage_path")
+  mimeType     String   @map("mime_type")
+  fileSize     Int      @map("file_size")
+  magicBytes   String   @map("magic_bytes")
+  createdAt    DateTime @default(now()) @map("created_at")
 
-  submission       DesignSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  submission DesignSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
 
   @@map("design_artwork_files")
 }
 
 model DesignProof {
-  id               String           @id @default(uuid())
-  submissionId     String           @map("submission_id")
-  currentVersion   Int              @default(1) @map("current_version")
-  status           String           @default("PENDING_CUSTOMER_REVIEW") // PENDING_CUSTOMER_REVIEW, REVISION_REQUESTED, APPROVED_AND_LOCKED
-  isLocked         Boolean          @default(false) @map("is_locked")
-  approvedAt       DateTime?        @map("approved_at")
-  approvedByUserId String?          @map("approved_by_user_id")
-  createdAt        DateTime         @default(now()) @map("created_at")
-  updatedAt        DateTime         @updatedAt @map("updated_at")
+  id               String    @id @default(uuid())
+  submissionId     String    @map("submission_id")
+  currentVersion   Int       @default(1) @map("current_version")
+  status           String    @default("PENDING_CUSTOMER_REVIEW") // PENDING_CUSTOMER_REVIEW, REVISION_REQUESTED, APPROVED_AND_LOCKED
+  isLocked         Boolean   @default(false) @map("is_locked")
+  approvedAt       DateTime? @map("approved_at")
+  approvedByUserId String?   @map("approved_by_user_id")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
 
-  submission       DesignSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
-  revisions        ProofRevision[]
-  auditLogs        ProofAuditLog[]
-  orders           Order[]
+  submission DesignSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  revisions  ProofRevision[]
+  auditLogs  ProofAuditLog[]
+  orders     Order[]
 
   @@map("design_proofs")
 }
 
 model ProofRevision {
-  id            String      @id @default(uuid())
-  proofId       String      @map("proof_id")
+  id            String   @id @default(uuid())
+  proofId       String   @map("proof_id")
   version       Int
-  proofFilePath String      @map("proof_file_path")
-  adminNotes    String?     @map("admin_notes")
-  customerNotes String?     @map("customer_notes")
-  status        String      @default("ACTIVE") // ACTIVE, SUPERSEDED, APPROVED
-  createdAt     DateTime    @default(now()) @map("created_at")
+  proofFilePath String   @map("proof_file_path")
+  adminNotes    String?  @map("admin_notes")
+  customerNotes String?  @map("customer_notes")
+  status        String   @default("ACTIVE") // ACTIVE, SUPERSEDED, APPROVED
+  createdAt     DateTime @default(now()) @map("created_at")
 
-  proof         DesignProof @relation(fields: [proofId], references: [id], onDelete: Cascade)
+  proof DesignProof @relation(fields: [proofId], references: [id], onDelete: Cascade)
 
   @@unique([proofId, version])
   @@map("proof_revisions")
 }
 
 model ProofAuditLog {
-  id        String      @id @default(uuid())
-  proofId   String      @map("proof_id")
+  id        String   @id @default(uuid())
+  proofId   String   @map("proof_id")
   version   Int
-  userId    String      @map("user_id")
+  userId    String   @map("user_id")
   action    String
-  ipAddress String?     @map("ip_address")
-  userAgent String?     @map("user_agent")
-  createdAt DateTime    @default(now()) @map("created_at")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
 
-  proof     DesignProof @relation(fields: [proofId], references: [id], onDelete: Cascade)
+  proof DesignProof @relation(fields: [proofId], references: [id], onDelete: Cascade)
 
   @@map("proof_audit_logs")
 }
@@ -317,44 +326,44 @@ model ProofAuditLog {
 // ==========================================
 
 model Quotation {
-  id                 String            @id @default(uuid())
-  quotationNumber    String            @unique @map("quotation_number")
-  businessId         String            @map("business_id")
-  designSubmissionId String?           @map("design_submission_id")
-  subtotal           Decimal @db.Decimal(12, 2)
-  taxRatePercent     Decimal @db.Decimal(12, 2)           @default(5.00) @map("tax_rate_percent")
-  taxTotal           Decimal @db.Decimal(12, 2)           @map("tax_total")
-  shippingFee        Decimal @db.Decimal(12, 2)           @default(0.00) @map("shipping_fee")
-  samplingFee        Decimal @db.Decimal(12, 2)           @default(0.00) @map("sampling_fee")
-  setupFee           Decimal @db.Decimal(12, 2)           @default(0.00) @map("setup_fee")
-  grandTotal         Decimal @db.Decimal(12, 2)           @map("grand_total")
-  status             String            @default("DRAFT") // DRAFT, SENT, ACCEPTED, REJECTED, EXPIRED
-  rejectionReason    String?           @map("rejection_reason") @db.Text
-  validUntil         DateTime          @map("valid_until")
-  acceptedAt         DateTime?         @map("accepted_at")
-  notes              String? @db.Text
-  createdAt          DateTime          @default(now()) @map("created_at")
-  updatedAt          DateTime          @updatedAt @map("updated_at")
+  id                 String    @id @default(uuid())
+  quotationNumber    String    @unique @map("quotation_number")
+  businessId         String    @map("business_id")
+  designSubmissionId String?   @map("design_submission_id")
+  subtotal           Decimal   @db.Decimal(12, 2)
+  taxRatePercent     Decimal   @default(5.00) @map("tax_rate_percent") @db.Decimal(12, 2)
+  taxTotal           Decimal   @map("tax_total") @db.Decimal(12, 2)
+  shippingFee        Decimal   @default(0.00) @map("shipping_fee") @db.Decimal(12, 2)
+  samplingFee        Decimal   @default(0.00) @map("sampling_fee") @db.Decimal(12, 2)
+  setupFee           Decimal   @default(0.00) @map("setup_fee") @db.Decimal(12, 2)
+  grandTotal         Decimal   @map("grand_total") @db.Decimal(12, 2)
+  status             String    @default("DRAFT") // DRAFT, SENT, ACCEPTED, REJECTED, EXPIRED
+  rejectionReason    String?   @map("rejection_reason") @db.Text
+  validUntil         DateTime  @map("valid_until")
+  acceptedAt         DateTime? @map("accepted_at")
+  notes              String?   @db.Text
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
 
-  business           Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  designSubmission   DesignSubmission? @relation(fields: [designSubmissionId], references: [id], onDelete: SetNull)
-  items              QuotationItem[]
-  orders             Order[]
+  business         Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  designSubmission DesignSubmission? @relation(fields: [designSubmissionId], references: [id], onDelete: SetNull)
+  items            QuotationItem[]
+  orders           Order[]
+  purchaseOrders   PurchaseOrder[]
 
   @@map("quotations")
-  purchaseOrders PurchaseOrder[]
 }
 
 model QuotationItem {
-  id          String    @id @default(uuid())
-  quotationId String    @map("quotation_id")
-  description String @db.Text
+  id          String  @id @default(uuid())
+  quotationId String  @map("quotation_id")
+  description String  @db.Text
   quantity    Int
-  unitPrice   Decimal @db.Decimal(12, 2)   @map("unit_price")
-  totalPrice  Decimal @db.Decimal(12, 2)   @map("total_price")
+  unitPrice   Decimal @map("unit_price") @db.Decimal(12, 2)
+  totalPrice  Decimal @map("total_price") @db.Decimal(12, 2)
   notes       String? @db.Text
 
-  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  quotation Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
 
   @@map("quotation_items")
 }
@@ -364,48 +373,48 @@ model QuotationItem {
 // ==========================================
 
 model Order {
-  id                   String               @id @default(uuid())
-  orderNumber          String               @unique @map("order_number")
-  businessId           String               @map("business_id")
-  quotationId          String?              @map("quotation_id")
-  designSubmissionId   String?              @map("design_submission_id")
-  designProofId        String?              @map("design_proof_id")
-  catalogueType        String               @map("catalogue_type") // SAMPLE, BULK, CUSTOM_DESIGN
-  orderStatus          String               @default("ORDER_RECEIVED") @map("order_status")
-  paymentStatus        String               @default("UNPAID") @map("payment_status")
-  totalQuantity        Int                  @map("total_quantity")
-  subtotal             Decimal @db.Decimal(12, 2)
-  taxTotal             Decimal @db.Decimal(12, 2)              @map("tax_total")
-  grandTotal           Decimal @db.Decimal(12, 2)              @map("grand_total")
-  advanceAmount        Decimal @db.Decimal(12, 2)              @map("advance_amount")
-  balanceAmount        Decimal @db.Decimal(12, 2)              @map("balance_amount")
-  advancePaid          Decimal @db.Decimal(12, 2)              @default(0.00) @map("advance_paid")
-  balancePaid          Decimal @db.Decimal(12, 2)              @default(0.00) @map("balance_paid")
-  shippingAddressLine1 String               @map("shipping_address_line1")
-  shippingAddressLine2 String?              @map("shipping_address_line2")
-  shippingCity         String               @map("shipping_city")
-  shippingState        String               @map("shipping_state")
-  shippingPostalCode   String               @map("shipping_postal_code")
-  trackingCourier      String?              @map("tracking_courier")
-  trackingNumber       String?              @map("tracking_number")
-  dispatchedAt         DateTime?            @map("dispatched_at")
-  deliveredAt          DateTime?            @map("delivered_at")
-  idempotencyKey       String?              @unique @map("idempotency_key")
-  createdAt            DateTime             @default(now()) @map("created_at")
-  updatedAt            DateTime             @updatedAt @map("updated_at")
+  id                   String    @id @default(uuid())
+  orderNumber          String    @unique @map("order_number")
+  businessId           String    @map("business_id")
+  quotationId          String?   @map("quotation_id")
+  designSubmissionId   String?   @map("design_submission_id")
+  designProofId        String?   @map("design_proof_id")
+  catalogueType        String    @map("catalogue_type") // SAMPLE, BULK, CUSTOM_DESIGN
+  orderStatus          String    @default("ORDER_RECEIVED") @map("order_status")
+  paymentStatus        String    @default("UNPAID") @map("payment_status")
+  totalQuantity        Int       @map("total_quantity")
+  subtotal             Decimal   @db.Decimal(12, 2)
+  taxTotal             Decimal   @map("tax_total") @db.Decimal(12, 2)
+  grandTotal           Decimal   @map("grand_total") @db.Decimal(12, 2)
+  advanceAmount        Decimal   @map("advance_amount") @db.Decimal(12, 2)
+  balanceAmount        Decimal   @map("balance_amount") @db.Decimal(12, 2)
+  advancePaid          Decimal   @default(0.00) @map("advance_paid") @db.Decimal(12, 2)
+  balancePaid          Decimal   @default(0.00) @map("balance_paid") @db.Decimal(12, 2)
+  shippingAddressLine1 String    @map("shipping_address_line1")
+  shippingAddressLine2 String?   @map("shipping_address_line2")
+  shippingCity         String    @map("shipping_city")
+  shippingState        String    @map("shipping_state")
+  shippingPostalCode   String    @map("shipping_postal_code")
+  trackingCourier      String?   @map("tracking_courier")
+  trackingNumber       String?   @map("tracking_number")
+  dispatchedAt         DateTime? @map("dispatched_at")
+  deliveredAt          DateTime? @map("delivered_at")
+  idempotencyKey       String?   @unique @map("idempotency_key")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
 
-  business             Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  quotation            Quotation?           @relation(fields: [quotationId], references: [id], onDelete: SetNull)
-  designSubmission     DesignSubmission?    @relation(fields: [designSubmissionId], references: [id], onDelete: SetNull)
-  designProof          DesignProof?         @relation(fields: [designProofId], references: [id], onDelete: SetNull)
-  items                OrderItem[]
-  statusHistory        OrderStatusHistory[]
-  invoices             Invoice[]
-  payments             Payment[]
-
-  @@map("orders")
+  business           Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  quotation          Quotation?           @relation(fields: [quotationId], references: [id], onDelete: SetNull)
+  designSubmission   DesignSubmission?    @relation(fields: [designSubmissionId], references: [id], onDelete: SetNull)
+  designProof        DesignProof?         @relation(fields: [designProofId], references: [id], onDelete: SetNull)
+  items              OrderItem[]
+  statusHistory      OrderStatusHistory[]
+  invoices           Invoice[]
+  payments           Payment[]
   purchaseOrders     PurchaseOrder[]
   qualityInspections QualityInspection[]
+
+  @@map("orders")
 }
 
 model OrderItem {
@@ -417,12 +426,12 @@ model OrderItem {
   size                 String
   color                String
   quantity             Int
-  unitPriceSnapshot    Decimal @db.Decimal(12, 2)  @map("unit_price_snapshot")
-  totalPriceSnapshot   Decimal @db.Decimal(12, 2)  @map("total_price_snapshot")
+  unitPriceSnapshot    Decimal  @map("unit_price_snapshot") @db.Decimal(12, 2)
+  totalPriceSnapshot   Decimal  @map("total_price_snapshot") @db.Decimal(12, 2)
   createdAt            DateTime @default(now()) @map("created_at")
 
-  order                Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product              Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
 
   @@map("order_items")
 }
@@ -436,7 +445,7 @@ model OrderStatusHistory {
   changeReason    String?  @map("change_reason")
   createdAt       DateTime @default(now()) @map("created_at")
 
-  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@map("order_status_history")
 }
@@ -462,33 +471,34 @@ model PaymentQrAsset {
 }
 
 model Invoice {
-  id                        String    @id @default(uuid())
-  invoiceNumber             String    @unique @map("invoice_number")
-  orderId                   String    @map("order_id")
-  businessId                String    @map("business_id")
-  totalAmount               Decimal @db.Decimal(12, 2)   @map("total_amount")
-  advanceAmount             Decimal @db.Decimal(12, 2)   @map("advance_amount")
-  balanceAmount             Decimal @db.Decimal(12, 2)   @map("balance_amount")
-  advancePaid               Decimal @db.Decimal(12, 2)   @default(0.00) @map("advance_paid")
-  balancePaid               Decimal @db.Decimal(12, 2)   @default(0.00) @map("balance_paid")
-  status                    String    @default("ISSUED") // ISSUED, PARTIALLY_PAID, PAID, CANCELLED
-  
-  // Immutable UPI Snapshots at Generation
-  snapshotQrAssetVersionId  String?   @map("snapshot_qr_asset_version_id")
-  snapshotPayeeName         String    @map("snapshot_payee_name")
-  snapshotUpiId             String    @map("snapshot_upi_id")
-  snapshotInstructions      String    @map("snapshot_instructions")
-  snapshotAdvancePercentage Int       @map("snapshot_advance_percentage")
-  snapshotBalancePercentage Int       @map("snapshot_balance_percentage")
-  
-  pdfStoragePath            String?   @map("pdf_storage_path")
-  issuedAt                  DateTime  @default(now()) @map("issued_at")
-  createdAt                 DateTime  @default(now()) @map("created_at")
-  updatedAt                 DateTime  @updatedAt @map("updated_at")
+  id            String  @id @default(uuid())
+  invoiceNumber String  @unique @map("invoice_number")
+  invoiceType   String  @default("PROFORMA") @map("invoice_type") // PROFORMA, FINAL_TAX
+  orderId       String  @map("order_id")
+  businessId    String  @map("business_id")
+  totalAmount   Decimal @map("total_amount") @db.Decimal(12, 2)
+  advanceAmount Decimal @map("advance_amount") @db.Decimal(12, 2)
+  balanceAmount Decimal @map("balance_amount") @db.Decimal(12, 2)
+  advancePaid   Decimal @default(0.00) @map("advance_paid") @db.Decimal(12, 2)
+  balancePaid   Decimal @default(0.00) @map("balance_paid") @db.Decimal(12, 2)
+  status        String  @default("ISSUED") // ISSUED, PARTIALLY_PAID, PAID, CANCELLED
 
-  order                     Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  business                  Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  payments                  Payment[]
+  // Immutable UPI Snapshots at Generation
+  snapshotQrAssetVersionId  String? @map("snapshot_qr_asset_version_id")
+  snapshotPayeeName         String  @map("snapshot_payee_name")
+  snapshotUpiId             String  @map("snapshot_upi_id")
+  snapshotInstructions      String  @map("snapshot_instructions")
+  snapshotAdvancePercentage Int     @map("snapshot_advance_percentage")
+  snapshotBalancePercentage Int     @map("snapshot_balance_percentage")
+
+  pdfStoragePath String?  @map("pdf_storage_path")
+  issuedAt       DateTime @default(now()) @map("issued_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  order    Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  payments Payment[]
 
   @@map("invoices")
 }
@@ -498,23 +508,23 @@ model Payment {
   invoiceId        String    @map("invoice_id")
   orderId          String    @map("order_id")
   businessId       String    @map("business_id")
-  enteredAmount    Decimal @db.Decimal(12, 2)   @map("entered_amount")
-  verifiedAmount   Decimal? @db.Decimal(12, 2)  @map("verified_amount")
+  enteredAmount    Decimal   @map("entered_amount") @db.Decimal(12, 2)
+  verifiedAmount   Decimal?  @map("verified_amount") @db.Decimal(12, 2)
   utrNumber        String    @map("utr_number")
   paymentDate      DateTime  @map("payment_date")
   screenshotPath   String    @map("screenshot_path")
   status           String    @default("PENDING_VERIFICATION") // PENDING_VERIFICATION, VERIFIED, REJECTED
   rejectionReason  String?   @map("rejection_reason") @db.Text
-  notes            String? @db.Text
+  notes            String?   @db.Text
   verifiedAt       DateTime? @map("verified_at")
   verifiedByUserId String?   @map("verified_by_user_id")
   idempotencyKey   String?   @unique @map("idempotency_key")
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @updatedAt @map("updated_at")
 
-  invoice          Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  order            Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  business         Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  invoice  Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
   @@unique([businessId, invoiceId, utrNumber])
   @@map("payments")
@@ -527,7 +537,7 @@ model Payment {
 model WebsiteSetting {
   id        String   @id @default(uuid())
   key       String   @unique
-  value     String @db.Text
+  value     String   @db.Text
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("website_settings")
@@ -539,12 +549,12 @@ model AuditLog {
   action    String
   module    String
   recordId  String?  @map("record_id")
-  details   String? @db.Text  // JSON string
+  details   String?  @db.Text // JSON string
   ipAddress String?  @map("ip_address")
   userAgent String?  @map("user_agent")
   createdAt DateTime @default(now()) @map("created_at")
 
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@map("audit_logs")
 }
@@ -555,7 +565,7 @@ model ContactInquiry {
   email     String
   phone     String?
   subject   String?
-  message   String @db.Text
+  message   String   @db.Text
   isRead    Boolean  @default(false) @map("is_read")
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -567,15 +577,15 @@ model ContactInquiry {
 // ==========================================
 
 model Material {
-  id          String    @id @default(uuid())
-  name        String    @unique
+  id          String   @id @default(uuid())
+  name        String   @unique
   code        String?
-  description String? @db.Text
-  isActive    Boolean   @default(true) @map("is_active")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
-  products    Product[]
+  products Product[]
 
   @@map("materials")
 }
@@ -583,7 +593,7 @@ model Material {
 model Banner {
   id           String    @id @default(uuid())
   title        String
-  description  String? @db.Text
+  description  String?   @db.Text
   imageUrl     String    @map("image_url")
   storagePath  String    @map("storage_path")
   altText      String    @map("alt_text")
@@ -602,64 +612,64 @@ model Banner {
 }
 
 model LeadStatus {
-  id           String    @id @default(uuid())
-  name         String    @unique
-  slug         String    @unique
-  color        String    @default("#6B7280")
-  displayOrder Int       @default(0) @map("display_order")
-  isActive     Boolean   @default(true) @map("is_active")
-  isSystem     Boolean   @default(false) @map("is_system")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  updatedAt    DateTime  @updatedAt @map("updated_at")
+  id           String   @id @default(uuid())
+  name         String   @unique
+  slug         String   @unique
+  color        String   @default("#6B7280")
+  displayOrder Int      @default(0) @map("display_order")
+  isActive     Boolean  @default(true) @map("is_active")
+  isSystem     Boolean  @default(false) @map("is_system")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
 
-  enquiries    Enquiry[]
+  enquiries Enquiry[]
 
   @@map("lead_statuses")
 }
 
 model Enquiry {
-  id                   String           @id @default(uuid())
-  referenceNumber      String           @unique @map("reference_number")
-  customerType         String           @map("customer_type") // Strictly B2B or B2C
-  fullName             String           @map("full_name")
+  id                   String    @id @default(uuid())
+  referenceNumber      String    @unique @map("reference_number")
+  customerType         String    @map("customer_type") // Strictly B2B or B2C
+  fullName             String    @map("full_name")
   email                String
   phone                String
-  businessName         String?          @map("business_name") // Required for B2B
-  customisationDetails String?          @map("customisation_details") @db.Text
-  preferences          String? @db.Text          // JSON for B2C size/colour preferences
-  message              String @db.Text
-  statusId             String           @map("status_id")
-  assignedAdminId      String?          @map("assigned_admin_id")
-  followUpDate         DateTime?        @map("follow_up_date")
-  sourcePage           String?          @map("source_page")
+  businessName         String?   @map("business_name") // Required for B2B
+  customisationDetails String?   @map("customisation_details") @db.Text
+  preferences          String?   @db.Text // JSON for B2C size/colour preferences
+  message              String    @db.Text
+  statusId             String    @map("status_id")
+  assignedAdminId      String?   @map("assigned_admin_id")
+  followUpDate         DateTime? @map("follow_up_date")
+  sourcePage           String?   @map("source_page")
   location             String?
-  leadSource           String?          @map("lead_source")
-  campaignId           String?          @map("campaign_id")
-  campaignName         String?          @map("campaign_name")
-  adName               String?          @map("ad_name")
-  utmSource            String?          @map("utm_source")
-  utmMedium            String?          @map("utm_medium")
-  utmCampaign          String?          @map("utm_campaign")
-  utmContent           String?          @map("utm_content")
-  utmTerm              String?          @map("utm_term")
-  interestedProduct    String?          @map("interested_product")
-  estimatedQuantity    Int?             @map("estimated_quantity")
-  priority             String           @default("MEDIUM")
-  notes                String?          @db.Text
-  followUpCompletedAt  DateTime?        @map("follow_up_completed_at")
-  consentGiven         Boolean          @default(false) @map("consent_given") // Explicit consent required; defaults to false
-  consentTimestamp     DateTime         @default(now()) @map("consent_timestamp")
-  privacyPolicyVersion String           @default("1.0") @map("privacy_policy_version")
-  isDeleted            Boolean          @default(false) @map("is_deleted")
-  deletedAt            DateTime?        @map("deleted_at")
-  createdAt            DateTime         @default(now()) @map("created_at")
-  updatedAt            DateTime         @updatedAt @map("updated_at")
+  leadSource           String?   @map("lead_source")
+  campaignId           String?   @map("campaign_id")
+  campaignName         String?   @map("campaign_name")
+  adName               String?   @map("ad_name")
+  utmSource            String?   @map("utm_source")
+  utmMedium            String?   @map("utm_medium")
+  utmCampaign          String?   @map("utm_campaign")
+  utmContent           String?   @map("utm_content")
+  utmTerm              String?   @map("utm_term")
+  interestedProduct    String?   @map("interested_product")
+  estimatedQuantity    Int?      @map("estimated_quantity")
+  priority             String    @default("MEDIUM")
+  notes                String?   @db.Text
+  followUpCompletedAt  DateTime? @map("follow_up_completed_at")
+  consentGiven         Boolean   @default(false) @map("consent_given") // Explicit consent required; defaults to false
+  consentTimestamp     DateTime  @default(now()) @map("consent_timestamp")
+  privacyPolicyVersion String    @default("1.0") @map("privacy_policy_version")
+  isDeleted            Boolean   @default(false) @map("is_deleted")
+  deletedAt            DateTime? @map("deleted_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
 
-  status               LeadStatus          @relation(fields: [statusId], references: [id])
-  assignedAdmin        User?               @relation(fields: [assignedAdminId], references: [id], onDelete: SetNull)
-  campaign             MarketingCampaign?  @relation(fields: [campaignId], references: [id], onDelete: SetNull)
-  items                EnquiryItem[]
-  history              EnquiryHistory[]
+  status        LeadStatus         @relation(fields: [statusId], references: [id])
+  assignedAdmin User?              @relation(fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  campaign      MarketingCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  items         EnquiryItem[]
+  history       EnquiryHistory[]
 
   @@index([customerType, statusId])
   @@index([followUpDate])
@@ -675,11 +685,11 @@ model EnquiryItem {
   productTitleSnapshot String   @map("product_title_snapshot")
   productSlugSnapshot  String?  @map("product_slug_snapshot")
   quantity             Int?
-  notes                String? @db.Text
+  notes                String?  @db.Text
   createdAt            DateTime @default(now()) @map("created_at")
 
-  enquiry              Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
-  product              Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  enquiry Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
 
   @@map("enquiry_items")
 }
@@ -688,14 +698,14 @@ model EnquiryHistory {
   id        String   @id @default(uuid())
   enquiryId String   @map("enquiry_id")
   adminId   String?  @map("admin_id")
-  action    String   // STATUS_CHANGED, NOTE_ADDED, FOLLOW_UP_SCHEDULED, REASSIGNED
+  action    String // STATUS_CHANGED, NOTE_ADDED, FOLLOW_UP_SCHEDULED, REASSIGNED
   oldValue  String?  @map("old_value")
   newValue  String?  @map("new_value")
-  notes     String? @db.Text  // Internal admin notes are strictly append-only here
+  notes     String?  @db.Text // Internal admin notes are strictly append-only here
   createdAt DateTime @default(now()) @map("created_at")
 
-  enquiry   Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
-  admin     User?    @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  enquiry Enquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  admin   User?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
 
   @@index([enquiryId, createdAt])
   @@map("enquiry_history")
@@ -728,14 +738,14 @@ model InventoryStock {
   availableQty    Int       @default(0) @map("available_qty")
   reservedQty     Int       @default(0) @map("reserved_qty")
   minStockLevel   Int       @default(10) @map("min_stock_level")
-  unitCost        Decimal   @default(0.00) @db.Decimal(12, 2) @map("unit_cost")
+  unitCost        Decimal   @default(0.00) @map("unit_cost") @db.Decimal(12, 2)
   alertReviewedAt DateTime? @map("alert_reviewed_at")
   lastRestockedAt DateTime? @map("last_restocked_at")
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
 
-  variant         ProductVariant    @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  location        InventoryLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  variant  ProductVariant    @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  location InventoryLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
 
   @@unique([variantId, locationId])
   @@index([variantId])
@@ -747,11 +757,11 @@ model StockMovement {
   id              String   @id @default(uuid())
   variantId       String   @map("variant_id")
   locationId      String   @map("location_id")
-  type            String   // STOCK_IN, STOCK_OUT, ADJUSTMENT, RESERVE, RELEASE, DISPATCH, PRODUCTION_IN
+  type            String // STOCK_IN, STOCK_OUT, ADJUSTMENT, RESERVE, RELEASE, DISPATCH, PRODUCTION_IN
   quantity        Int
   previousQty     Int      @map("previous_qty")
   newQty          Int      @map("new_qty")
-  unitCost        Decimal? @db.Decimal(12, 2) @map("unit_cost")
+  unitCost        Decimal? @map("unit_cost") @db.Decimal(12, 2)
   referenceNumber String?  @map("reference_number")
   supplier        String?
   reason          String?
@@ -760,9 +770,9 @@ model StockMovement {
   performedById   String?  @map("performed_by_id")
   createdAt       DateTime @default(now()) @map("created_at")
 
-  variant         ProductVariant    @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  location        InventoryLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
-  performedBy     User?             @relation(fields: [performedById], references: [id], onDelete: SetNull)
+  variant     ProductVariant    @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  location    InventoryLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  performedBy User?             @relation(fields: [performedById], references: [id], onDelete: SetNull)
 
   @@index([variantId, createdAt])
   @@index([type, createdAt])
@@ -800,7 +810,7 @@ model PurchaseOrder {
   fileSize          Int       @map("file_size")
   status            String    @default("SUBMITTED") // SUBMITTED, APPROVED, REJECTED
   reviewerId        String?   @map("reviewer_id")
-  reviewNotes       String?   @db.Text @map("review_notes")
+  reviewNotes       String?   @map("review_notes") @db.Text
   reviewedAt        DateTime? @map("reviewed_at")
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")
@@ -845,12 +855,12 @@ model QualityInspection {
 model MarketingCampaign {
   id               String    @id @default(uuid())
   name             String
-  platform         String    // Meta / Facebook, Instagram, Google, LinkedIn, WhatsApp, Other
+  platform         String // Meta / Facebook, Instagram, Google, LinkedIn, WhatsApp, Other
   objective        String?
   startDate        DateTime? @map("start_date")
   endDate          DateTime? @map("end_date")
-  budget           Decimal   @db.Decimal(12, 2) @default(0.00)
-  actualSpend      Decimal   @db.Decimal(12, 2) @default(0.00) @map("actual_spend")
+  budget           Decimal   @default(0.00) @db.Decimal(12, 2)
+  actualSpend      Decimal   @default(0.00) @map("actual_spend") @db.Decimal(12, 2)
   status           String    @default("ACTIVE") // DRAFT, ACTIVE, PAUSED, COMPLETED
   landingPageUrl   String?   @map("landing_page_url")
   utmCampaign      String?   @map("utm_campaign")
@@ -874,7 +884,7 @@ model ResellerPrice {
   id         String   @id @default(uuid())
   businessId String   @map("business_id")
   productId  String   @map("product_id")
-  unitPrice  Decimal  @db.Decimal(12, 2) @map("unit_price")
+  unitPrice  Decimal  @map("unit_price") @db.Decimal(12, 2)
   isActive   Boolean  @default(true) @map("is_active")
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
@@ -885,4 +895,104 @@ model ResellerPrice {
   @@unique([businessId, productId])
   @@index([businessId])
   @@map("reseller_prices")
+}
+
+model ResellerCustomer {
+  id                 String   @id @default(uuid())
+  resellerBusinessId String   @map("reseller_business_id")
+  customerName       String   @map("customer_name")
+  businessName       String?  @map("business_name")
+  contactPerson      String?  @map("contact_person")
+  email              String
+  phone              String
+  billingAddress     String?  @map("billing_address") @db.Text
+  deliveryAddress    String?  @map("delivery_address") @db.Text
+  gstNumber          String?  @map("gst_number")
+  notes              String?  @db.Text
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  resellerBusiness Business                    @relation(fields: [resellerBusinessId], references: [id], onDelete: Cascade)
+  quotations       ResellerCustomerQuotation[]
+  designSubmissions DesignSubmission[]
+
+  @@index([resellerBusinessId])
+  @@index([email])
+  @@map("reseller_customers")
+}
+
+model ResellerCommission {
+  id                 String    @id @default(uuid())
+  resellerBusinessId String    @map("reseller_business_id")
+  enquiryId          String?   @map("enquiry_id")
+  quotationId        String?   @map("quotation_id")
+  commissionType     String    @map("commission_type") // PERCENTAGE, FIXED_AMOUNT
+  proposedValue      Decimal   @map("proposed_value") @db.Decimal(12, 2)
+  approvedValue      Decimal?  @map("approved_value") @db.Decimal(12, 2)
+  commissionAmount   Decimal   @default(0.00) @map("commission_amount") @db.Decimal(12, 2)
+  status             String    @default("PROPOSED") // PROPOSED, PENDING_APPROVAL, APPROVED, EARNED, SETTLED, REJECTED, CANCELLED
+  approvalReason     String?   @map("approval_reason") @db.Text
+  approvedBy         String?   @map("approved_by")
+  approvedAt         DateTime? @map("approved_at")
+  earnedAt           DateTime? @map("earned_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  resellerBusiness Business                       @relation(fields: [resellerBusinessId], references: [id], onDelete: Cascade)
+  settlements      ResellerCommissionSettlement[]
+
+  @@index([resellerBusinessId])
+  @@index([quotationId])
+  @@index([status])
+  @@map("reseller_commissions")
+}
+
+model ResellerCustomerQuotation {
+  id                 String    @id @default(uuid())
+  resellerBusinessId String    @map("reseller_business_id")
+  resellerCustomerId String    @map("reseller_customer_id")
+  sourceQuotationId  String?   @map("source_quotation_id")
+  quotationNumber    String    @unique @map("quotation_number")
+  version            Int       @default(1)
+  secureTokenHash    String    @unique @map("secure_token_hash")
+  tokenExpiresAt     DateTime  @map("token_expires_at")
+  status             String    @default("DRAFT") // DRAFT, SENT, VIEWED, ACCEPTED, REJECTED, REVISION_REQUESTED, EXPIRED
+  customerSubtotal   Decimal   @map("customer_subtotal") @db.Decimal(12, 2)
+  taxAmount          Decimal   @default(0.00) @map("tax_amount") @db.Decimal(12, 2)
+  shippingAmount     Decimal   @default(0.00) @map("shipping_amount") @db.Decimal(12, 2)
+  grandTotal         Decimal   @map("grand_total") @db.Decimal(12, 2)
+  terms              String?   @db.Text
+  sentAt             DateTime? @map("sent_at")
+  viewedAt           DateTime? @map("viewed_at")
+  acceptedAt         DateTime? @map("accepted_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  resellerBusiness Business         @relation(fields: [resellerBusinessId], references: [id], onDelete: Cascade)
+  resellerCustomer ResellerCustomer @relation(fields: [resellerCustomerId], references: [id], onDelete: Cascade)
+
+  @@index([resellerBusinessId])
+  @@index([resellerCustomerId])
+  @@index([sourceQuotationId])
+  @@map("reseller_customer_quotations")
+}
+
+model ResellerCommissionSettlement {
+  id                  String   @id @default(uuid())
+  resellerBusinessId  String   @map("reseller_business_id")
+  commissionId        String   @map("commission_id")
+  amount              Decimal  @db.Decimal(12, 2)
+  settlementReference String   @unique @map("settlement_reference")
+  paymentDate         DateTime @map("payment_date")
+  status              String   @default("COMPLETED") // COMPLETED, CANCELLED
+  notes               String?  @db.Text
+  settledBy           String?  @map("settled_by")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  resellerBusiness Business           @relation(fields: [resellerBusinessId], references: [id], onDelete: Cascade)
+  commission       ResellerCommission @relation(fields: [commissionId], references: [id], onDelete: Cascade)
+
+  @@index([resellerBusinessId])
+  @@index([commissionId])
+  @@map("reseller_commission_settlements")
 }

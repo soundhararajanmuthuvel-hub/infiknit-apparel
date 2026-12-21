@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@infiknit/database';
 import { requirePermission } from '@/lib/auth/server';
 import { isEmailConfigured, sendInvoiceEmail } from '@/lib/email';
+import { renderProformaInvoiceEmail } from '@/lib/email-templates';
 import { generateProformaPdf } from '@/lib/proforma-pdf';
 
 export const dynamic = 'force-dynamic';
@@ -172,10 +173,25 @@ export async function POST(
     paymentInstructions: invoice.snapshotInstructions
   });
 
+  const piTemplate = isProforma
+    ? renderProformaInvoiceEmail({
+        customerName,
+        businessName: invoice.business?.companyName || customerName,
+        piNumber: `PI-${invoice.invoiceNumber}`,
+        issueDate: new Date(invoice.issuedAt).toLocaleDateString('en-IN'),
+        orderNumber: invoice.order?.orderNumber || undefined,
+        grandTotal: `₹${grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+        paymentTerms: `${invoice.snapshotAdvancePercentage}% Advance, ${invoice.snapshotBalancePercentage}% Before Dispatch`,
+        paymentInstructions: invoice.snapshotInstructions || `UPI ID: ${invoice.snapshotUpiId}`,
+        dashboardUrl: `${req.headers.get('origin') || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3001'}/invoices/${invoice.id}`
+      })
+    : null;
+
   const emailResult = await sendInvoiceEmail({
     to: recipientEmail,
-    subject,
-    text,
+    subject: piTemplate ? piTemplate.subject : subject,
+    html: piTemplate ? piTemplate.html : undefined,
+    text: piTemplate ? piTemplate.text : text,
     attachments: [
       {
         filename: isProforma ? `PI-${invoice.invoiceNumber}.pdf` : `${invoice.invoiceNumber}.pdf`,

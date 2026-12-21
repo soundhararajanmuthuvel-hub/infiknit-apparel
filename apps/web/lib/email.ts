@@ -13,6 +13,13 @@ export interface EmailOptions {
   }>;
 }
 
+export function isSandboxMode(): boolean {
+  return (
+    process.env.SMTP_MODE === 'sandbox' ||
+    (process.env.SMTP_HOST || '').includes('mailtrap.io')
+  );
+}
+
 export function isEmailConfigured(): boolean {
   if (process.env.NODE_ENV !== 'production' && process.env.SMTP_TEST_MODE === 'mock') {
     return true;
@@ -21,9 +28,12 @@ export function isEmailConfigured(): boolean {
 }
 
 export function createSmtpTransport() {
-  const host = process.env.SMTP_HOST || 'smtp.hostinger.com';
-  const port = parseInt(process.env.SMTP_PORT || '465', 10);
-  const secure = process.env.SMTP_SECURE === 'true' || port === 465;
+  const sandbox = isSandboxMode();
+  const host = process.env.SMTP_HOST || (sandbox ? 'sandbox.smtp.mailtrap.io' : 'smtp.hostinger.com');
+  const port = parseInt(process.env.SMTP_PORT || (sandbox ? '2525' : '465'), 10);
+  const secure = process.env.SMTP_SECURE !== undefined
+    ? process.env.SMTP_SECURE === 'true'
+    : !sandbox && port === 465;
   const user = process.env.SMTP_USER || '';
   const pass = process.env.SMTP_PASSWORD || '';
 
@@ -36,6 +46,31 @@ export function createSmtpTransport() {
       rejectUnauthorized: process.env.NODE_ENV === 'production'
     }
   });
+}
+
+export async function verifySmtpConnection(): Promise<{
+  ok: boolean;
+  mode: 'sandbox' | 'production';
+  host: string;
+  port: number;
+  error?: string;
+}> {
+  const sandbox = isSandboxMode();
+  const host = process.env.SMTP_HOST || (sandbox ? 'sandbox.smtp.mailtrap.io' : 'smtp.hostinger.com');
+  const port = parseInt(process.env.SMTP_PORT || (sandbox ? '2525' : '465'), 10);
+  try {
+    const transport = createSmtpTransport();
+    await transport.verify();
+    return { ok: true, mode: sandbox ? 'sandbox' : 'production', host, port };
+  } catch (err: any) {
+    return {
+      ok: false,
+      mode: sandbox ? 'sandbox' : 'production',
+      host,
+      port,
+      error: err?.message || 'SMTP verification failed'
+    };
+  }
 }
 
 export async function sendInvoiceEmail(options: EmailOptions): Promise<{ success: boolean; messageId?: string; error?: string }> {

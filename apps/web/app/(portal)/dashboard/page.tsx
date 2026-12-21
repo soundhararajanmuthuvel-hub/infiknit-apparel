@@ -56,6 +56,7 @@ export default function CustomerDashboardPage() {
   const [user, setUser] = useState<UserData | null>(null);
   const [recentOrders, setRecentOrders] = useState<OrderSummary[]>([]);
   const [quotationsCount, setQuotationsCount] = useState<number>(0);
+  const [hasNewQuotation, setHasNewQuotation] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -79,7 +80,11 @@ export default function CustomerDashboardPage() {
 
         if (quotesRes.ok) {
           const json = await quotesRes.json();
-          setQuotationsCount(json.data?.length || 0);
+          const list = json.data || [];
+          setQuotationsCount(list.length);
+          setHasNewQuotation(
+            list.some((q: any) => q.status === 'SENT' || q.status === 'SENT_TO_CLIENT')
+          );
         }
       } catch (e) {
         console.error('Failed to fetch dashboard data', e);
@@ -152,6 +157,17 @@ export default function CustomerDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {hasNewQuotation && (
+        <div className="p-4 bg-brand-gold/10 border border-brand-gold rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs font-semibold text-brand-navy">
+            You have received a new quotation from InfiKnit Apparel.
+          </p>
+          <Link href="/quotations" className="text-xs font-bold text-brand-navy underline hover:text-brand-gold whitespace-nowrap">
+            View My Quotations →
+          </Link>
+        </div>
+      )}
 
       {/* 4 Section 4 Exact Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

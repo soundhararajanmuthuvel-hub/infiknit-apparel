@@ -152,22 +152,11 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Enforce catalogue isolation
-      if (product.catalogueType !== catalogueType) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: `Product belongs to ${product.catalogueType} catalogue, cannot order via ${catalogueType}.`
-          },
-          { status: 400 }
-        );
-      }
-
       productTitle = product.title;
       sku = product.variants[0]?.sku || product.slug;
 
       const pricing = calculateProductCartPricing(
-        product.catalogueType,
+        catalogueType,
         Number(product.basePrice),
         product.priceTiers.map((pt) => ({
           minQuantity: pt.minQuantity,

@@ -216,8 +216,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       visible: isSuperAdmin || hasPermission(perms, 'quotations:view')
     },
     {
-      label: 'Quotations',
-      href: '/admin/quotations',
+      label: 'Proforma Invoices',
+      href: '/admin/proforma-invoices',
       icon: FileText,
       visible: isSuperAdmin || hasPermission(perms, 'quotations:view')
     },
@@ -234,7 +234,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       visible: isSuperAdmin || hasPermission(perms, 'payments:view')
     },
     {
-      label: 'Invoices',
+      label: 'Final Tax Invoices',
       href: '/admin/payments',
       icon: Receipt,
       visible: isSuperAdmin || hasPermission(perms, 'payments:view')
@@ -280,7 +280,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       key: 'SALES',
       label: 'SALES',
       items: navItems.filter((i) =>
-        ['Dashboard', 'Businesses', 'B2B Enquiries', 'B2C Enquiries', 'Custom Designs', 'Quotations'].includes(i.label)
+        ['Dashboard', 'Businesses', 'B2B Enquiries', 'B2C Enquiries', 'Custom Designs', 'Proforma Invoices'].includes(i.label)
       )
     },
     {

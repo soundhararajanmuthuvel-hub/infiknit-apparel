@@ -50,6 +50,13 @@ export async function GET(
   const isProforma = typeParam === 'proforma';
   const disposition = req.nextUrl.searchParams.get('disposition') === 'inline' ? 'inline' : 'attachment';
 
+  const orderSubtotal = invoice.order ? Number(invoice.order.subtotal) : null;
+  const orderTaxTotal = invoice.order ? Number(invoice.order.taxTotal) : null;
+  const hasConsistentOrderTax =
+    orderSubtotal !== null &&
+    orderTaxTotal !== null &&
+    Math.abs(orderSubtotal + orderTaxTotal - grandTotal) < 0.01;
+
   const pdfBuffer = await generateProformaPdf({
     documentType: isProforma ? 'PROFORMA' : 'INVOICE',
     invoiceNumber: invoice.invoiceNumber,
@@ -62,8 +69,8 @@ export async function GET(
     customerGstin: invoice.business?.gstin || null,
     customerAddress: invoice.business?.addressLine1 || null,
     items: items.length > 0 ? items : [{ description: 'Apparel Order', quantity: 1, rate: grandTotal, amount: grandTotal }],
-    subtotal: grandTotal,
-    taxAmount: 0,
+    subtotal: hasConsistentOrderTax ? orderSubtotal! : grandTotal,
+    taxAmount: hasConsistentOrderTax ? orderTaxTotal! : 0,
     grandTotal,
     advancePercentage: invoice.snapshotAdvancePercentage,
     balancePercentage: invoice.snapshotBalancePercentage,
@@ -72,7 +79,10 @@ export async function GET(
     paymentInstructions: invoice.snapshotInstructions
   });
 
-  const filename = isProforma ? `PI-${invoice.invoiceNumber}.pdf` : `${invoice.invoiceNumber}.pdf`;
+  const filename =
+    isProforma && !invoice.invoiceNumber.startsWith('PI-')
+      ? `PI-${invoice.invoiceNumber}.pdf`
+      : `${invoice.invoiceNumber}.pdf`;
   return new NextResponse(new Uint8Array(pdfBuffer), {
     status: 200,
     headers: {

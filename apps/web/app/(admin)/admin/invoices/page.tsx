@@ -26,6 +26,7 @@ export default function AdminInvoicesListPage() {
     setLoading(true);
     try {
       const qs = new URLSearchParams();
+      qs.set('type', 'FINAL_TAX');
       if (statusFilter !== 'ALL') qs.set('status', statusFilter);
       if (search.trim()) qs.set('search', search.trim());
       const res = await fetch(`/api/v1/admin/invoices?${qs.toString()}`);

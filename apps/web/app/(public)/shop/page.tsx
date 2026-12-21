@@ -196,28 +196,11 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               </p>
             </div>
 
-            {/* Segmented Catalogue Type Tabs */}
+            {/* Unified Catalogue Badge */}
             <div className="inline-flex p-1 rounded-lg bg-white border border-[#E5E7EB] shadow-sm self-start">
-              {[
-                { label: 'All Styles', type: 'ALL' },
-                { label: 'Sample (50 pcs)', type: 'SAMPLE' },
-                { label: 'Bulk (500+ MOQ)', type: 'BULK' }
-              ].map((tab) => {
-                const active = (filters.catalogueType || 'ALL') === tab.type;
-                return (
-                  <Link
-                    key={tab.type}
-                    href={buildShopUrl({ ...filters, catalogueType: tab.type as any, page: 1 })}
-                    className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors ${
-                      active
-                        ? 'bg-[#0F4C5C] text-white'
-                        : 'text-[#374151] hover:bg-[#F3F4F6]'
-                    }`}
-                  >
-                    {tab.label}
-                  </Link>
-                );
-              })}
+              <span className="px-4 py-2 rounded-md text-xs font-semibold bg-[#0F4C5C] text-white">
+                All Products
+              </span>
             </div>
           </div>
 

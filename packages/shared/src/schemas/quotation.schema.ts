@@ -26,15 +26,15 @@ export type QuotationCreateInput = z.infer<typeof quotationCreateSchema>;
 
 export const quotationDecisionSchema = z.object({
   quotationId: z.string().uuid('Invalid quotation ID'),
-  decision: z.enum(['ACCEPT', 'REJECT']),
+  decision: z.enum(['ACCEPT', 'REJECT', 'REVISION_REQUESTED']),
   rejectionReason: z.string().max(500).trim().optional()
 }).refine(data => {
-  if (data.decision === 'REJECT') {
+  if (data.decision === 'REJECT' || data.decision === 'REVISION_REQUESTED') {
     return Boolean(data.rejectionReason && data.rejectionReason.length >= 5);
   }
   return true;
 }, {
-  message: 'Rejection reason of at least 5 characters is required when rejecting a quotation',
+  message: 'Reason of at least 5 characters is required when rejecting or requesting a revision',
   path: ['rejectionReason']
 });
 

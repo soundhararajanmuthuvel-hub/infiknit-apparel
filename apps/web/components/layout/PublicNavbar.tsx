@@ -4,12 +4,29 @@ import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X, ArrowRight, ChevronDown, Search, Lock, UserPlus } from 'lucide-react';
+import { Menu, X, ArrowRight, ChevronDown, Search, Lock, UserPlus, LogOut, LayoutDashboard, Package, FileText, Receipt } from 'lucide-react';
+import { isInternalStaff } from '@infiknit/shared';
 import { Button } from '@/components/ui/Button';
+import { CreateAccountModal } from '@/components/auth/CreateAccountModal';
+
+interface NavUser {
+  id: string;
+  fullName: string;
+  email: string;
+  role: string;
+  business?: {
+    verificationStatus?: string;
+  } | null;
+}
 
 export const PublicNavbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [productsDropdownOpen, setProductsDropdownOpen] = useState(false);
+  const [createAccountOpen, setCreateAccountOpen] = useState(false);
+  const [user, setUser] = useState<NavUser | null>(null);
+  const [authLoaded, setAuthLoaded] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileDropdownRef = useRef<HTMLDivElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -18,6 +35,94 @@ export const PublicNavbar: React.FC = () => {
   const isActive = (path: string) => {
     if (path === '/') return pathname === '/';
     return pathname === path || pathname.startsWith(`${path}/`);
+  };
+
+  useEffect(() => {
+    let active = true;
+    async function loadSession() {
+      try {
+        const res = await fetch('/api/v1/auth/me', { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (active && json.success && json.data) {
+            setUser(json.data);
+            setCreateAccountOpen(false);
+          } else if (active) {
+            setUser(null);
+          }
+        } else if (active) {
+          setUser(null);
+        }
+      } catch {
+        if (active) setUser(null);
+      } finally {
+        if (active) setAuthLoaded(true);
+      }
+    }
+    loadSession();
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (profileDropdownRef.current && !profileDropdownRef.current.contains(e.target as Node)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setProfileMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/v1/auth/logout', { method: 'POST' });
+    } finally {
+      setUser(null);
+      setProfileMenuOpen(false);
+      setMobileMenuOpen(false);
+      router.push('/');
+      router.refresh();
+    }
+  };
+
+  const getInitials = (name: string) =>
+    name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((n) => n[0]?.toUpperCase())
+      .join('') || 'U';
+
+  const getRoleLinks = (role: string) => {
+    if (isInternalStaff(role)) {
+      return [
+        { label: 'Admin Dashboard', href: '/admin', icon: LayoutDashboard },
+        { label: 'Orders', href: '/admin/orders', icon: Package },
+        { label: 'Invoices', href: '/admin/invoices', icon: Receipt }
+      ];
+    }
+    if (role === 'RESELLER') {
+      return [
+        { label: 'Reseller Portal', href: '/reseller', icon: LayoutDashboard },
+        { label: 'Reseller Catalog', href: '/reseller/catalog', icon: Package }
+      ];
+    }
+    return [
+      { label: 'My Dashboard', href: '/dashboard', icon: LayoutDashboard },
+      { label: 'Create Enquiry', href: '/custom-design', icon: FileText },
+      { label: 'My Orders', href: '/orders', icon: Package },
+      { label: 'My Quotations', href: '/quotations', icon: FileText },
+      { label: 'My Invoices', href: '/invoices', icon: Receipt }
+    ];
   };
 
   // Close dropdown on outside click
@@ -211,28 +316,87 @@ export const PublicNavbar: React.FC = () => {
             </Link>
           </nav>
 
-          {/* 4. Client Login & 5. Business Registration */}
+          {/* 4. Client Login & 5. Business Registration OR Authenticated Profile Dropdown */}
           <div className="hidden sm:flex items-center gap-2.5 shrink-0">
-            <Link href="/login" className="focus:outline-none focus:ring-2 focus:ring-brand-gold rounded-xs">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-brand-canvas hover:text-brand-gold hover:bg-[#19273C] border border-[#2B3B52] text-xs"
-                leftIcon={<Lock className="w-3.5 h-3.5 text-brand-gold" />}
-              >
-                Client Login
-              </Button>
-            </Link>
-            <Link href="/register" className="focus:outline-none focus:ring-2 focus:ring-brand-gold rounded-xs">
-              <Button
-                variant="secondary"
-                size="sm"
-                className="text-brand-navy font-bold text-xs bg-brand-gold hover:bg-[#B0883E] shadow-sm"
-                leftIcon={<UserPlus className="w-3.5 h-3.5" />}
-              >
-                Register Business
-              </Button>
-            </Link>
+            {authLoaded && user ? (
+              <div className="relative" ref={profileDropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+                  aria-expanded={profileMenuOpen}
+                  aria-haspopup="menu"
+                  className="flex items-center gap-2 px-2.5 py-1.5 rounded-sm bg-[#19273C] border border-[#2B3B52] hover:border-brand-gold text-brand-canvas transition-colors"
+                >
+                  <span className="w-6 h-6 rounded-full bg-brand-gold text-brand-navy text-[11px] font-bold flex items-center justify-center">
+                    {getInitials(user.fullName)}
+                  </span>
+                  <span className="text-xs font-semibold max-w-[130px] truncate">
+                    {user.fullName}
+                  </span>
+                  <ChevronDown className="w-3.5 h-3.5 text-brand-gold" />
+                </button>
+
+                {profileMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-2 w-56 bg-white border border-brand-border rounded-sm shadow-xl py-1.5 z-50 text-brand-navy"
+                  >
+                    <div className="px-3.5 py-2 border-b border-brand-border">
+                      <p className="text-xs font-bold truncate">{user.fullName}</p>
+                      <p className="text-[11px] text-brand-slate truncate">{user.email}</p>
+                    </div>
+                    {getRoleLinks(user.role).map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          role="menuitem"
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium hover:bg-brand-surface transition-colors"
+                        >
+                          <Icon className="w-3.5 h-3.5 text-brand-gold" />
+                          {item.label}
+                        </Link>
+                      );
+                    })}
+                    <div className="border-t border-brand-border mt-1 pt-1">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        Logout
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <Link href="/login" className="focus:outline-none focus:ring-2 focus:ring-brand-gold rounded-xs">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-brand-canvas hover:text-brand-gold hover:bg-[#19273C] border border-[#2B3B52] text-xs"
+                    leftIcon={<Lock className="w-3.5 h-3.5 text-brand-gold" />}
+                  >
+                    Client Login
+                  </Button>
+                </Link>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setCreateAccountOpen(true)}
+                  className="text-brand-navy font-bold text-xs bg-brand-gold hover:bg-[#B0883E] shadow-sm"
+                  leftIcon={<UserPlus className="w-3.5 h-3.5" />}
+                >
+                  Register Business
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -356,24 +520,61 @@ export const PublicNavbar: React.FC = () => {
           </nav>
 
           {/* Auth Actions in Mobile */}
-          <div className="pt-2 border-t border-[#1E2C3F] grid grid-cols-2 gap-3">
-            <Link
-              href="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full text-center py-2 text-xs font-semibold text-brand-canvas bg-[#19273C] border border-[#2B3B52] rounded-xs hover:text-brand-gold"
-            >
-              Client Login
-            </Link>
-            <Link
-              href="/register"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full text-center py-2 text-xs font-bold text-brand-navy bg-brand-gold rounded-xs hover:bg-[#B0883E]"
-            >
-              Register Business
-            </Link>
-          </div>
+          {authLoaded && user ? (
+            <div className="pt-2 border-t border-[#1E2C3F] space-y-2">
+              <div className="px-2 py-1.5 flex items-center gap-2.5 text-brand-canvas">
+                <span className="w-7 h-7 rounded-full bg-brand-gold text-brand-navy text-xs font-bold flex items-center justify-center">
+                  {getInitials(user.fullName)}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold truncate">{user.fullName}</p>
+                  <p className="text-[11px] text-gray-400 truncate">{user.email}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {getRoleLinks(user.role).map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-center py-2 px-2 text-xs font-semibold text-brand-canvas bg-[#19273C] border border-[#2B3B52] rounded-xs hover:text-brand-gold"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full py-2 text-xs font-bold text-red-400 bg-[#19273C] border border-red-900/40 rounded-xs hover:bg-red-950/30"
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <div className="pt-2 border-t border-[#1E2C3F] grid grid-cols-2 gap-3">
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full text-center py-2 text-xs font-semibold text-brand-canvas bg-[#19273C] border border-[#2B3B52] rounded-xs hover:text-brand-gold"
+              >
+                Client Login
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setCreateAccountOpen(true);
+                }}
+                className="w-full text-center py-2 text-xs font-bold text-brand-navy bg-brand-gold rounded-xs hover:bg-[#B0883E]"
+              >
+                Register Business
+              </button>
+            </div>
+          )}
         </div>
       )}
+      <CreateAccountModal isOpen={createAccountOpen} onClose={() => setCreateAccountOpen(false)} />
     </header>
   );
 };

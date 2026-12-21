@@ -103,8 +103,8 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
     { label: 'Payments', href: '/invoices', icon: CreditCard },
     { label: 'Invoices', href: '/invoices', icon: Receipt },
     { label: 'Tracking', href: '/orders', icon: Truck },
-    { label: 'Business Profile', href: '/dashboard', icon: Building2 },
-    { label: 'Settings', href: '/dashboard', icon: Settings }
+    { label: 'Business Profile', href: '/business-profile', icon: Building2 },
+    { label: 'Settings', href: '/settings', icon: Settings }
   ];
 
   return (

@@ -9,16 +9,33 @@ import { Button } from '@/components/ui/Button';
 interface InvoiceDetail {
   id: string;
   invoiceNumber: string;
-  totalAmount: string;
+  invoiceType?: string;
+  totalAmount: string | number;
+  advanceAmount?: string | number;
+  balanceAmount?: string | number;
+  advancePaid?: string | number;
+  balancePaid?: string | number;
   status: string;
   issuedAt: string;
+  snapshotPayeeName?: string;
+  snapshotUpiId?: string;
+  snapshotInstructions?: string;
   business?: {
     companyName: string;
     gstin?: string | null;
+    addressLine1?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
     user?: { email: string; fullName: string };
+    users?: Array<{ email: string; fullName: string }>;
   };
   order?: {
     orderNumber: string;
+    catalogueType?: string;
+    totalQuantity?: number;
+    subtotal?: string | number;
+    taxTotal?: string | number;
     items?: Array<{ id: string; productTitleSnapshot: string; quantity: number; unitPriceSnapshot: string; totalPriceSnapshot: string }>;
   };
 }
@@ -89,7 +106,13 @@ export default function AdminProformaInvoicePage() {
     );
   }
 
-  const recipientEmail = invoice.business?.user?.email || 'Not available';
+  const primaryUser = invoice.business?.user || invoice.business?.users?.[0];
+  const recipientEmail = primaryUser?.email || 'Not available';
+  const totalAmount = Number(invoice.totalAmount || 0);
+  const advanceAmount = Number(invoice.advanceAmount || 0);
+  const balanceAmount = Number(invoice.balanceAmount || 0);
+  const subtotal = Number(invoice.order?.subtotal ?? totalAmount);
+  const taxTotal = Number(invoice.order?.taxTotal ?? 0);
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6">
@@ -130,6 +153,33 @@ export default function AdminProformaInvoicePage() {
         <div className={`p-4 rounded-lg border flex items-start gap-3 text-sm ${feedback.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'}`}>
           {feedback.type === 'success' ? <CheckCircle2 className="w-5 h-5 shrink-0" /> : <AlertCircle className="w-5 h-5 shrink-0" />}
           <span>{feedback.message}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white border rounded-xl p-6 text-sm">
+        <div className="space-y-2">
+          <h2 className="font-semibold text-[#101F30] text-base">Customer & Order Details</h2>
+          <p><span className="text-gray-500">Business:</span> <span className="font-medium">{invoice.business?.companyName || 'Not available'}</span></p>
+          <p><span className="text-gray-500">GSTIN:</span> {invoice.business?.gstin || 'Not provided'}</p>
+          <p><span className="text-gray-500">Order #:</span> <span className="font-medium">{invoice.order?.orderNumber || 'Not linked'}</span></p>
+          <p><span className="text-gray-500">Order Type / Qty:</span> {invoice.order?.catalogueType || '-'} · {invoice.order?.totalQuantity ?? '-'} pcs</p>
+          <p><span className="text-gray-500">Status:</span> <span className="font-medium">{invoice.status}</span></p>
+        </div>
+        <div className="space-y-2">
+          <h2 className="font-semibold text-[#101F30] text-base">Financial Summary</h2>
+          <div className="flex justify-between"><span className="text-gray-500">Subtotal:</span><span>INR {subtotal.toFixed(2)}</span></div>
+          <div className="flex justify-between"><span className="text-gray-500">Tax / GST:</span><span>INR {taxTotal.toFixed(2)}</span></div>
+          <div className="flex justify-between font-semibold text-[#101F30] border-t pt-2"><span>Grand Total:</span><span>INR {totalAmount.toFixed(2)}</span></div>
+          <div className="flex justify-between"><span className="text-gray-500">Advance (50%):</span><span>INR {advanceAmount.toFixed(2)}</span></div>
+          <div className="flex justify-between"><span className="text-gray-500">Balance (50%):</span><span>INR {balanceAmount.toFixed(2)}</span></div>
+        </div>
+      </div>
+
+      {invoice.snapshotInstructions && (
+        <div className="bg-slate-50 border rounded-xl p-4 text-sm space-y-1">
+          <p className="font-semibold text-[#101F30]">Payment Instructions</p>
+          <p className="text-gray-700">Payee: {invoice.snapshotPayeeName || 'InfiKnit Apparel'} · UPI: {invoice.snapshotUpiId || 'Not configured'}</p>
+          <p className="text-gray-600">{invoice.snapshotInstructions}</p>
         </div>
       )}
     </div>

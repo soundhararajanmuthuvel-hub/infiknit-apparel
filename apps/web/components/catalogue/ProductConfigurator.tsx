@@ -52,7 +52,10 @@ interface ProductConfiguratorProps {
 
 export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ product }) => {
   const router = useRouter();
-  const isSample = product.catalogueType === 'SAMPLE';
+  const [orderType, setOrderType] = useState<'SAMPLE' | 'BULK'>(
+    product.catalogueType === 'SAMPLE' ? 'SAMPLE' : 'BULK'
+  );
+  const isSample = orderType === 'SAMPLE';
   const targetQuantity = isSample ? 50 : 500;
 
   // Authentication & Business approval state
@@ -132,7 +135,7 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
   });
 
   const pricing = calculateProductCartPricing(
-    product.catalogueType,
+    orderType,
     Number(product.basePrice),
     product.priceTiers.map((t) => ({
       minQuantity: t.minQuantity,
@@ -162,7 +165,7 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          catalogueType: product.catalogueType,
+          catalogueType: orderType,
           productId: product.id,
           items,
           shippingAddressLine1,
@@ -192,13 +195,62 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
 
   return (
     <div className="space-y-8 bg-brand-surface border border-brand-border p-6 sm:p-8 rounded-sm shadow-xs">
+      {/* Order Type Selector (Unified Catalog) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => setOrderType('SAMPLE')}
+          className={`p-3.5 text-left rounded-sm border transition-all ${
+            orderType === 'SAMPLE'
+              ? 'border-brand-gold bg-brand-gold/10 ring-1 ring-brand-gold'
+              : 'border-brand-border bg-white hover:border-brand-navy/30'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-navy">
+              Sample Order
+            </span>
+            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-brand-navy/5 text-brand-navy font-semibold">
+              50 Pcs Exact
+            </span>
+          </div>
+          <p className="text-[11px] text-brand-slate mt-1">
+            Quality evaluation &amp; fit testing. Strictly 50 pieces total.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setOrderType('BULK')}
+          className={`p-3.5 text-left rounded-sm border transition-all ${
+            orderType === 'BULK'
+              ? 'border-brand-gold bg-brand-gold/10 ring-1 ring-brand-gold'
+              : 'border-brand-border bg-white hover:border-brand-navy/30'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-navy">
+              Bulk Production
+            </span>
+            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-brand-navy/5 text-brand-navy font-semibold">
+              500+ MOQ
+            </span>
+          </div>
+          <p className="text-[11px] text-brand-slate mt-1">
+            Full-scale manufacturing with volume tier pricing.
+          </p>
+        </button>
+      </div>
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-brand-border gap-4">
         <div>
           <h3 className="text-lg font-semibold text-brand-navy">
             Configure {isSample ? 'Sample Order (50 Pcs Exact)' : 'Bulk Production (500+ MOQ)'}
           </h3>
           <p className="text-xs text-brand-slate mt-0.5">
-            Enter required quantities per size and colorway below.
+            {isSample
+              ? 'Total quantity must equal exactly 50 pieces.'
+              : 'Minimum total quantity is 500 pieces.'}
           </p>
         </div>
 

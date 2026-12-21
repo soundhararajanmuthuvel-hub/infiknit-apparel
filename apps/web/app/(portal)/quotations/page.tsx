@@ -56,6 +56,10 @@ export default function CustomerQuotationsPage() {
   // Modals state
   const [detailQuotation, setDetailQuotation] = useState<Quotation | null>(null);
   const [acceptingQuote, setAcceptingQuote] = useState<Quotation | null>(null);
+  const [revisingQuote, setRevisingQuote] = useState<Quotation | null>(null);
+  const [requestedQty, setRequestedQty] = useState<number>(500);
+  const [revisionNote, setRevisionNote] = useState('');
+  const [revisionError, setRevisionError] = useState('');
   const [rejectingQuote, setRejectingQuote] = useState<Quotation | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
   const [rejectionError, setRejectionError] = useState('');
@@ -442,6 +446,18 @@ export default function CustomerQuotationsPage() {
                     Decline Quotation
                   </Button>
                   <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setRevisingQuote(detailQuotation);
+                      setRequestedQty(Number((detailQuotation as any).quotedQuantity ?? (detailQuotation as any).designSubmission?.totalQuantity ?? 500));
+                      setRevisionNote('');
+                      setRevisionError('');
+                    }}
+                  >
+                    Request Quantity Changes
+                  </Button>
+                  <Button
                     variant="primary"
                     size="sm"
                     onClick={() => setAcceptingQuote(detailQuotation)}
@@ -454,6 +470,104 @@ export default function CustomerQuotationsPage() {
             <div className="flex justify-end pt-2">
               <Button variant="outline" size="sm" onClick={() => setDetailQuotation(null)}>
                 Close
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Modal: Request Quantity Changes */}
+      {revisingQuote && (
+        <Modal
+          isOpen={!!revisingQuote}
+          onClose={() => setRevisingQuote(null)}
+          title="Request Quantity Changes"
+        >
+          <div className="space-y-4">
+            <div className="p-3 bg-brand-surface border border-brand-border rounded-sm text-xs space-y-1">
+              <p><span className="text-brand-slate">Quotation:</span> <strong>{revisingQuote.quotationNumber}</strong></p>
+              <p><span className="text-brand-slate">Current Quantity:</span> <strong>{Number((revisingQuote as any).quotedQuantity ?? (revisingQuote as any).designSubmission?.totalQuantity ?? 0)} pcs</strong></p>
+              <p><span className="text-brand-slate">Existing Unit Price:</span> <strong>{formatINR(Number((revisingQuote as any).quotedUnitPrice ?? 0))}</strong> (locked)</p>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-brand-navy mb-1">
+                Requested New Quantity *
+              </label>
+              <input
+                type="number"
+                min={50}
+                value={requestedQty}
+                onChange={(e) => setRequestedQty(parseInt(e.target.value, 10) || 0)}
+                className="w-full px-3 py-2 text-xs border border-brand-border rounded-sm focus:outline-none focus:ring-2 focus:ring-brand-gold"
+              />
+              <p className="text-[11px] text-brand-slate mt-1">
+                Provisional Estimate: <strong>{formatINR(requestedQty * Number((revisingQuote as any).quotedUnitPrice ?? 0))}</strong> (subject to admin approval &amp; applicable taxes)
+              </p>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-brand-navy mb-1">
+                Size Breakdown / Notes
+              </label>
+              <textarea
+                rows={2}
+                value={revisionNote}
+                onChange={(e) => setRevisionNote(e.target.value)}
+                placeholder="Specify size-wise breakdown or notes..."
+                className="w-full px-3 py-2 text-xs border border-brand-border rounded-sm focus:outline-none focus:ring-2 focus:ring-brand-gold"
+              />
+            </div>
+            {revisionError && (
+              <p className="text-xs text-red-600">{revisionError}</p>
+            )}
+            <div className="flex justify-end gap-3 pt-2">
+              <Button variant="outline" size="sm" onClick={() => setRevisingQuote(null)}>
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={submitting}
+                onClick={async () => {
+                  const currentQty = Number((revisingQuote as any).quotedQuantity ?? (revisingQuote as any).designSubmission?.totalQuantity ?? 0);
+                  const isSample = currentQty === 50 && requestedQty === 50;
+                  if (requestedQty !== 50 && requestedQty < 500) {
+                    setRevisionError('Quantity must be exactly 50 (Sample) or at least 500 (Bulk MOQ).');
+                    return;
+                  }
+                  if (isSample && !revisionNote.trim()) {
+                    setRevisionError('Please provide size breakdown notes for your revision request.');
+                    return;
+                  }
+                  setSubmitting(true);
+                  setRevisionError('');
+                  try {
+                    const res = await fetch(`/api/v1/quotations/${revisingQuote.id}/decision`, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        decision: 'REVISION_REQUESTED',
+                        rejectionReason: `Quantity Revision Request: Requested ${requestedQty} pcs. ${revisionNote}`.trim()
+                      })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                      setAlert({
+                        type: 'success',
+                        message: `Quantity revision request for ${revisingQuote.quotationNumber} (${requestedQty} pcs) submitted to admin.`
+                      });
+                      setRevisingQuote(null);
+                      setDetailQuotation(null);
+                    } else {
+                      setRevisionError(data.error || 'Failed to submit quantity revision.');
+                    }
+                  } catch {
+                    setRevisionError('Network error submitting quantity revision.');
+                  } finally {
+                    setSubmitting(false);
+                  }
+                }}
+              >
+                {submitting ? 'Submitting...' : 'Submit Quantity Request'}
               </Button>
             </div>
           </div>
