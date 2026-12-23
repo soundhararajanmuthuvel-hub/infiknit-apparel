@@ -297,6 +297,7 @@ export default function AdminCataloguePage() {
     setFormImages([]);
     setFormSizes(['S', 'M', 'L', 'XL', '2XL']);
     setFormColours(STANDARD_COLOURS.slice(0, 4));
+    setPricingMatrixRows([]);
     setFormError('');
     setIsCreateOpen(true);
   }
@@ -310,6 +311,17 @@ export default function AdminCataloguePage() {
       const data = await res.json();
       const p: Product = data.success && data.data ? data.data : product;
       setEditingVariants(p.variants || []);
+      setPricingMatrixRows(
+        (p.priceTiers || []).map((t) => ({
+          id: t.id,
+          orderType: t.minQuantity === 50 && t.maxQuantity === 50 ? 'SAMPLE' : 'BULK',
+          minQuantity: t.minQuantity,
+          maxQuantity: t.maxQuantity ?? null,
+          size: 'S-XL',
+          unitPrice: Number(t.unitPrice),
+          enabled: true
+        }))
+      );
       setFormCatalogueType(p.catalogueType);
       setFormTitle(p.title);
       setFormSlug(p.slug);
@@ -388,14 +400,21 @@ export default function AdminCataloguePage() {
     }
 
     // Default tiers for BULK products
-    const tiers = formCatalogueType === 'BULK'
-      ? [
-          { minQuantity: 500, maxQuantity: 999, unitPrice: basePriceNum },
-          { minQuantity: 1000, maxQuantity: 2499, unitPrice: Math.round(basePriceNum * 0.92) },
-          { minQuantity: 2500, maxQuantity: 4999, unitPrice: Math.round(basePriceNum * 0.85) },
-          { minQuantity: 5000, maxQuantity: null, unitPrice: Math.round(basePriceNum * 0.78) }
-        ]
-      : [];
+    const enabledMatrixTiers = pricingMatrixRows.filter((r) => r.enabled);
+    const tiers = enabledMatrixTiers.length > 0
+      ? enabledMatrixTiers.map((r) => ({
+          minQuantity: r.minQuantity,
+          maxQuantity: r.maxQuantity,
+          unitPrice: r.unitPrice
+        }))
+      : formCatalogueType === 'BULK'
+        ? [
+            { minQuantity: 500, maxQuantity: 999, unitPrice: basePriceNum },
+            { minQuantity: 1000, maxQuantity: 2499, unitPrice: Math.round(basePriceNum * 0.92) },
+            { minQuantity: 2500, maxQuantity: 4999, unitPrice: Math.round(basePriceNum * 0.85) },
+            { minQuantity: 5000, maxQuantity: null, unitPrice: Math.round(basePriceNum * 0.78) }
+          ]
+        : [];
 
     const payload = {
       catalogueType: formCatalogueType,
