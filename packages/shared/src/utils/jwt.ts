@@ -6,10 +6,11 @@ export interface RefreshTokenPayload {
   tokenId: string;
 }
 
-const DEFAULT_JWT_SECRET = 'infiknit-b2b-apparel-super-secure-jwt-secret-2026';
-
 function getSecretKey(secret?: string): Uint8Array {
-  const secretString = secret || process.env.JWT_SECRET || DEFAULT_JWT_SECRET;
+  const secretString = secret || process.env.JWT_SECRET;
+  if (!secretString) {
+    throw new Error('JWT_SECRET is not set; refusing to sign or verify tokens.');
+  }
   return new TextEncoder().encode(secretString);
 }
 
@@ -36,8 +37,8 @@ export async function verifyAccessToken(
   token: string,
   secret?: string
 ): Promise<UserSession | null> {
+  const key = getSecretKey(secret);
   try {
-    const key = getSecretKey(secret);
     const { payload } = await jwtVerify(token, key, {
       algorithms: ['HS256']
     });
@@ -70,8 +71,8 @@ export async function verifyRefreshToken(
   token: string,
   secret?: string
 ): Promise<RefreshTokenPayload | null> {
+  const key = getSecretKey(secret);
   try {
-    const key = getSecretKey(secret);
     const { payload } = await jwtVerify(token, key, {
       algorithms: ['HS256']
     });
