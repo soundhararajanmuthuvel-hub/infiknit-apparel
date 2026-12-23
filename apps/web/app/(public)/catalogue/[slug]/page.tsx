@@ -56,15 +56,15 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
     : '/catalog/stitch_asset_7.jpg';
 
   const displayImages = product.images.length > 0
-    ? product.images.map((img) => ({
+    ? product.images.map((img: { url: string; altText: string | null; isPrimary: boolean }) => ({
         url: img.url,
         altText: img.altText,
         isPrimary: img.isPrimary
       }))
     : [{ url: defaultImage, altText: product.title, isPrimary: true }];
 
-  const availableSizes = Array.from(new Set(product.variants.map((v) => v.size)));
-  const availableColors = Array.from(new Set(product.variants.map((v) => v.colorName)));
+  const availableSizes = Array.from(new Set(product.variants.map((v: { size: string }) => v.size)));
+  const availableColors = Array.from(new Set(product.variants.map((v: { colorName: string }) => v.colorName)));
 
   const productCode = product.slug.slice(0, 12).toUpperCase();
 
