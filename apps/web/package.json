@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3001",
-    "build": "next build && node scripts/copy-standalone-assets.js",
+    "build": "npx prisma generate --schema=../../packages/database/prisma/schema.prisma && next build && node scripts/copy-standalone-assets.js",
     "start": "node .next/standalone/apps/web/server.js",
     "lint": "next lint",
     "typecheck": "tsc --noEmit"
