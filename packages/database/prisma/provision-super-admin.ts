@@ -182,7 +182,7 @@ async function main() {
       });
 
       return user;
-    });
+    }, { maxWait: 10000, timeout: 30000 });
 
     console.log(`Super Admin provisioned successfully: ${created.email} (ID: ${created.id})`);
   } finally {
