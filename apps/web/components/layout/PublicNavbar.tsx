@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X, ArrowRight, ChevronDown, Search, Lock, UserPlus, LogOut, LayoutDashboard, Package, FileText, Receipt } from 'lucide-react';
+import { Menu, X, ArrowRight, ChevronDown, Search, Lock, UserPlus, LogOut, LayoutDashboard, Package, FileText, Receipt, ShoppingCart } from 'lucide-react';
 import { isInternalStaff } from '@infiknit/shared';
 import { Button } from '@/components/ui/Button';
 import { CreateAccountModal } from '@/components/auth/CreateAccountModal';
@@ -23,6 +23,26 @@ export const PublicNavbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [productsDropdownOpen, setProductsDropdownOpen] = useState(false);
   const [createAccountOpen, setCreateAccountOpen] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
+
+  useEffect(() => {
+    const syncCart = () => {
+      try {
+        const raw = localStorage.getItem('infiknit_b2b_cart');
+        const parsed = raw ? JSON.parse(raw) : [];
+        setCartCount(Array.isArray(parsed) ? parsed.length : 0);
+      } catch {
+        setCartCount(0);
+      }
+    };
+    syncCart();
+    window.addEventListener('storage', syncCart);
+    window.addEventListener('infiknit-cart-updated', syncCart);
+    return () => {
+      window.removeEventListener('storage', syncCart);
+      window.removeEventListener('infiknit-cart-updated', syncCart);
+    };
+  }, []);
   const [user, setUser] = useState<NavUser | null>(null);
   const [authLoaded, setAuthLoaded] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -318,6 +338,18 @@ export const PublicNavbar: React.FC = () => {
 
           {/* 4. Client Login & 5. Business Registration OR Authenticated Profile Dropdown */}
           <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+            <Link
+              href="/cart"
+              aria-label="B2B Order Cart"
+              className="relative flex items-center justify-center p-2 rounded-sm text-brand-canvas hover:text-brand-gold transition-colors"
+            >
+              <ShoppingCart className="w-5 h-5" />
+              {cartCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C5A04A] text-[#101D2B] text-[10px] font-bold flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
             {authLoaded && user ? (
               <div className="relative" ref={profileDropdownRef}>
                 <button

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { ProductPricingMatrix, PricingMatrixRow } from '@/components/admin/ProductPricingMatrix';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
@@ -85,6 +86,7 @@ export default function AdminCataloguePage() {
   // Modals state
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
+  const [pricingMatrixRows, setPricingMatrixRows] = useState<PricingMatrixRow[]>([]);
   const [editModalTab, setEditModalTab] = useState<'details' | 'inventory'>('details');
   const [editingVariants, setEditingVariants] = useState<any[]>([]);
   const [previewImageProduct, setPreviewImageProduct] = useState<Product | null>(null);
@@ -1018,6 +1020,8 @@ export default function AdminCataloguePage() {
                 <Button type="button" variant="outline" size="sm" onClick={addCustomColour}>Add</Button>
               </div>
             </div>
+
+            <ProductPricingMatrix rows={pricingMatrixRows} onChange={setPricingMatrixRows} />
 
             {/* Default Variants Notice */}
             <div className="p-3 bg-canvas border border-brand-border rounded">

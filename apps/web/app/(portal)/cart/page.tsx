@@ -36,6 +36,7 @@ export default function B2BCartPage() {
   const saveItems = (next: B2BCartItem[]) => {
     setItems(next);
     localStorage.setItem(CART_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event('infiknit-cart-updated'));
   };
 
   const updateQty = (idx: number, qty: number) => {
@@ -81,6 +82,7 @@ export default function B2BCartPage() {
         return;
       }
       localStorage.removeItem(CART_KEY);
+      window.dispatchEvent(new Event('infiknit-cart-updated'));
       const invoiceId = json.proformaInvoice?.id || json.data?.invoices?.[0]?.id;
       if (invoiceId) {
         router.push(`/invoices/${invoiceId}`);
