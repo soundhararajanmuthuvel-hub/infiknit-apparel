@@ -116,10 +116,18 @@ export async function PATCH(
 
       if (Array.isArray(body.tiers)) {
         for (const t of body.tiers) {
+          const orderType = t.orderType === 'SAMPLE' ? 'SAMPLE' : 'BULK';
+          const size = String(t.size || 'S-XL').trim();
           const minQ = Number(t.minQuantity);
           const maxQ = t.maxQuantity === null || t.maxQuantity === undefined || t.maxQuantity === '' ? null : Number(t.maxQuantity);
           const price = Number(t.unitPrice);
-          if (!Number.isInteger(minQ) || minQ <= 0 || !Number.isFinite(price) || price <= 0 || (maxQ !== null && (!Number.isInteger(maxQ) || maxQ < minQ))) {
+          if (!size || !Number.isInteger(minQ) || minQ <= 0 || !Number.isFinite(price) || price <= 0 || (maxQ !== null && (!Number.isInteger(maxQ) || maxQ < minQ))) {
+            throw new Error('INVALID_TIER_RANGE');
+          }
+          if (orderType === 'SAMPLE' && (minQ !== 50 || maxQ !== 50)) {
+            throw new Error('INVALID_TIER_RANGE');
+          }
+          if (orderType === 'BULK' && minQ < 500) {
             throw new Error('INVALID_TIER_RANGE');
           }
         }
@@ -128,6 +136,8 @@ export async function PATCH(
           await tx.quantityPriceTier.createMany({
             data: body.tiers.map((t: any) => ({
               productId: params.id,
+              orderType: t.orderType === 'SAMPLE' ? 'SAMPLE' : 'BULK',
+              size: String(t.size || 'S-XL').trim(),
               minQuantity: Number(t.minQuantity),
               maxQuantity: t.maxQuantity === null || t.maxQuantity === undefined || t.maxQuantity === '' ? null : Number(t.maxQuantity),
               unitPrice: Number(t.unitPrice)
@@ -170,6 +180,12 @@ export async function PATCH(
       data: updated
     });
   } catch (error) {
+    if (error instanceof Error && error.message === 'INVALID_TIER_RANGE') {
+      return NextResponse.json(
+        { success: false, error: 'Invalid pricing tier configuration. SAMPLE requires exactly 50 pcs; BULK requires at least 500 pcs.' },
+        { status: 400 }
+      );
+    }
     console.error('Error updating product:', error);
     return NextResponse.json(
       { success: false, error: 'Failed to update product.' },

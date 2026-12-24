@@ -37,6 +37,8 @@ interface Variant {
 
 interface PriceTier {
   id: string;
+  orderType?: string;
+  size?: string;
   minQuantity: number;
   maxQuantity?: number | null;
   unitPrice: number;
@@ -314,10 +316,10 @@ export default function AdminCataloguePage() {
       setPricingMatrixRows(
         (p.priceTiers || []).map((t) => ({
           id: t.id,
-          orderType: t.minQuantity === 50 && t.maxQuantity === 50 ? 'SAMPLE' : 'BULK',
+          orderType: t.orderType === 'SAMPLE' ? 'SAMPLE' : (t.minQuantity === 50 ? 'SAMPLE' : 'BULK'),
           minQuantity: t.minQuantity,
           maxQuantity: t.maxQuantity ?? null,
-          size: 'S-XL',
+          size: t.size || 'S-XL',
           unitPrice: Number(t.unitPrice),
           enabled: true
         }))
@@ -1084,7 +1086,9 @@ export default function AdminCataloguePage() {
                 Cancel
               </Button>
               <Button type="submit" variant="primary" size="sm" disabled={submitting}>
-                {submitting ? 'Creating...' : 'Create Product'}
+                {submitting
+                  ? (editingProductId ? 'Updating...' : 'Creating...')
+                  : (editingProductId ? 'Update Product' : 'Create Product')}
               </Button>
             </div>
           </form>

@@ -138,11 +138,24 @@ export async function POST(req: NextRequest) {
             }))
           },
           priceTiers: {
-            create: data.tiers.map((t) => ({
-              minQuantity: t.minQuantity,
-              maxQuantity: t.maxQuantity || null,
-              unitPrice: t.unitPrice
-            }))
+            create: data.tiers.map((t: any) => {
+              const orderType = t.orderType === 'SAMPLE' ? 'SAMPLE' : 'BULK';
+              const minQ = Number(t.minQuantity);
+              const maxQ = t.maxQuantity === null || t.maxQuantity === undefined || t.maxQuantity === '' ? null : Number(t.maxQuantity);
+              if (orderType === 'SAMPLE' && (minQ !== 50 || maxQ !== 50)) {
+                throw new Error('INVALID_TIER_RANGE');
+              }
+              if (orderType === 'BULK' && minQ < 500) {
+                throw new Error('INVALID_TIER_RANGE');
+              }
+              return {
+                orderType,
+                size: String(t.size || 'S-XL').trim(),
+                minQuantity: minQ,
+                maxQuantity: maxQ,
+                unitPrice: t.unitPrice
+              };
+            })
           },
           images: {
             create: data.images.map((img, idx) => ({

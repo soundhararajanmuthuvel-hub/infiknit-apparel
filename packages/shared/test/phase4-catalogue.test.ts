@@ -312,6 +312,96 @@ describe('Phase 4: Product Catalogues & Strict Quantity Enforcement', () => {
       const duplicateJson = await duplicateRes.json();
       expect(duplicateJson.success).toBe(false);
       expect(duplicateJson.error).toContain('already exists');
+
+      const productId = json.data.id;
+
+      // 1. PATCH with size-specific and SAMPLE/BULK tiers
+      const patchTiersRes = await fetch(`http://localhost:3001/api/v1/admin/products/${productId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: adminAuthCookie
+        },
+        body: JSON.stringify({
+          tiers: [
+            { orderType: 'SAMPLE', size: 'S-XL', minQuantity: 50, maxQuantity: 50, unitPrice: 175 },
+            { orderType: 'BULK', size: 'XXL', minQuantity: 500, maxQuantity: 999, unitPrice: 175 },
+            { orderType: 'BULK', size: '3XL', minQuantity: 500, maxQuantity: 999, unitPrice: 190 }
+          ]
+        })
+      });
+      expect(patchTiersRes.status).toBe(200);
+      const patchTiersJson = await patchTiersRes.json();
+      expect(patchTiersJson.data.priceTiers).toHaveLength(3);
+      expect(patchTiersJson.data.priceTiers.some((t: any) => t.size === 'XXL' && t.orderType === 'BULK')).toBe(true);
+      expect(patchTiersJson.data.priceTiers.some((t: any) => t.size === 'S-XL' && t.orderType === 'SAMPLE')).toBe(true);
+
+      // 2. PATCH omitting tiers preserves existing tiers
+      const patchOmitRes = await fetch(`http://localhost:3001/api/v1/admin/products/${productId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: adminAuthCookie
+        },
+        body: JSON.stringify({
+          title: 'Updated Title Preserving Tiers'
+        })
+      });
+      expect(patchOmitRes.status).toBe(200);
+      const patchOmitJson = await patchOmitRes.json();
+      expect(patchOmitJson.data.priceTiers).toHaveLength(3);
+
+      // 3. PATCH with invalid SAMPLE quantity (49, 51, or null maxQuantity) or BULK (499) is rejected and rolls back
+      for (const badSample of [
+        { orderType: 'SAMPLE', size: 'S-XL', minQuantity: 49, maxQuantity: 49, unitPrice: 175 },
+        { orderType: 'SAMPLE', size: 'S-XL', minQuantity: 51, maxQuantity: 51, unitPrice: 175 },
+        { orderType: 'SAMPLE', size: 'S-XL', minQuantity: 50, maxQuantity: null, unitPrice: 175 }
+      ]) {
+        const resBadSample = await fetch(`http://localhost:3001/api/v1/admin/products/${productId}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Cookie: adminAuthCookie
+          },
+          body: JSON.stringify({ tiers: [badSample] })
+        });
+        expect(resBadSample.status).toBe(400);
+      }
+
+      const patchInvalidBulk = await fetch(`http://localhost:3001/api/v1/admin/products/${productId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: adminAuthCookie
+        },
+        body: JSON.stringify({
+          tiers: [{ orderType: 'BULK', size: 'S-XL', minQuantity: 499, maxQuantity: 999, unitPrice: 160 }]
+        })
+      });
+      expect(patchInvalidBulk.status).toBe(400);
+
+      // Verify rollback: existing 3 tiers are still intact
+      const getAfterInvalid = await fetch(`http://localhost:3001/api/v1/admin/products/${productId}`, {
+        headers: { Cookie: adminAuthCookie }
+      });
+      expect(getAfterInvalid.status).toBe(200);
+      const getAfterInvalidJson = await getAfterInvalid.json();
+      expect(getAfterInvalidJson.data.priceTiers).toHaveLength(3);
+
+      // 4. PATCH with explicit empty tiers: [] clears only this product's tiers
+      const patchClearRes = await fetch(`http://localhost:3001/api/v1/admin/products/${productId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: adminAuthCookie
+        },
+        body: JSON.stringify({
+          tiers: []
+        })
+      });
+      expect(patchClearRes.status).toBe(200);
+      const patchClearJson = await patchClearRes.json();
+      expect(patchClearJson.data.priceTiers).toHaveLength(0);
     });
   });
 });

@@ -264,31 +264,14 @@ export const PublicNavbar: React.FC = () => {
             </div>
 
             <Link
-              href="/catalogue/sample"
-              className={`text-xs uppercase tracking-wider font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap focus:outline-none focus:ring-1 focus:ring-brand-gold rounded-xs px-1 py-1 ${
-                isActive('/catalogue/sample')
+              href="/shop"
+              className={`text-xs uppercase tracking-wider font-semibold transition-colors whitespace-nowrap focus:outline-none focus:ring-1 focus:ring-brand-gold rounded-xs px-1 py-1 ${
+                isActive('/shop')
                   ? 'text-brand-gold border-b-2 border-brand-gold pb-0.5'
                   : 'text-brand-canvas/90 hover:text-brand-gold'
               }`}
             >
-              <span>Sample</span>
-              <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold rounded-xs bg-brand-gold text-brand-navy whitespace-nowrap">
-                50 PCS
-              </span>
-            </Link>
-
-            <Link
-              href="/catalogue/bulk"
-              className={`text-xs uppercase tracking-wider font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap focus:outline-none focus:ring-1 focus:ring-brand-gold rounded-xs px-1 py-1 ${
-                isActive('/catalogue/bulk')
-                  ? 'text-brand-gold border-b-2 border-brand-gold pb-0.5'
-                  : 'text-brand-canvas/90 hover:text-brand-gold'
-              }`}
-            >
-              <span>Bulk</span>
-              <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold rounded-xs bg-[#19273C] text-brand-gold border border-brand-gold/30 whitespace-nowrap">
-                500+ MOQ
-              </span>
+              All Products
             </Link>
 
             <Link
@@ -495,29 +478,13 @@ export const PublicNavbar: React.FC = () => {
             </div>
 
             <Link
-              href="/catalogue/sample"
+              href="/shop"
               onClick={() => setMobileMenuOpen(false)}
               className={`flex items-center justify-between py-2 px-3 rounded-xs transition-colors ${
-                isActive('/catalogue/sample') ? 'text-brand-gold bg-[#19273C]' : 'text-brand-canvas/90 hover:text-brand-gold'
+                isActive('/shop') ? 'text-brand-gold bg-[#19273C]' : 'text-brand-canvas/90 hover:text-brand-gold'
               }`}
             >
-              <span>Sample Catalogue</span>
-              <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold rounded-xs bg-brand-gold text-brand-navy">
-                50 PCS EXACT
-              </span>
-            </Link>
-
-            <Link
-              href="/catalogue/bulk"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`flex items-center justify-between py-2 px-3 rounded-xs transition-colors ${
-                isActive('/catalogue/bulk') ? 'text-brand-gold bg-[#19273C]' : 'text-brand-canvas/90 hover:text-brand-gold'
-              }`}
-            >
-              <span>Bulk Catalogue</span>
-              <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold rounded-xs bg-[#19273C] text-brand-gold border border-brand-gold/30">
-                500+ MOQ
-              </span>
+              <span>All Products</span>
             </Link>
 
             <Link
