@@ -114,6 +114,28 @@ export async function PATCH(
         }
       }
 
+      if (Array.isArray(body.tiers)) {
+        for (const t of body.tiers) {
+          const minQ = Number(t.minQuantity);
+          const maxQ = t.maxQuantity === null || t.maxQuantity === undefined || t.maxQuantity === '' ? null : Number(t.maxQuantity);
+          const price = Number(t.unitPrice);
+          if (!Number.isInteger(minQ) || minQ <= 0 || !Number.isFinite(price) || price <= 0 || (maxQ !== null && (!Number.isInteger(maxQ) || maxQ < minQ))) {
+            throw new Error('INVALID_TIER_RANGE');
+          }
+        }
+        await tx.quantityPriceTier.deleteMany({ where: { productId: params.id } });
+        if (body.tiers.length > 0) {
+          await tx.quantityPriceTier.createMany({
+            data: body.tiers.map((t: any) => ({
+              productId: params.id,
+              minQuantity: Number(t.minQuantity),
+              maxQuantity: t.maxQuantity === null || t.maxQuantity === undefined || t.maxQuantity === '' ? null : Number(t.maxQuantity),
+              unitPrice: Number(t.unitPrice)
+            }))
+          });
+        }
+      }
+
       const prod = await tx.product.update({
         where: { id: params.id },
         data: updateData,
