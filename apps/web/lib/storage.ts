@@ -259,3 +259,25 @@ export async function saveProductImage(
     fileSize: buffer.length
   };
 }
+
+/**
+ * Safely deletes a stored product image file if the URL points to
+ * /api/v1/products/images/<filename>. Rejects traversal attempts.
+ */
+export function deleteProductImageFile(imageUrl: string): boolean {
+  const prefix = '/api/v1/products/images/';
+  if (!imageUrl || !imageUrl.startsWith(prefix)) {
+    return false;
+  }
+  const rawName = imageUrl.slice(prefix.length);
+  const safeName = path.basename(rawName);
+  if (!safeName || safeName !== rawName || safeName.includes('..')) {
+    return false;
+  }
+  const fullPath = path.join(getStorageDirectory('products'), safeName);
+  if (fs.existsSync(fullPath)) {
+    fs.unlinkSync(fullPath);
+    return true;
+  }
+  return false;
+}

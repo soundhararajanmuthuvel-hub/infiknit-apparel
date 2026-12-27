@@ -252,6 +252,42 @@ export default function AdminCataloguePage() {
     });
   }
 
+  async function handleReplaceImage(index: number, files: FileList | null) {
+    const file = files?.[0];
+    if (!file) return;
+    setUploadingImages(true);
+    setFormError('');
+    try {
+      const formData = new FormData();
+      formData.append('files', file);
+      const res = await fetch('/api/v1/admin/products/upload', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      const uploaded = data.data?.images?.[0];
+      if (data.success && uploaded?.url) {
+        setFormImages((prev) =>
+          prev.map((img, i) =>
+            i === index
+              ? {
+                  ...img,
+                  url: uploaded.url,
+                  altText: uploaded.fileName || img.altText
+                }
+              : img
+          )
+        );
+      } else {
+        setFormError(data.error || 'Failed to replace image.');
+      }
+    } catch {
+      setFormError('Network error replacing image.');
+    } finally {
+      setUploadingImages(false);
+    }
+  }
+
   function toggleSize(size: string) {
     setFormSizes((prev) =>
       prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
@@ -405,16 +441,18 @@ export default function AdminCataloguePage() {
     const enabledMatrixTiers = pricingMatrixRows.filter((r) => r.enabled);
     const tiers = enabledMatrixTiers.length > 0
       ? enabledMatrixTiers.map((r) => ({
+          orderType: r.orderType,
+          size: r.size.trim() || 'S-XL',
           minQuantity: r.minQuantity,
           maxQuantity: r.maxQuantity,
           unitPrice: r.unitPrice
         }))
       : formCatalogueType === 'BULK'
         ? [
-            { minQuantity: 500, maxQuantity: 999, unitPrice: basePriceNum },
-            { minQuantity: 1000, maxQuantity: 2499, unitPrice: Math.round(basePriceNum * 0.92) },
-            { minQuantity: 2500, maxQuantity: 4999, unitPrice: Math.round(basePriceNum * 0.85) },
-            { minQuantity: 5000, maxQuantity: null, unitPrice: Math.round(basePriceNum * 0.78) }
+            { orderType: 'BULK' as const, size: 'S-XL', minQuantity: 500, maxQuantity: 999, unitPrice: basePriceNum },
+            { orderType: 'BULK' as const, size: 'S-XL', minQuantity: 1000, maxQuantity: 2499, unitPrice: Math.round(basePriceNum * 0.92) },
+            { orderType: 'BULK' as const, size: 'S-XL', minQuantity: 2500, maxQuantity: 4999, unitPrice: Math.round(basePriceNum * 0.85) },
+            { orderType: 'BULK' as const, size: 'S-XL', minQuantity: 5000, maxQuantity: null, unitPrice: Math.round(basePriceNum * 0.78) }
           ]
         : [];
 
@@ -464,6 +502,8 @@ export default function AdminCataloguePage() {
         setFormImages([]);
         setFormSizes(['S', 'M', 'L', 'XL', '2XL']);
         setFormColours(STANDARD_COLOURS.slice(0, 4));
+        setPricingMatrixRows([]);
+        setEditingVariants([]);
         loadProducts();
       } else {
         const fieldErrors = data.errors
@@ -471,10 +511,10 @@ export default function AdminCataloguePage() {
               .flatMap(([field, msgs]) => (msgs || []).map((m) => `${field}: ${m}`))
               .join(' | ')
           : '';
-        setFormError(fieldErrors ? `${data.error || 'Invalid product input'} (${fieldErrors})` : (data.error || 'Failed to create product.'));
+        setFormError(fieldErrors ? `${data.error || 'Invalid product input'} (${fieldErrors})` : (data.error || `Failed to ${editingProductId ? 'update' : 'create'} product.`));
       }
     } catch {
-      setFormError('Network error creating product.');
+      setFormError(`Network error ${editingProductId ? 'updating' : 'creating'} product.`);
     } finally {
       setSubmitting(false);
     }
@@ -506,10 +546,7 @@ export default function AdminCataloguePage() {
           <Button
             variant="primary"
             size="sm"
-            onClick={() => {
-              setFormCatalogueType(activeTab);
-              setIsCreateOpen(true);
-            }}
+            onClick={openCreateModal}
           >
             <Plus className="w-4 h-4 mr-1.5" />
             Add Product
@@ -713,12 +750,18 @@ export default function AdminCataloguePage() {
         </div>
       </div>
 
-      {/* Modal: Add New Product */}
+      {/* Modal: Add / Edit Product */}
       {isCreateOpen && (
         <Modal
           isOpen={true}
-          onClose={() => setIsCreateOpen(false)}
-          title={`Create New ${formCatalogueType} Product`}
+          onClose={() => {
+            setIsCreateOpen(false);
+            setEditingProductId(null);
+            setEditingVariants([]);
+            setPricingMatrixRows([]);
+            setFormError('');
+          }}
+          title={editingProductId ? `Edit ${formCatalogueType} Product` : `Create New ${formCatalogueType} Product`}
           maxWidth="lg"
         >
           {editingProductId && (
@@ -787,7 +830,7 @@ export default function AdminCataloguePage() {
           ) : (
           <form onSubmit={handleCreateProduct} className="space-y-4 text-xs">
             {formError && (
-              <Alert variant="error" title="Creation Error">
+              <Alert variant="error" title={editingProductId ? 'Update Error' : 'Creation Error'}>
                 {formError}
               </Alert>
             )}
@@ -924,7 +967,10 @@ export default function AdminCataloguePage() {
                   accept="image/jpeg,image/jpg,image/png,image/webp"
                   multiple
                   disabled={uploadingImages}
-                  onChange={(e) => handleImageUpload(e.target.files)}
+                  onChange={(e) => {
+                    handleImageUpload(e.target.files);
+                    e.target.value = '';
+                  }}
                   className="block w-full text-xs text-brand-slate file:mr-3 file:py-1.5 file:px-3 file:rounded-xs file:border file:border-brand-border file:text-xs file:font-semibold file:bg-brand-canvas file:text-brand-navy hover:file:bg-brand-gold/10"
                 />
                 {uploadingImages && <span className="text-xs text-brand-gold font-medium shrink-0">Uploading...</span>}
@@ -943,9 +989,25 @@ export default function AdminCataloguePage() {
                           {img.isPrimary ? 'Primary' : 'Set Cover'}
                         </button>
                         <div className="flex items-center gap-1">
-                          <button type="button" onClick={() => moveImage(idx, -1)} disabled={idx === 0} className="text-[10px] px-1 text-brand-slate hover:text-brand-navy disabled:opacity-30">↑</button>
-                          <button type="button" onClick={() => moveImage(idx, 1)} disabled={idx === formImages.length - 1} className="text-[10px] px-1 text-brand-slate hover:text-brand-navy disabled:opacity-30">↓</button>
-                          <button type="button" onClick={() => removeImage(idx)} className="text-[10px] px-1 text-red-600 hover:text-red-800">✕</button>
+                          <label
+                            className="text-[10px] px-1 py-0.5 text-brand-navy hover:text-brand-gold cursor-pointer font-semibold"
+                            title="Replace image"
+                          >
+                            Replace
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/jpg,image/png,image/webp"
+                              className="hidden"
+                              disabled={uploadingImages}
+                              onChange={(e) => {
+                                handleReplaceImage(idx, e.target.files);
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+                          <button type="button" onClick={() => moveImage(idx, -1)} disabled={idx === 0} className="text-[10px] px-1 text-brand-slate hover:text-brand-navy disabled:opacity-30" title="Move left">↑</button>
+                          <button type="button" onClick={() => moveImage(idx, 1)} disabled={idx === formImages.length - 1} className="text-[10px] px-1 text-brand-slate hover:text-brand-navy disabled:opacity-30" title="Move right">↓</button>
+                          <button type="button" onClick={() => removeImage(idx)} className="text-[10px] px-1 text-red-600 hover:text-red-800" title="Remove image">✕</button>
                         </div>
                       </div>
                     </div>
@@ -1226,6 +1288,69 @@ export default function AdminCataloguePage() {
                 disabled={submitting}
               >
                 {submitting ? 'Deleting...' : 'Confirm Delete'}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Modal: Preview Product Images */}
+      {previewImageProduct && (
+        <Modal
+          isOpen={true}
+          onClose={() => setPreviewImageProduct(null)}
+          title={`Product Images: ${previewImageProduct.title}`}
+          maxWidth="lg"
+        >
+          <div className="space-y-4 text-xs">
+            {previewImageProduct.images && previewImageProduct.images.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {previewImageProduct.images.map((img, idx) => (
+                  <div
+                    key={`${img.url}-${idx}`}
+                    className={`rounded border p-2 bg-white space-y-2 ${
+                      img.isPrimary ? 'border-brand-gold ring-1 ring-brand-gold' : 'border-brand-border'
+                    }`}
+                  >
+                    <div className="aspect-[4/3] w-full overflow-hidden rounded-xs bg-brand-canvas">
+                      <img
+                        src={img.url}
+                        alt={img.altText || previewImageProduct.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-brand-slate">{img.altText || `Image ${idx + 1}`}</span>
+                      {img.isPrimary && (
+                        <span className="px-1.5 py-0.5 text-[10px] font-bold bg-brand-gold text-brand-navy rounded-xs shrink-0">
+                          Primary
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="py-10 text-center text-brand-muted space-y-2 bg-canvas rounded border border-brand-border">
+                <Layers className="w-8 h-8 mx-auto text-brand-navy/35" />
+                <p>No genuine product images uploaded yet for this product.</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const target = previewImageProduct;
+                    setPreviewImageProduct(null);
+                    openEditModal(target);
+                  }}
+                >
+                  Upload Images in Edit Mode
+                </Button>
+              </div>
+            )}
+            <div className="flex justify-end pt-2 border-t border-brand-border">
+              <Button variant="outline" size="sm" onClick={() => setPreviewImageProduct(null)}>
+                Close
               </Button>
             </div>
           </div>

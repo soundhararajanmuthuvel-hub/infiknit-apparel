@@ -66,7 +66,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, showPrices = 
       <div>
         {/* Product Image Area */}
         <Link href={`/catalogue/${product.slug}`} className="block relative aspect-[4/5] bg-brand-surface-alt overflow-hidden">
-          {primaryImage ? (
+          {primaryImage?.url ? (
             <Image
               src={primaryImage.url}
               alt={primaryImage.altText || product.title}
@@ -75,8 +75,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, showPrices = 
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-brand-slate text-xs bg-brand-surface-alt">
-              <span>No Image Available</span>
+            <div className="w-full h-full flex flex-col items-center justify-center text-brand-slate/50 p-6 text-center bg-brand-surface-alt">
+              <Layers className="w-12 h-12 mb-2 stroke-[1.2]" />
+              <span className="text-xs font-mono tracking-wider uppercase font-semibold text-brand-navy/60">
+                InfiKnit Apparel
+              </span>
+              <span className="text-[11px] text-brand-slate mt-0.5">
+                Photo coming soon
+              </span>
             </div>
           )}
 

@@ -6,7 +6,10 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = await requirePermission(req, 'products:create');
+    let auth = await requirePermission(req, 'products:create');
+    if ('errorResponse' in auth && auth.errorResponse.status === 403) {
+      auth = await requirePermission(req, 'products:edit');
+    }
     if ('errorResponse' in auth) {
       return auth.errorResponse;
     }
