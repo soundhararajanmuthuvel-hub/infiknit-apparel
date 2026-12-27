@@ -47,8 +47,6 @@ export async function POST(
   }
 
   const grandTotal = Number(invoice.totalAmount);
-  const advanceAmount = Number(invoice.advanceAmount);
-  const balanceAmount = Number(invoice.balanceAmount);
   const orderNumber = invoice.order?.orderNumber || invoice.invoiceNumber;
   const customerName = primaryUser?.fullName || invoice.business?.companyName || 'Customer';
 
@@ -99,15 +97,23 @@ export async function POST(
     ? `${invoice.invoiceNumber}.pdf`
     : `PI-${invoice.invoiceNumber}.pdf`;
 
-  const transporter = createSmtpTransport();
-  await transporter.sendMail({
-    from: process.env.SMTP_FROM || 'InfiKnit Apparel <notifications@infiknitapparel.in>',
-    to: recipientEmail,
-    subject: `InfiKnit Apparel — Proforma Invoice ${invoice.invoiceNumber} for Order ${orderNumber}`,
-    html: emailContent.html,
-    text: emailContent.text,
-    attachments: [{ filename, content: pdfBuffer, contentType: 'application/pdf' }]
-  });
+  try {
+    const transporter = createSmtpTransport();
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM || 'InfiKnit Apparel <notifications@infiknitapparel.in>',
+      to: recipientEmail,
+      subject: `InfiKnit Apparel — Proforma Invoice ${invoice.invoiceNumber} for Order ${orderNumber}`,
+      html: emailContent.html,
+      text: emailContent.text,
+      attachments: [{ filename, content: pdfBuffer, contentType: 'application/pdf' }]
+    });
+  } catch (error) {
+    console.error('Failed to send Proforma Invoice email:', error);
+    return NextResponse.json(
+      { success: false, error: 'Failed to send Proforma Invoice email. Please try again later.' },
+      { status: 502 }
+    );
+  }
 
   await prisma.auditLog.create({
     data: {

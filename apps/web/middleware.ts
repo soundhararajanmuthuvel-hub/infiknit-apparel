@@ -171,7 +171,8 @@ export async function middleware(req: NextRequest) {
     const isBodylessRoute =
       pathname.endsWith('/logout') ||
       pathname.endsWith('/refresh') ||
-      pathname.endsWith('/send');
+      pathname.endsWith('/send') ||
+      pathname.endsWith('/send-email');
 
     const isFileUploadRoute =
       pathname.includes('/files') ||
