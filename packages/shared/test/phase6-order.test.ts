@@ -244,12 +244,19 @@ describe('Phase 6: Order Placement, State Machine & Anti-IDOR Security', () => {
     });
 
     it('allows Customer A to place a 50-piece Sample Order with commercial snapshots', async () => {
+      const sampleRes = await fetch('http://localhost:3001/api/v1/catalogue?type=SAMPLE');
+      const sampleJson = await sampleRes.json();
+      const sampleList = Array.isArray(sampleJson.data) ? sampleJson.data : (sampleJson.data?.products || []);
+      const sampleProd = sampleList.find((p: any) => p.id === sampleProductId) || sampleList[0];
+      const v1 = sampleProd.variants[0];
+      const v2 = sampleProd.variants[1] || v1;
+
       const orderPayload = {
         catalogueType: 'SAMPLE',
         productId: sampleProductId,
         items: [
-          { size: 'M', color: 'Navy', quantity: 25 },
-          { size: 'L', color: 'Navy', quantity: 25 }
+          { size: v1.size, color: v1.colorName, quantity: 25 },
+          { size: v2.size, color: v2.colorName, quantity: 25 }
         ],
         shippingAddressLine1: '45 Textile Hub, Sector 3',
         shippingCity: 'Tiruppur',
@@ -317,13 +324,21 @@ describe('Phase 6: Order Placement, State Machine & Anti-IDOR Security', () => {
     });
 
     it('allows Customer A to place a Bulk Order (500+ MOQ)', async () => {
+      const bulkRes = await fetch('http://localhost:3001/api/v1/catalogue?type=BULK');
+      const bulkJson = await bulkRes.json();
+      const bulkList = Array.isArray(bulkJson.data) ? bulkJson.data : (bulkJson.data?.products || []);
+      const bulkProd = bulkList.find((p: any) => p.id === bulkProductId) || bulkList[0];
+      const b1 = bulkProd.variants[0];
+      const b2 = bulkProd.variants[1] || b1;
+      const b3 = bulkProd.variants[2] || b1;
+
       const bulkPayload = {
         catalogueType: 'BULK',
         productId: bulkProductId,
         items: [
-          { size: 'S', color: 'Classic Black', quantity: 150 },
-          { size: 'M', color: 'Classic Black', quantity: 200 },
-          { size: 'L', color: 'Classic Black', quantity: 150 }
+          { size: b1.size, color: b1.colorName, quantity: 150 },
+          { size: b2.size, color: b2.colorName, quantity: 200 },
+          { size: b3.size, color: b3.colorName, quantity: 150 }
         ], // 500 pcs
         shippingAddressLine1: '45 Textile Hub',
         shippingCity: 'Tiruppur',

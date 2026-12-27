@@ -5,6 +5,7 @@ import {
   sampleOrderSchema,
   bulkOrderSchema,
   calculateProductCartPricing,
+  resolveTierPrice,
   isInternalStaff
 } from '@infiknit/shared';
 import Decimal from 'decimal.js';
@@ -52,17 +53,32 @@ export async function POST(req: NextRequest) {
       shippingCity,
       shippingState,
       shippingPostalCode,
-      notes,
-      idempotencyKey
+      notes
     } = body;
 
-    // Check idempotency if key provided
+    const rawIdempotencyKey =
+      typeof body.idempotencyKey === 'string' ? body.idempotencyKey.trim() : '';
+    if (rawIdempotencyKey && rawIdempotencyKey.length > 191) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid idempotency key.' },
+        { status: 400 }
+      );
+    }
+    const idempotencyKey = rawIdempotencyKey || null;
+
+    // Check idempotency if key provided (strictly scoped to authenticated business)
     if (idempotencyKey) {
       const existing = await prisma.order.findUnique({
         where: { idempotencyKey },
-        include: { items: true }
+        include: { items: true, statusHistory: true }
       });
       if (existing) {
+        if (existing.businessId !== businessId) {
+          return NextResponse.json(
+            { success: false, error: 'Idempotency key conflicts with an existing order.' },
+            { status: 409 }
+          );
+        }
         return NextResponse.json({
           success: true,
           message: 'Order retrieved via idempotency key.',
@@ -79,53 +95,38 @@ export async function POST(req: NextRequest) {
     }
 
     // Validate quantities using dedicated Zod schemas
-    if (catalogueType === 'SAMPLE') {
-      const parsed = sampleOrderSchema.safeParse({
-        productId,
-        customDesignId,
-        items,
-        shippingAddressLine1,
-        shippingAddressLine2,
-        shippingCity,
-        shippingState,
-        shippingPostalCode,
-        notes
-      });
-      if (!parsed.success) {
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              parsed.error.errors[0]?.message ||
-              'Invalid sample order data. Must equal exactly 50 pieces.'
-          },
-          { status: 400 }
-        );
-      }
-    } else {
-      const parsed = bulkOrderSchema.safeParse({
-        productId,
-        customDesignId,
-        items,
-        shippingAddressLine1,
-        shippingAddressLine2,
-        shippingCity,
-        shippingState,
-        shippingPostalCode,
-        notes
-      });
-      if (!parsed.success) {
-        return NextResponse.json(
-          {
-            success: false,
-            error:
-              parsed.error.errors[0]?.message ||
-              'Invalid bulk order data. Must be at least 500 pieces MOQ.'
-          },
-          { status: 400 }
-        );
-      }
+    const rawOrderPayload = {
+      productId,
+      customDesignId,
+      items,
+      shippingAddressLine1,
+      shippingAddressLine2,
+      shippingCity,
+      shippingState,
+      shippingPostalCode,
+      notes
+    };
+
+    const parsed =
+      catalogueType === 'SAMPLE'
+        ? sampleOrderSchema.safeParse(rawOrderPayload)
+        : bulkOrderSchema.safeParse(rawOrderPayload);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            parsed.error.errors[0]?.message ||
+            (catalogueType === 'SAMPLE'
+              ? 'Invalid sample order data. Must equal exactly 50 pieces.'
+              : 'Invalid bulk order data. Must be at least 500 pieces MOQ.')
+        },
+        { status: 400 }
+      );
     }
+
+    const validated = parsed.data;
 
     let productTitle = 'Custom Production Order';
     let sku = 'CUSTOM-ORD';
@@ -133,47 +134,93 @@ export async function POST(req: NextRequest) {
     let subtotal = new Decimal(0);
     let taxTotal = new Decimal(0);
     let grandTotal = new Decimal(0);
-    const totalQty = items.reduce(
-      (sum: number, it: { quantity: number }) => sum + it.quantity,
-      0
-    );
+    const totalQty = validated.items.reduce((sum, it) => sum + it.quantity, 0);
 
-    // If product is provided, fetch product and calculate pricing from DB
-    if (productId) {
+    let productBasePrice = 0;
+    let productPriceTiers: Array<{
+      orderType: string;
+      size: string;
+      minQuantity: number;
+      maxQuantity: number | null;
+      unitPrice: number;
+    }> = [];
+    const matchedVariantsByIndex: Array<{ sku: string; priceAdjustment: number }> = [];
+
+    // If product is provided, fetch published product and calculate pricing from DB
+    if (validated.productId) {
       const product = await prisma.product.findUnique({
-        where: { id: productId },
+        where: { id: validated.productId },
         include: { priceTiers: true, variants: true }
       });
 
-      if (!product) {
+      if (!product || !product.isPublished) {
         return NextResponse.json(
           { success: false, error: 'Product not found in catalogue.' },
           { status: 404 }
         );
       }
 
+      // Validate every submitted size/color combination against active ProductVariant records
+      const pricingItems = [];
+      for (const it of validated.items) {
+        const variant = product.variants.find(
+          (v) =>
+            v.isActive &&
+            v.size.trim().toLowerCase() === it.size.toLowerCase() &&
+            v.colorName.trim().toLowerCase() === it.color.toLowerCase()
+        );
+        if (!variant) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: `Selected variant (${it.color} / ${it.size}) is unavailable or invalid.`
+            },
+            { status: 400 }
+          );
+        }
+        const priceAdjustment = Number(variant.priceAdjustment);
+        matchedVariantsByIndex.push({ sku: variant.sku, priceAdjustment });
+        pricingItems.push({
+          variantId: variant.id,
+          size: variant.size,
+          quantity: it.quantity,
+          priceAdjustment
+        });
+      }
+
       productTitle = product.title;
-      sku = product.variants[0]?.sku || product.slug;
+      sku = matchedVariantsByIndex[0]?.sku || product.slug;
+      productBasePrice = Number(product.basePrice);
+      productPriceTiers = product.priceTiers.map((pt) => ({
+        orderType: pt.orderType,
+        size: pt.size,
+        minQuantity: pt.minQuantity,
+        maxQuantity: pt.maxQuantity,
+        unitPrice: Number(pt.unitPrice)
+      }));
 
       const pricing = calculateProductCartPricing(
         catalogueType,
-        Number(product.basePrice),
-        product.priceTiers.map((pt) => ({
-          minQuantity: pt.minQuantity,
-          maxQuantity: pt.maxQuantity,
-          unitPrice: Number(pt.unitPrice)
-        })),
-        items.map((it: { quantity: number }) => ({ quantity: it.quantity }))
+        productBasePrice,
+        productPriceTiers,
+        pricingItems
       );
+
+      if (!pricing.isValid) {
+        return NextResponse.json(
+          { success: false, error: pricing.error || 'Invalid order pricing configuration.' },
+          { status: 400 }
+        );
+      }
 
       unitPrice = new Decimal(pricing.effectiveUnitPrice);
       subtotal = new Decimal(pricing.subtotal);
       taxTotal = new Decimal(pricing.gstAmount);
       grandTotal = new Decimal(pricing.grandTotal);
-    } else if (customDesignId) {
+    } else if (validated.customDesignId) {
       // Custom design inquiry order: verify ownership
       const design = await prisma.designSubmission.findUnique({
-        where: { id: customDesignId }
+        where: { id: validated.customDesignId }
       });
       if (!design || design.businessId !== businessId) {
         return NextResponse.json(
@@ -184,16 +231,16 @@ export async function POST(req: NextRequest) {
       productTitle = `Custom: ${design.garmentType}`;
       sku = `CUSTOM-${design.orderType}`;
 
-      // Look for accepted quotation
+      // Look for accepted quotation scoped to this business
       const quotation = await prisma.quotation.findFirst({
-        where: { designSubmissionId: customDesignId, status: 'ACCEPTED' }
+        where: {
+          designSubmissionId: validated.customDesignId,
+          businessId,
+          status: 'ACCEPTED'
+        },
+        include: { items: true }
       });
-      if (quotation) {
-        subtotal = new Decimal(quotation.subtotal.toString());
-        taxTotal = new Decimal(quotation.taxTotal.toString());
-        grandTotal = new Decimal(quotation.grandTotal.toString());
-        unitPrice = subtotal.dividedBy(totalQty);
-      } else {
+      if (!quotation) {
         return NextResponse.json(
           {
             success: false,
@@ -202,6 +249,24 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
+
+      if (quotation.items.length > 0) {
+        const quotedQty = quotation.items.reduce((sum, qi) => sum + qi.quantity, 0);
+        if (quotedQty !== totalQty) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: `Order quantity (${totalQty}) must match the accepted quotation quantity (${quotedQty}).`
+            },
+            { status: 400 }
+          );
+        }
+      }
+
+      subtotal = new Decimal(quotation.subtotal.toString());
+      taxTotal = new Decimal(quotation.taxTotal.toString());
+      grandTotal = new Decimal(quotation.grandTotal.toString());
+      unitPrice = subtotal.dividedBy(totalQty);
     } else {
       return NextResponse.json(
         { success: false, error: 'Either productId or customDesignId must be provided.' },
@@ -213,82 +278,128 @@ export async function POST(req: NextRequest) {
     const advanceAmount = grandTotal.mul(0.5).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
     const balanceAmount = grandTotal.minus(advanceAmount);
 
-    const orderNumber = await generateOrderNumber();
+    // Create Order, OrderItems, OrderStatusHistory, and AuditLog in transaction with P2002 retry
+    const MAX_ATTEMPTS = 5;
+    let order = null;
 
-    // Create Order, OrderItems, OrderStatusHistory, and AuditLog in transaction
-    const order = await prisma.$transaction(async (tx) => {
-      const created = await tx.order.create({
-        data: {
-          orderNumber,
-          businessId,
-          catalogueType,
-          orderStatus: 'ORDER_RECEIVED',
-          paymentStatus: 'UNPAID',
-          totalQuantity: totalQty,
-          subtotal,
-          taxTotal,
-          grandTotal,
-          advanceAmount,
-          balanceAmount,
-          advancePaid: new Decimal(0),
-          balancePaid: new Decimal(0),
-          shippingAddressLine1,
-          shippingAddressLine2: shippingAddressLine2 || null,
-          shippingCity,
-          shippingState,
-          shippingPostalCode,
-          idempotencyKey: idempotencyKey || null,
-          items: {
-            create: items.map(
-              (it: { size: string; color: string; quantity: number }) => {
-                const itemTotal = unitPrice
-                  .mul(it.quantity)
-                  .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
-                return {
-                  productId: productId || null,
-                  productTitleSnapshot: productTitle,
-                  skuSnapshot: sku,
-                  size: it.size,
-                  color: it.color,
-                  quantity: it.quantity,
-                  unitPriceSnapshot: unitPrice,
-                  totalPriceSnapshot: itemTotal
-                };
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      const orderNumber = await generateOrderNumber();
+      try {
+        order = await prisma.$transaction(async (tx) => {
+          const created = await tx.order.create({
+            data: {
+              orderNumber,
+              businessId,
+              catalogueType,
+              orderStatus: 'ORDER_RECEIVED',
+              paymentStatus: 'UNPAID',
+              totalQuantity: totalQty,
+              subtotal,
+              taxTotal,
+              grandTotal,
+              advanceAmount,
+              balanceAmount,
+              advancePaid: new Decimal(0),
+              balancePaid: new Decimal(0),
+              shippingAddressLine1: validated.shippingAddressLine1,
+              shippingAddressLine2: validated.shippingAddressLine2 || null,
+              shippingCity: validated.shippingCity,
+              shippingState: validated.shippingState,
+              shippingPostalCode: validated.shippingPostalCode,
+              idempotencyKey,
+              items: {
+                create: validated.items.map((it, idx) => {
+                  const matched = matchedVariantsByIndex[idx];
+                  const itemUnitPrice = validated.productId
+                    ? resolveTierPrice(productPriceTiers, totalQty, productBasePrice, {
+                        orderType: catalogueType,
+                        size: it.size
+                      }).unitPrice.plus(matched ? matched.priceAdjustment : 0)
+                    : unitPrice;
+                  const itemTotal = itemUnitPrice
+                    .mul(it.quantity)
+                    .toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+                  return {
+                    productId: validated.productId || null,
+                    productTitleSnapshot: productTitle,
+                    skuSnapshot: matched?.sku || sku,
+                    size: it.size,
+                    color: it.color,
+                    quantity: it.quantity,
+                    unitPriceSnapshot: itemUnitPrice,
+                    totalPriceSnapshot: itemTotal
+                  };
+                })
+              },
+              statusHistory: {
+                create: {
+                  fromStatus: 'NONE',
+                  toStatus: 'ORDER_RECEIVED',
+                  changedByUserId: userId,
+                  changeReason: validated.notes || 'Order placed by client.'
+                }
               }
-            )
-          },
-          statusHistory: {
-            create: {
-              fromStatus: 'NONE',
-              toStatus: 'ORDER_RECEIVED',
-              changedByUserId: userId,
-              changeReason: notes || 'Order placed by client.'
+            },
+            include: {
+              items: true,
+              statusHistory: true
+            }
+          });
+
+          await tx.auditLog.create({
+            data: {
+              userId,
+              action: 'CREATE_ORDER',
+              module: 'orders',
+              recordId: created.id,
+              details: JSON.stringify({
+                orderNumber: created.orderNumber,
+                totalQuantity: created.totalQuantity,
+                grandTotal: created.grandTotal.toString(),
+                catalogueType: created.catalogueType
+              })
+            }
+          });
+
+          return created;
+        });
+        break;
+      } catch (txError: any) {
+        if (txError?.code === 'P2002') {
+          const target = String(txError?.meta?.target || '');
+          if (idempotencyKey && target.includes('idempotency')) {
+            const existing = await prisma.order.findUnique({
+              where: { idempotencyKey },
+              include: { items: true, statusHistory: true }
+            });
+            if (existing) {
+              if (existing.businessId !== businessId) {
+                return NextResponse.json(
+                  { success: false, error: 'Idempotency key conflicts with an existing order.' },
+                  { status: 409 }
+                );
+              }
+              return NextResponse.json({
+                success: true,
+                message: 'Order retrieved via idempotency key.',
+                data: existing
+              });
             }
           }
-        },
-        include: {
-          items: true,
-          statusHistory: true
+          if (target.includes('order_number') || target.includes('orderNumber')) {
+            if (attempt < MAX_ATTEMPTS) continue;
+          }
         }
-      });
+        throw txError;
+      }
+    }
 
-      await tx.auditLog.create({
-        data: {
-          userId,
-          action: 'CREATE_ORDER',
-          module: 'orders',
-          recordId: created.id,
-          details: JSON.stringify({
-            orderNumber: created.orderNumber,
-            totalQuantity: created.totalQuantity,
-            grandTotal: created.grandTotal.toString(),
-            catalogueType: created.catalogueType
-          })
-        }
-      });
-
-      return created;
-    });
+    if (!order) {
+      return NextResponse.json(
+        { success: false, error: 'Could not allocate a unique order number. Please retry.' },
+        { status: 409 }
+      );
+    }
 
     return NextResponse.json(
       {

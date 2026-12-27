@@ -11,7 +11,8 @@ import {
   formatINR,
   validateSampleQuantity,
   validateBulkQuantity,
-  calculateProductCartPricing
+  calculateProductCartPricing,
+  resolveTierPrice
 } from '@infiknit/shared';
 import {
   CheckCircle2,
@@ -21,7 +22,8 @@ import {
   CreditCard,
   PackageCheck,
   Building2,
-  MapPin
+  MapPin,
+  ShoppingCart
 } from 'lucide-react';
 
 interface Variant {
@@ -30,10 +32,13 @@ interface Variant {
   size: string;
   colorName: string;
   colorHex: string;
+  priceAdjustment?: number | string;
 }
 
 interface PriceTier {
   id: string;
+  orderType?: 'SAMPLE' | 'BULK' | string;
+  size?: string;
   minQuantity: number;
   maxQuantity: number | null;
   unitPrice: number | string;
@@ -42,6 +47,7 @@ interface PriceTier {
 interface ProductConfiguratorProps {
   product: {
     id: string;
+    slug?: string;
     title: string;
     catalogueType: string;
     basePrice: number | string;
@@ -49,6 +55,8 @@ interface ProductConfiguratorProps {
     priceTiers: PriceTier[];
   };
 }
+
+const KEY_SEP = '::';
 
 export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ product }) => {
   const router = useRouter();
@@ -61,6 +69,9 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
   // Authentication & Business approval state
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [isApproved, setIsApproved] = useState<boolean>(false);
+  const [cartAdded, setCartAdded] = useState<boolean>(false);
+  const [cartError, setCartError] = useState<string | null>(null);
+  const idempotencyKeyRef = React.useRef<string | null>(null);
 
   // Initialize breakdown matrix with sizes and colors
   const sizes = [...new Set(product.variants.map((v) => v.size))];
@@ -70,7 +81,7 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
     const init: Record<string, number> = {};
     sizes.forEach((s) => {
       colors.forEach((c) => {
-        init[`${s}_${c}`] = 0;
+        init[`${s}${KEY_SEP}${c}`] = 0;
       });
     });
     return init;
@@ -107,12 +118,19 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
     checkAuth();
   }, []);
 
+  // Reset idempotency key when checkout payload inputs change
+  useEffect(() => {
+    idempotencyKeyRef.current = null;
+  }, [orderType, quantities, shippingAddressLine1, shippingAddressLine2, shippingCity, shippingState, shippingPostalCode, orderNotes]);
+
   const handleQtyChange = (size: string, color: string, value: string) => {
     const parsed = parseInt(value, 10);
     const validQty = isNaN(parsed) || parsed < 0 ? 0 : parsed;
+    setCartAdded(false);
+    setCartError(null);
     setQuantities((prev) => ({
       ...prev,
-      [`${size}_${color}`]: validQty
+      [`${size}${KEY_SEP}${color}`]: validQty
     }));
   };
 
@@ -123,27 +141,119 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
     ? validateSampleQuantity(Object.values(quantities).map((q) => ({ quantity: q })))
     : validateBulkQuantity(Object.values(quantities).map((q) => ({ quantity: q })));
 
-  // Calculate detailed financial breakdown
+  const normalizedTiers = product.priceTiers.map((t) => ({
+    orderType: t.orderType,
+    size: t.size,
+    minQuantity: t.minQuantity,
+    maxQuantity: t.maxQuantity,
+    unitPrice: Number(t.unitPrice)
+  }));
+
+  // Calculate detailed financial breakdown including variant priceAdjustment
   const pricingItems = Object.entries(quantities).map(([key, qty]) => {
-    const [size, color] = key.split('_');
+    const [size, color] = key.split(KEY_SEP);
     const variant = product.variants.find((v) => v.size === size && v.colorName === color);
     return {
       variantId: variant?.id,
+      size,
       quantity: qty,
-      priceAdjustment: 0
+      priceAdjustment: Number(variant?.priceAdjustment || 0)
     };
   });
 
   const pricing = calculateProductCartPricing(
     orderType,
     Number(product.basePrice),
-    product.priceTiers.map((t) => ({
-      minQuantity: t.minQuantity,
-      maxQuantity: t.maxQuantity,
-      unitPrice: Number(t.unitPrice)
-    })),
+    normalizedTiers,
     pricingItems
   );
+
+  const handleAddToCart = () => {
+    setCartError(null);
+    if (!validation.isValid) {
+      setCartError(validation.message || 'Please satisfy the required quantity rule before adding to cart.');
+      return;
+    }
+
+    const selected = Object.entries(quantities)
+      .filter(([_, qty]) => qty > 0)
+      .map(([key, qty]) => {
+        const [size, color] = key.split(KEY_SEP);
+        const variant = product.variants.find((v) => v.size === size && v.colorName === color);
+        const adj = Number(variant?.priceAdjustment || 0);
+        const tierPrice = resolveTierPrice(
+          normalizedTiers,
+          totalQuantity,
+          Number(product.basePrice),
+          { orderType, size }
+        ).unitPrice.toNumber();
+        return {
+          productId: product.id,
+          variantId: variant?.id || '',
+          productTitle: product.title,
+          slug: product.slug || '',
+          orderType,
+          colorName: color,
+          size,
+          quantity: qty,
+          unitPrice: tierPrice + adj,
+          priceAdjustment: adj
+        };
+      });
+
+    if (selected.length === 0) return;
+
+    try {
+      const CART_KEY = 'infiknit_b2b_cart';
+      const raw = localStorage.getItem(CART_KEY);
+      const existing: any[] = raw ? JSON.parse(raw) : [];
+      const merged = Array.isArray(existing) ? [...existing] : [];
+
+      if (merged.length > 0) {
+        const existingOrderTypes = new Set(merged.map((e) => e.orderType).filter(Boolean));
+        if (existingOrderTypes.size > 0 && !existingOrderTypes.has(orderType)) {
+          setCartError(
+            `Your cart already contains ${Array.from(existingOrderTypes).join('/')} items. Clear or complete that cart before adding ${orderType} items.`
+          );
+          return;
+        }
+        const existingProductIds = new Set(merged.map((e) => e.productId));
+        if (!existingProductIds.has(product.id)) {
+          setCartError(
+            'Each B2B order currently supports a single product. Clear or complete your existing cart before adding a different product.'
+          );
+          return;
+        }
+      }
+
+      for (const item of selected) {
+        const idx = merged.findIndex(
+          (e) =>
+            e.productId === item.productId &&
+            e.orderType === item.orderType &&
+            e.colorName === item.colorName &&
+            e.size === item.size
+        );
+        if (idx >= 0) {
+          merged[idx] = {
+            ...merged[idx],
+            quantity: merged[idx].quantity + item.quantity,
+            unitPrice: item.unitPrice,
+            priceAdjustment: item.priceAdjustment,
+            variantId: item.variantId
+          };
+        } else {
+          merged.push(item);
+        }
+      }
+
+      localStorage.setItem(CART_KEY, JSON.stringify(merged));
+      window.dispatchEvent(new Event('infiknit-cart-updated'));
+      setCartAdded(true);
+    } catch {
+      setCartError('Could not save items to cart storage.');
+    }
+  };
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -156,9 +266,16 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
     const items = Object.entries(quantities)
       .filter(([_, qty]) => qty > 0)
       .map(([key, qty]) => {
-        const [size, color] = key.split('_');
+        const [size, color] = key.split(KEY_SEP);
         return { size, color, quantity: qty };
       });
+
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
 
     try {
       const res = await fetch('/api/v1/orders', {
@@ -173,7 +290,8 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
           shippingCity,
           shippingState,
           shippingPostalCode,
-          notes: orderNotes
+          notes: orderNotes,
+          idempotencyKey: idempotencyKeyRef.current
         })
       });
 
@@ -183,11 +301,12 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
         return;
       }
 
+      idempotencyKeyRef.current = null;
       setIsOrderModalOpen(false);
       router.push(`/orders/${json.data.id}`);
     } catch (err) {
       console.error('Order submission error:', err);
-      setOrderError('Network error while processing order.');
+      setOrderError('Network error while processing order. Please retry safely.');
     } finally {
       setIsSubmittingOrder(false);
     }
@@ -389,7 +508,31 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
 
           {/* Order Action for Approved Clients */}
           {isApproved ? (
-            <div className="pt-2 flex justify-end">
+            <div className="space-y-3 pt-2">
+              {cartError && (
+                <Alert variant="error" title="Cart Conflict">
+                  {cartError}
+                </Alert>
+              )}
+              <div className="flex flex-col sm:flex-row justify-end gap-3 items-stretch sm:items-center">
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={handleAddToCart}
+                className="w-full sm:w-auto"
+              >
+                <ShoppingCart className="w-4 h-4 mr-2" />
+                {cartAdded ? 'Added to Cart' : 'Add to B2B Cart'}
+              </Button>
+              {cartAdded && (
+                <Link
+                  href="/cart"
+                  className="text-xs font-semibold text-brand-navy underline self-center"
+                >
+                  View Cart →
+                </Link>
+              )}
               <Button
                 variant="primary"
                 size="lg"
@@ -399,6 +542,7 @@ export const ProductConfigurator: React.FC<ProductConfiguratorProps> = ({ produc
                 <PackageCheck className="w-4 h-4 mr-2" />
                 Place {isSample ? '50-Piece Sample' : 'Bulk Production'} Order
               </Button>
+              </div>
             </div>
           ) : null}
         </div>

@@ -233,12 +233,14 @@ describe('Phase 8: Invoicing, UPI Payment Verification and Dispatch Management (
       const product = Array.isArray(catJson.data) ? catJson.data[0] : catJson.data?.products?.[0];
       expect(product).toBeDefined();
 
+      const v1 = product.variants[0];
+      const v2 = product.variants[1] || v1;
       const orderPayload = {
         catalogueType: 'SAMPLE',
         productId: product.id,
         items: [
-          { size: 'M', color: 'Navy', quantity: 25 },
-          { size: 'L', color: 'Navy', quantity: 25 }
+          { size: v1.size, color: v1.colorName, quantity: 25 },
+          { size: v2.size, color: v2.colorName, quantity: 25 }
         ],
         shippingAddressLine1: '42 Commercial Ring Road',
         shippingCity: 'Bengaluru',

@@ -87,8 +87,23 @@ export const ProductPricingMatrix: React.FC<ProductPricingMatrixProps> = ({ rows
       const minQuantity = Number(minRaw);
       const maxQuantity = maxRaw ? Number(maxRaw) : null;
       const unitPrice = Number(priceRaw);
-      if (!Number.isInteger(minQuantity) || minQuantity <= 0 || !Number.isFinite(unitPrice) || unitPrice <= 0 || !size) {
+      if (
+        !Number.isInteger(minQuantity) ||
+        minQuantity <= 0 ||
+        (maxQuantity !== null && (!Number.isInteger(maxQuantity) || maxQuantity < minQuantity)) ||
+        !Number.isFinite(unitPrice) ||
+        unitPrice <= 0 ||
+        !size
+      ) {
         errors.push(`Row ${i + 1}: invalid quantity, size, or unit_price.`);
+        continue;
+      }
+      if (orderType === 'SAMPLE' && (minQuantity !== 50 || maxQuantity !== 50)) {
+        errors.push(`Row ${i + 1}: SAMPLE requires min_quantity=50 and max_quantity=50.`);
+        continue;
+      }
+      if (orderType === 'BULK' && minQuantity < 500) {
+        errors.push(`Row ${i + 1}: BULK requires min_quantity >= 500.`);
         continue;
       }
       parsed.push({
@@ -100,6 +115,24 @@ export const ProductPricingMatrix: React.FC<ProductPricingMatrixProps> = ({ rows
         unitPrice,
         enabled: true
       });
+    }
+
+    // Detect duplicate or overlapping quantity ranges for the same (orderType, size)
+    for (let a = 0; a < parsed.length; a++) {
+      for (let b = a + 1; b < parsed.length; b++) {
+        const ra = parsed[a];
+        const rb = parsed[b];
+        if (ra.orderType !== rb.orderType) continue;
+        if (ra.size.trim().toUpperCase() !== rb.size.trim().toUpperCase()) continue;
+        const aMax = ra.maxQuantity ?? Number.POSITIVE_INFINITY;
+        const bMax = rb.maxQuantity ?? Number.POSITIVE_INFINITY;
+        const overlaps = ra.minQuantity <= bMax && rb.minQuantity <= aMax;
+        if (overlaps) {
+          errors.push(
+            `Overlapping range for ${ra.orderType} (${ra.size}): ${ra.minQuantity}-${ra.maxQuantity ?? '∞'} conflicts with ${rb.minQuantity}-${rb.maxQuantity ?? '∞'}.`
+          );
+        }
+      }
     }
 
     if (errors.length > 0) {
@@ -159,7 +192,15 @@ export const ProductPricingMatrix: React.FC<ProductPricingMatrixProps> = ({ rows
                 <td className="px-3 py-2">
                   <select
                     value={r.orderType}
-                    onChange={(e) => updateRow(r.id, { orderType: e.target.value as 'SAMPLE' | 'BULK' })}
+                    onChange={(e) => {
+                      const nextType = e.target.value as 'SAMPLE' | 'BULK';
+                      updateRow(
+                        r.id,
+                        nextType === 'SAMPLE'
+                          ? { orderType: 'SAMPLE', minQuantity: 50, maxQuantity: 50 }
+                          : { orderType: 'BULK', minQuantity: Math.max(500, r.minQuantity), maxQuantity: r.maxQuantity && r.maxQuantity >= 500 ? r.maxQuantity : 999 }
+                      );
+                    }}
                     className="rounded border border-slate-300 px-2 py-1"
                   >
                     <option value="SAMPLE">SAMPLE</option>
@@ -169,20 +210,22 @@ export const ProductPricingMatrix: React.FC<ProductPricingMatrixProps> = ({ rows
                 <td className="px-3 py-2">
                   <input
                     type="number"
-                    min={1}
-                    value={r.minQuantity}
-                    onChange={(e) => updateRow(r.id, { minQuantity: Number(e.target.value) || 1 })}
-                    className="w-20 rounded border border-slate-300 px-2 py-1"
+                    min={r.orderType === 'SAMPLE' ? 50 : 500}
+                    value={r.orderType === 'SAMPLE' ? 50 : r.minQuantity}
+                    disabled={r.orderType === 'SAMPLE'}
+                    onChange={(e) => updateRow(r.id, { minQuantity: Number(e.target.value) || 500 })}
+                    className="w-20 rounded border border-slate-300 px-2 py-1 disabled:bg-slate-100 disabled:text-slate-500"
                   />
                 </td>
                 <td className="px-3 py-2">
                   <input
                     type="number"
-                    min={1}
-                    value={r.maxQuantity ?? ''}
+                    min={r.orderType === 'SAMPLE' ? 50 : 500}
+                    value={r.orderType === 'SAMPLE' ? 50 : (r.maxQuantity ?? '')}
                     placeholder="∞"
+                    disabled={r.orderType === 'SAMPLE'}
                     onChange={(e) => updateRow(r.id, { maxQuantity: e.target.value ? Number(e.target.value) : null })}
-                    className="w-20 rounded border border-slate-300 px-2 py-1"
+                    className="w-20 rounded border border-slate-300 px-2 py-1 disabled:bg-slate-100 disabled:text-slate-500"
                   />
                 </td>
                 <td className="px-3 py-2">

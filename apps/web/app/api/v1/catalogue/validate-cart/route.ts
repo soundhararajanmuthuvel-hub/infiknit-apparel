@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
       }
     });
 
-    if (!product) {
+    if (!product || !product.isPublished) {
       return NextResponse.json(
         { success: false, error: 'Product not found.' },
         { status: 404 }
@@ -53,15 +53,23 @@ export async function POST(req: NextRequest) {
     const sampleQty = sampleQtySetting ? parseInt(sampleQtySetting.value, 10) : 50;
     const bulkMoq = bulkMoqSetting ? parseInt(bulkMoqSetting.value, 10) : 500;
 
-    // Map items with variant price adjustments
-    const pricingItems = items.map(item => {
+    // Validate all submitted variants belong to this product and are active
+    const pricingItems = [];
+    for (const item of items) {
       const variant = product.variants.find(v => v.id === item.variantId);
-      return {
-        variantId: item.variantId,
+      if (!variant) {
+        return NextResponse.json(
+          { success: false, error: 'One or more selected variants are unavailable or invalid.' },
+          { status: 400 }
+        );
+      }
+      pricingItems.push({
+        variantId: variant.id,
+        size: variant.size,
         quantity: item.quantity,
-        priceAdjustment: variant ? Number(variant.priceAdjustment) : 0
-      };
-    });
+        priceAdjustment: Number(variant.priceAdjustment)
+      });
+    }
 
     const effectiveOrderType = requestedOrderType ?? product.catalogueType;
 
@@ -69,6 +77,8 @@ export async function POST(req: NextRequest) {
       effectiveOrderType,
       Number(product.basePrice),
       product.priceTiers.map(t => ({
+        orderType: t.orderType,
+        size: t.size,
         minQuantity: t.minQuantity,
         maxQuantity: t.maxQuantity,
         unitPrice: Number(t.unitPrice)

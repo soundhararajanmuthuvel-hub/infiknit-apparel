@@ -258,6 +258,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
         <ProductConfigurator
           product={{
             id: product.id,
+            slug: product.slug,
             title: product.title,
             catalogueType: product.catalogueType,
             basePrice: product.basePrice.toString(),
@@ -266,10 +267,13 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
               sku: v.sku,
               size: v.size,
               colorName: v.colorName,
-              colorHex: v.colorHex
+              colorHex: v.colorHex,
+              priceAdjustment: Number(v.priceAdjustment)
             })),
             priceTiers: product.priceTiers.map((t) => ({
               id: t.id,
+              orderType: t.orderType,
+              size: t.size,
               minQuantity: t.minQuantity,
               maxQuantity: t.maxQuantity,
               unitPrice: t.unitPrice.toString()
