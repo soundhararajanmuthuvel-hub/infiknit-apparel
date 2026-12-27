@@ -12,6 +12,8 @@ export const productVariantSchema = z.object({
 
 export const quantityPriceTierSchema = z.object({
   id: z.string().uuid().optional(),
+  orderType: z.enum(['SAMPLE', 'BULK']).default('BULK'),
+  size: z.string().min(1, 'Size is required').max(191).trim().default('S-XL'),
   minQuantity: z.number().int().positive(),
   maxQuantity: z.number().int().positive().nullable().optional(),
   unitPrice: z.number().positive('Unit price must be positive')
@@ -23,6 +25,14 @@ export const quantityPriceTierSchema = z.object({
 }, {
   message: 'Max quantity must be greater than or equal to min quantity',
   path: ['maxQuantity']
+}).refine(data => {
+  if (data.orderType === 'SAMPLE') {
+    return data.minQuantity === 50 && data.maxQuantity === 50;
+  }
+  return data.minQuantity >= 500;
+}, {
+  message: 'SAMPLE tiers require exactly 50 pcs (min=50, max=50); BULK tiers require at least 500 pcs.',
+  path: ['minQuantity']
 });
 
 export const productImageSchema = z.object({

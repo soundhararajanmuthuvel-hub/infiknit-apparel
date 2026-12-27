@@ -2,6 +2,8 @@ import Decimal from 'decimal.js';
 import { validateSampleQuantity, validateBulkQuantity } from './quantity';
 
 export interface TierLike {
+  orderType?: 'SAMPLE' | 'BULK' | string;
+  size?: string | null;
   minQuantity: number;
   maxQuantity?: number | null;
   unitPrice: number | string | Decimal;
@@ -9,6 +11,7 @@ export interface TierLike {
 
 export interface PricingItem {
   variantId?: string;
+  size?: string;
   quantity: number;
   priceAdjustment?: number | string | Decimal;
 }
@@ -26,34 +29,104 @@ export interface CartPricingResult {
   advanceAmount: number;
   balanceAmount: number;
   appliedTier?: {
+    orderType?: string;
+    size?: string | null;
     minQuantity: number;
     maxQuantity?: number | null;
     unitPrice: number;
   } | null;
 }
 
+const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL'];
+
+function normalizeSizeToken(size: string): string {
+  const s = size.trim().toUpperCase();
+  if (s === 'XXL') return '2XL';
+  if (s === 'XXXL') return '3XL';
+  return s;
+}
+
 /**
- * Resolves the unit price according to total ordered quantity across volume tiers.
- * If no tiers match (or for sample products), falls back to basePrice.
+ * Returns specificity score for matching a tier's size rule against an item's size:
+ * 3 = exact match, 2 = range match (e.g. "S-XL"), 1 = wildcard / unset, 0 = no match.
+ */
+function sizeMatchScore(tierSize: string | null | undefined, itemSize: string | undefined): number {
+  if (!tierSize || !tierSize.trim()) return 1;
+  if (!itemSize || !itemSize.trim()) return 1;
+
+  const tRaw = tierSize.trim().toUpperCase();
+  if (tRaw === 'ALL' || tRaw === 'ANY') return 1;
+
+  const itemNorm = normalizeSizeToken(itemSize);
+  const tierNorm = normalizeSizeToken(tRaw);
+  if (tierNorm === itemNorm) return 3;
+
+  // Check range format e.g. "S-XL"
+  if (tRaw.includes('-')) {
+    const parts = tRaw.split('-').map((p) => normalizeSizeToken(p));
+    if (parts.length === 2) {
+      const startIdx = SIZE_ORDER.indexOf(parts[0]);
+      const endIdx = SIZE_ORDER.indexOf(parts[1]);
+      const itemIdx = SIZE_ORDER.indexOf(itemNorm);
+      if (startIdx !== -1 && endIdx !== -1 && itemIdx !== -1 && itemIdx >= startIdx && itemIdx <= endIdx) {
+        return 2;
+      }
+    }
+  }
+
+  // Check comma-separated list e.g. "S,M,L"
+  if (tRaw.includes(',')) {
+    const list = tRaw.split(',').map((p) => normalizeSizeToken(p));
+    if (list.includes(itemNorm)) return 3;
+  }
+
+  return 0;
+}
+
+/**
+ * Resolves the unit price according to total ordered quantity across volume tiers,
+ * optionally filtered by orderType (SAMPLE/BULK) and size (exact or range like S-XL).
+ * If no tiers match, falls back to basePrice.
  */
 export function resolveTierPrice(
   tiers: TierLike[] | undefined | null,
   totalQuantity: number,
-  basePrice: number | string | Decimal
+  basePrice: number | string | Decimal,
+  options?: { orderType?: 'SAMPLE' | 'BULK' | string; size?: string }
 ): { unitPrice: Decimal; appliedTier: TierLike | null } {
   const baseDec = new Decimal(basePrice);
   if (!tiers || tiers.length === 0) {
     return { unitPrice: baseDec, appliedTier: null };
   }
 
-  // Sort tiers by minQuantity descending to find highest applicable tier
-  const sorted = [...tiers].sort((a, b) => b.minQuantity - a.minQuantity);
-  for (const tier of sorted) {
-    if (totalQuantity >= tier.minQuantity) {
-      if (tier.maxQuantity === null || tier.maxQuantity === undefined || totalQuantity <= tier.maxQuantity) {
-        return { unitPrice: new Decimal(tier.unitPrice), appliedTier: tier };
+  const candidates = tiers
+    .filter((tier) => {
+      if (options?.orderType && tier.orderType && tier.orderType !== options.orderType) {
+        return false;
       }
-    }
+      if (totalQuantity < tier.minQuantity) {
+        return false;
+      }
+      if (tier.maxQuantity !== null && tier.maxQuantity !== undefined && totalQuantity > tier.maxQuantity) {
+        return false;
+      }
+      if (options?.size) {
+        return sizeMatchScore(tier.size, options.size) > 0;
+      }
+      return true;
+    })
+    .map((tier) => ({
+      tier,
+      score: options?.size ? sizeMatchScore(tier.size, options.size) : 1
+    }))
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return b.tier.minQuantity - a.tier.minQuantity;
+    });
+
+  if (candidates.length > 0) {
+    const best = candidates[0].tier;
+    return { unitPrice: new Decimal(best.unitPrice), appliedTier: best };
   }
 
   return { unitPrice: baseDec, appliedTier: null };
@@ -61,7 +134,8 @@ export function resolveTierPrice(
 
 /**
  * Calculates complete cart pricing, applying catalogue quantity rules,
- * volume price tiers, Indian apparel GST rates, and 50/50 payment milestones.
+ * volume price tiers (respecting orderType and size), Indian apparel GST rates,
+ * and 50/50 payment milestones.
  */
 export function calculateProductCartPricing(
   catalogueType: 'SAMPLE' | 'BULK' | string,
@@ -112,22 +186,38 @@ export function calculateProductCartPricing(
     }
   }
 
-  // 2. Resolve volume tier unit price
-  const { unitPrice: resolvedUnitPrice, appliedTier } = resolveTierPrice(tiers, totalQuantity, basePrice);
+  // 2. Resolve baseline tier for the orderType
+  const { unitPrice: defaultUnitPrice, appliedTier: defaultAppliedTier } = resolveTierPrice(
+    tiers,
+    totalQuantity,
+    basePrice,
+    { orderType: catalogueType }
+  );
 
-  // 3. Calculate subtotal with variant price adjustments
+  // 3. Calculate subtotal with per-item size/orderType tier resolution and variant adjustments
   let subtotal = new Decimal(0);
+  let lastAppliedTier: TierLike | null = defaultAppliedTier;
   for (const item of items) {
     const qty = new Decimal(item.quantity || 0);
+    if (qty.lessThanOrEqualTo(0)) continue;
+    const { unitPrice: itemTierPrice, appliedTier } = resolveTierPrice(
+      tiers,
+      totalQuantity,
+      basePrice,
+      { orderType: catalogueType, size: item.size }
+    );
+    if (appliedTier) {
+      lastAppliedTier = appliedTier;
+    }
     const adj = new Decimal(item.priceAdjustment || 0);
-    const itemUnitPrice = resolvedUnitPrice.plus(adj);
+    const itemUnitPrice = itemTierPrice.plus(adj);
     subtotal = subtotal.plus(itemUnitPrice.times(qty));
   }
   subtotal = subtotal.toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
 
   // 4. GST Determination for Apparel:
   // Apparel unit price <= ₹1,000 -> 5% GST; > ₹1,000 -> 12% GST
-  const averageUnitPrice = totalQuantity > 0 ? subtotal.dividedBy(totalQuantity) : resolvedUnitPrice;
+  const averageUnitPrice = totalQuantity > 0 ? subtotal.dividedBy(totalQuantity) : defaultUnitPrice;
   const gstRatePercent = averageUnitPrice.lessThanOrEqualTo(1000) ? 5 : 12;
   const gstAmount = subtotal
     .times(gstRatePercent)
@@ -140,22 +230,30 @@ export function calculateProductCartPricing(
   const advanceAmount = grandTotal.times(50).dividedBy(100).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
   const balanceAmount = grandTotal.minus(advanceAmount);
 
+  const effectiveUnitPrice = totalQuantity > 0
+    ? subtotal.dividedBy(totalQuantity).toDecimalPlaces(2, Decimal.ROUND_HALF_UP)
+    : defaultUnitPrice;
+
+  const summaryTier = items.some((i) => i.size && i.quantity > 0) ? lastAppliedTier : defaultAppliedTier;
+
   return {
     isValid: true,
     totalQuantity,
     basePrice: new Decimal(basePrice).toNumber(),
-    effectiveUnitPrice: resolvedUnitPrice.toNumber(),
+    effectiveUnitPrice: effectiveUnitPrice.toNumber(),
     subtotal: subtotal.toNumber(),
     gstRatePercent,
     gstAmount: gstAmount.toNumber(),
     grandTotal: grandTotal.toNumber(),
     advanceAmount: advanceAmount.toNumber(),
     balanceAmount: balanceAmount.toNumber(),
-    appliedTier: appliedTier
+    appliedTier: summaryTier
       ? {
-          minQuantity: appliedTier.minQuantity,
-          maxQuantity: appliedTier.maxQuantity,
-          unitPrice: new Decimal(appliedTier.unitPrice).toNumber()
+          orderType: summaryTier.orderType,
+          size: summaryTier.size,
+          minQuantity: summaryTier.minQuantity,
+          maxQuantity: summaryTier.maxQuantity,
+          unitPrice: new Decimal(summaryTier.unitPrice).toNumber()
         }
       : null
   };

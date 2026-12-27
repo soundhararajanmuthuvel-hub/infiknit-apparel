@@ -138,10 +138,10 @@ export async function POST(req: NextRequest) {
             }))
           },
           priceTiers: {
-            create: data.tiers.map((t: any) => {
-              const orderType = t.orderType === 'SAMPLE' ? 'SAMPLE' : 'BULK';
-              const minQ = Number(t.minQuantity);
-              const maxQ = t.maxQuantity === null || t.maxQuantity === undefined || t.maxQuantity === '' ? null : Number(t.maxQuantity);
+            create: data.tiers.map((t) => {
+              const orderType = t.orderType;
+              const minQ = t.minQuantity;
+              const maxQ = t.maxQuantity ?? null;
               if (orderType === 'SAMPLE' && (minQ !== 50 || maxQ !== 50)) {
                 throw new Error('INVALID_TIER_RANGE');
               }
@@ -150,7 +150,7 @@ export async function POST(req: NextRequest) {
               }
               return {
                 orderType,
-                size: String(t.size || 'S-XL').trim(),
+                size: t.size,
                 minQuantity: minQ,
                 maxQuantity: maxQ,
                 unitPrice: t.unitPrice
@@ -203,6 +203,12 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
+    if (error instanceof Error && error.message === 'INVALID_TIER_RANGE') {
+      return NextResponse.json(
+        { success: false, error: 'Invalid pricing tier configuration. SAMPLE requires exactly 50 pcs; BULK requires at least 500 pcs.' },
+        { status: 400 }
+      );
+    }
     console.error('Error creating product:', error);
     return NextResponse.json(
       { success: false, error: 'Failed to create product.' },
