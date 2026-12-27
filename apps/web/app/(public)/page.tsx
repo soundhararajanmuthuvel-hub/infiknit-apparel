@@ -58,31 +58,72 @@ export default async function HomePage() {
         <DynamicHeroBanner banners={activeBanners} />
       ) : (
         <section className="border-b border-[#E5E7EB] bg-[#F8FAFC]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-            <div className="max-w-3xl space-y-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0F4C5C]">
-                Tiruppur, Tamil Nadu • Strictly B2B Apparel Manufacturing
-              </p>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#111827] leading-[1.1]">
-                Precision Knitwear &amp; Custom Apparel. Built for Your Brand.
-              </h1>
-              <p className="text-base sm:text-lg text-[#6B7280] leading-relaxed max-w-2xl">
-                Partner directly with InfiKnit Apparel for 50-piece sample runs and 500+ MOQ bulk production. Register your business for wholesale pricing, color × size matrix ordering, and dedicated QC.
-              </p>
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Link
-                  href="/register"
-                  className="inline-flex items-center px-6 py-3 rounded-lg bg-[#0F4C5C] text-white text-sm font-semibold hover:bg-[#0c3d4a] transition-colors shadow-sm"
-                >
-                  Request Access
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Link>
-                <Link
-                  href="/shop"
-                  className="inline-flex items-center px-6 py-3 rounded-lg border border-[#D1D5DB] bg-white text-[#111827] text-sm font-semibold hover:bg-[#F9FAFB] transition-colors"
-                >
-                  Browse Catalog
-                </Link>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+              <div className="lg:col-span-7 space-y-6">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0F4C5C]">
+                  Tiruppur, Tamil Nadu • Strictly B2B Apparel Manufacturing
+                </p>
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#111827] leading-[1.1]">
+                  Precision Knitwear &amp; Custom Apparel. Built for Your Brand.
+                </h1>
+                <p className="text-base sm:text-lg text-[#6B7280] leading-relaxed max-w-2xl">
+                  Partner directly with InfiKnit Apparel for 50-piece sample runs and 500+ MOQ bulk production. Register your business for wholesale pricing, color × size matrix ordering, and dedicated QC.
+                </p>
+                <div className="flex flex-wrap items-center gap-4 pt-2">
+                  <Link
+                    href="/register"
+                    className="inline-flex items-center px-6 py-3 rounded-lg bg-[#0F4C5C] text-white text-sm font-semibold hover:bg-[#0c3d4a] transition-colors shadow-sm"
+                  >
+                    Request Access
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Link>
+                  <Link
+                    href="/shop"
+                    className="inline-flex items-center px-6 py-3 rounded-lg border border-[#D1D5DB] bg-white text-[#111827] text-sm font-semibold hover:bg-[#F9FAFB] transition-colors"
+                  >
+                    Browse Catalog
+                  </Link>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-8 shadow-sm space-y-5">
+                  <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-4">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#0F4C5C]">
+                      Manufacturing Tracks
+                    </span>
+                    <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[#F0F7F8] text-[#0F4C5C]">
+                      Direct Factory
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] p-4">
+                      <p className="text-xs font-semibold text-[#6B7280] uppercase">Sample Run</p>
+                      <p className="text-2xl font-bold text-[#111827] mt-1">50 pcs</p>
+                      <p className="text-xs text-[#6B7280] mt-1">Exact fit &amp; fabric calibration</p>
+                    </div>
+                    <div className="rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] p-4">
+                      <p className="text-xs font-semibold text-[#6B7280] uppercase">Bulk MOQ</p>
+                      <p className="text-2xl font-bold text-[#111827] mt-1">500+</p>
+                      <p className="text-xs text-[#6B7280] mt-1">Tiered volume pricing</p>
+                    </div>
+                  </div>
+                  <ul className="space-y-2.5 text-xs text-[#374151] pt-1">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                      <span>Color × Size matrix ordering with live GST breakdown</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                      <span>50% advance / 50% balance verified UPI milestones</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                      <span>Batch quality control before pan-India dispatch</span>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </div>
           </div>

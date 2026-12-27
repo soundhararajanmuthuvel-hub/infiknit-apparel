@@ -106,7 +106,9 @@ export const PublicFooter: React.FC = () => {
               </li>
               <li className="flex items-start gap-2.5">
                 <Phone className="w-4 h-4 text-brand-gold flex-shrink-0 mt-0.5" />
-                <span>Contact details to be confirmed by client</span>
+                <Link href="/contact" className="hover:text-brand-gold transition-colors">
+                  Request a callback via Contact page
+                </Link>
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-brand-gold flex-shrink-0 mt-0.5" />

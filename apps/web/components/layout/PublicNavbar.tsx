@@ -214,7 +214,7 @@ export const PublicNavbar: React.FC = () => {
           </form>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden min-[1360px]:flex items-center gap-3 2xl:gap-5 text-xs tracking-wider" aria-label="Main Navigation">
+          <nav className="hidden xl:flex items-center gap-3 2xl:gap-5 text-xs tracking-wider" aria-label="Main Navigation">
             <Link
               href="/"
               className={`text-xs uppercase tracking-wider font-semibold transition-colors focus:outline-none focus:ring-1 focus:ring-brand-gold rounded-xs px-1 py-1 ${
@@ -320,7 +320,7 @@ export const PublicNavbar: React.FC = () => {
           </nav>
 
           {/* 4. Client Login & 5. Business Registration OR Authenticated Profile Dropdown */}
-          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+          <div className="hidden sm:flex items-center gap-2.5 shrink-0 ml-auto xl:ml-0">
             <Link
               href="/cart"
               aria-label="B2B Order Cart"
@@ -415,7 +415,7 @@ export const PublicNavbar: React.FC = () => {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="flex min-[1360px]:hidden items-center gap-2">
+          <div className="flex xl:hidden items-center gap-2">
             <Link href="/login" className="sm:hidden p-1.5 text-brand-canvas hover:text-brand-gold">
               <Lock className="w-5 h-5 text-brand-gold" />
             </Link>
