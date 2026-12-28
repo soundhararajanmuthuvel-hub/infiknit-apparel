@@ -887,6 +887,73 @@ model MarketingCampaign {
   @@map("marketing_campaigns")
 }
 
+model MetaOAuthState {
+  id         String    @id @default(uuid())
+  stateHash  String    @unique @map("state_hash")
+  userId     String    @map("user_id")
+  expiresAt  DateTime  @map("expires_at")
+  consumedAt DateTime? @map("consumed_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("meta_oauth_states")
+}
+
+model MetaAdConnection {
+  id                   String    @id @default(uuid())
+  adAccountId          String    @unique @map("ad_account_id")
+  adAccountName        String    @map("ad_account_name")
+  currency             String    @default("INR")
+  timezoneName         String?   @map("timezone_name")
+  encryptedAccessToken String    @map("encrypted_access_token") @db.Text
+  tokenIv              String    @map("token_iv")
+  tokenTag             String    @map("token_tag")
+  tokenExpiresAt       DateTime? @map("token_expires_at")
+  scopes               String?
+  status               String    @default("CONNECTED") // CONNECTED, DISCONNECTED, ERROR
+  lastSyncedAt         DateTime? @map("last_synced_at")
+  lastSyncError        String?   @map("last_sync_error") @db.Text
+  connectedByUserId    String?   @map("connected_by_user_id")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  metrics MetaCampaignMetric[]
+
+  @@index([status])
+  @@map("meta_ad_connections")
+}
+
+model MetaCampaignMetric {
+  id             String   @id @default(uuid())
+  connectionId   String   @map("connection_id")
+  metaCampaignId String   @map("meta_campaign_id")
+  name           String
+  status         String
+  objective      String?
+  dailyBudget    Decimal  @default(0.00) @map("daily_budget") @db.Decimal(12, 2)
+  lifetimeBudget Decimal  @default(0.00) @map("lifetime_budget") @db.Decimal(12, 2)
+  spend          Decimal  @default(0.00) @db.Decimal(12, 2)
+  impressions    Int      @default(0)
+  clicks         Int      @default(0)
+  reach          Int      @default(0)
+  leadsCount     Int      @default(0) @map("leads_count")
+  cpc            Decimal  @default(0.00) @db.Decimal(12, 4)
+  ctr            Decimal  @default(0.00) @db.Decimal(8, 4)
+  datePreset     String   @default("last_30d") @map("date_preset")
+  dateStart      String?  @map("date_start")
+  dateStop       String?  @map("date_stop")
+  syncedAt       DateTime @default(now()) @map("synced_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  connection MetaAdConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@unique([connectionId, metaCampaignId])
+  @@index([status])
+  @@map("meta_campaign_metrics")
+}
+
 model ResellerPrice {
   id         String   @id @default(uuid())
   businessId String   @map("business_id")

@@ -288,6 +288,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       label: 'MARKETING',
       items: [
         { label: 'Marketing Dashboard', href: '/admin/marketing', icon: LayoutDashboard, visible: isSuperAdmin || hasPermission(perms, 'marketing:dashboard:view') },
+        { label: 'Meta Ads', href: '/admin/marketing/meta', icon: Sliders, visible: isSuperAdmin || hasPermission(perms, 'marketing:campaigns:view') },
         { label: 'Leads', href: '/admin/marketing/leads', icon: MessageSquare, visible: isSuperAdmin || hasPermission(perms, 'marketing:leads:view') },
         { label: 'Campaigns', href: '/admin/marketing/campaigns', icon: Layers, visible: isSuperAdmin || hasPermission(perms, 'marketing:campaigns:view') },
         { label: 'Follow-ups', href: '/admin/marketing/follow-ups', icon: History, visible: isSuperAdmin || hasPermission(perms, 'marketing:leads:view') },
