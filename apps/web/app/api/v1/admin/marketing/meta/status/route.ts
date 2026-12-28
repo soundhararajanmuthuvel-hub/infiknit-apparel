@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@infiknit/database';
 import { requirePermission } from '@/lib/auth/server';
-import { isMetaConfigured, getMetaRedirectUri } from '@/lib/meta-ads';
+import { getMetaConfig, maskMetaAppId } from '@/lib/meta-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +10,7 @@ export async function GET(req: NextRequest) {
   if ('errorResponse' in auth) return auth.errorResponse;
 
   try {
+    const metaConfig = await getMetaConfig(req.nextUrl.origin);
     const connections = await prisma.metaAdConnection.findMany({
       orderBy: { createdAt: 'desc' },
       select: {
@@ -51,8 +52,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       data: {
-        configured: isMetaConfigured(),
-        redirectUri: getMetaRedirectUri(req.nextUrl.origin),
+        configured: metaConfig.configured,
+        configSource: metaConfig.source,
+        appIdMasked: maskMetaAppId(metaConfig.appId),
+        hasAppSecret: Boolean(metaConfig.appSecret),
+        redirectUri: metaConfig.redirectUri,
         connections,
         metrics: metrics.map((m) => ({
           ...m,

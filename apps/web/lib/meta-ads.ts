@@ -88,9 +88,9 @@ export function isValidAdAccountId(adAccountId: string): boolean {
   return AD_ACCOUNT_ID_REGEX.test(adAccountId);
 }
 
-export function buildMetaAuthUrl(state: string, redirectUri: string): string {
+export function buildMetaAuthUrl(state: string, redirectUri: string, appId?: string): string {
   const params = new URLSearchParams({
-    client_id: getMetaAppId(),
+    client_id: appId?.trim() || getMetaAppId(),
     redirect_uri: redirectUri,
     state,
     scope: META_READONLY_SCOPES.join(','),
@@ -118,11 +118,15 @@ async function metaGraphGet<T>(url: URL): Promise<T> {
 
 export async function exchangeCodeForLongLivedToken(
   code: string,
-  redirectUri: string
+  redirectUri: string,
+  credentials?: { appId: string; appSecret: string }
 ): Promise<{ accessToken: string; expiresAt: Date | null }> {
+  const appId = credentials?.appId?.trim() || getMetaAppId();
+  const appSecret = credentials?.appSecret?.trim() || getMetaAppSecret();
+
   const shortUrl = new URL(`${META_GRAPH_BASE}/oauth/access_token`);
-  shortUrl.searchParams.set('client_id', getMetaAppId());
-  shortUrl.searchParams.set('client_secret', getMetaAppSecret());
+  shortUrl.searchParams.set('client_id', appId);
+  shortUrl.searchParams.set('client_secret', appSecret);
   shortUrl.searchParams.set('redirect_uri', redirectUri);
   shortUrl.searchParams.set('code', code);
 
@@ -134,8 +138,8 @@ export async function exchangeCodeForLongLivedToken(
   // Upgrade to long-lived (~60 day) user access token
   const longUrl = new URL(`${META_GRAPH_BASE}/oauth/access_token`);
   longUrl.searchParams.set('grant_type', 'fb_exchange_token');
-  longUrl.searchParams.set('client_id', getMetaAppId());
-  longUrl.searchParams.set('client_secret', getMetaAppSecret());
+  longUrl.searchParams.set('client_id', appId);
+  longUrl.searchParams.set('client_secret', appSecret);
   longUrl.searchParams.set('fb_exchange_token', shortData.access_token);
 
   try {

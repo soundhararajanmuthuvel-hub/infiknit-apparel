@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@infiknit/database';
 import { requirePermission } from '@/lib/auth/server';
-import {
-  isMetaConfigured,
-  generateOAuthState,
-  getMetaRedirectUri,
-  buildMetaAuthUrl
-} from '@/lib/meta-ads';
+import { generateOAuthState, buildMetaAuthUrl } from '@/lib/meta-ads';
+import { getMetaConfig } from '@/lib/meta-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,17 +10,18 @@ export async function POST(req: NextRequest) {
   const auth = await requirePermission(req, 'marketing:campaigns:manage' as any);
   if ('errorResponse' in auth) return auth.errorResponse;
 
-  if (!isMetaConfigured()) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: 'Meta Marketing API is not configured. Please set META_APP_ID and META_APP_SECRET.'
-      },
-      { status: 503 }
-    );
-  }
-
   try {
+    const metaConfig = await getMetaConfig(req.nextUrl.origin);
+    if (!metaConfig.configured || !metaConfig.appId) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Meta API credentials are not configured. Enter your App ID and App Secret in API Settings on this page.'
+        },
+        { status: 503 }
+      );
+    }
+
     const { state, stateHash } = generateOAuthState();
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes TTL
 
@@ -36,8 +33,7 @@ export async function POST(req: NextRequest) {
       }
     });
 
-    const redirectUri = getMetaRedirectUri(req.nextUrl.origin);
-    const authUrl = buildMetaAuthUrl(state, redirectUri);
+    const authUrl = buildMetaAuthUrl(state, metaConfig.redirectUri, metaConfig.appId);
 
     return NextResponse.json({
       success: true,

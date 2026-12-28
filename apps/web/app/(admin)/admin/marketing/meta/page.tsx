@@ -1,7 +1,18 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefreshCw, Link2, Unlink, AlertTriangle, CheckCircle2, ShieldCheck } from 'lucide-react';
+import {
+  RefreshCw,
+  Link2,
+  Unlink,
+  AlertTriangle,
+  CheckCircle2,
+  ShieldCheck,
+  Settings2,
+  Copy,
+  Check,
+  Trash2
+} from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
@@ -51,7 +62,17 @@ interface MetaSummary {
 
 export default function AdminMetaAdsPage() {
   const [configured, setConfigured] = useState(false);
+  const [configSource, setConfigSource] = useState<'database' | 'env' | 'none'>('none');
+  const [appIdMasked, setAppIdMasked] = useState('');
+  const [hasAppSecret, setHasAppSecret] = useState(false);
   const [redirectUri, setRedirectUri] = useState('');
+  const [showConfigForm, setShowConfigForm] = useState(false);
+  const [formAppId, setFormAppId] = useState('');
+  const [formAppSecret, setFormAppSecret] = useState('');
+  const [formRedirectUri, setFormRedirectUri] = useState('');
+  const [savingConfig, setSavingConfig] = useState(false);
+  const [copiedRedirect, setCopiedRedirect] = useState(false);
+
   const [connections, setConnections] = useState<MetaConnection[]>([]);
   const [metrics, setMetrics] = useState<MetaMetric[]>([]);
   const [summary, setSummary] = useState<MetaSummary>({
@@ -75,8 +96,16 @@ export default function AdminMetaAdsPage() {
       const res = await fetch('/api/v1/admin/marketing/meta/status', { cache: 'no-store' });
       const json = await res.json();
       if (json.success && json.data) {
-        setConfigured(Boolean(json.data.configured));
+        const isConfigured = Boolean(json.data.configured);
+        setConfigured(isConfigured);
+        setConfigSource(json.data.configSource || 'none');
+        setAppIdMasked(json.data.appIdMasked || '');
+        setHasAppSecret(Boolean(json.data.hasAppSecret));
         setRedirectUri(json.data.redirectUri || '');
+        setFormRedirectUri((prev) => prev || json.data.redirectUri || '');
+        if (!isConfigured) {
+          setShowConfigForm(true);
+        }
         setConnections(json.data.connections || []);
         setMetrics(json.data.metrics || []);
         if (json.data.summary) setSummary(json.data.summary);
@@ -105,6 +134,71 @@ export default function AdminMetaAdsPage() {
     }
     loadStatus();
   }, [loadStatus]);
+
+  async function handleSaveConfig(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingConfig(true);
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/v1/admin/marketing/meta/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          appId: formAppId.trim(),
+          appSecret: formAppSecret.trim(),
+          redirectUri: formRedirectUri.trim()
+        })
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setFeedback({ type: 'error', message: json.error || 'Failed to save Meta API credentials.' });
+        return;
+      }
+      setFormAppId('');
+      setFormAppSecret('');
+      setShowConfigForm(false);
+      setFeedback({ type: 'success', message: json.message || 'Meta API credentials saved securely.' });
+      await loadStatus();
+    } catch {
+      setFeedback({ type: 'error', message: 'Network error saving Meta API credentials.' });
+    } finally {
+      setSavingConfig(false);
+    }
+  }
+
+  async function handleClearConfig() {
+    if (!window.confirm('Remove the saved Meta API credentials from website settings?')) return;
+    setSavingConfig(true);
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/v1/admin/marketing/meta/config', { method: 'DELETE' });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setFeedback({ type: 'error', message: json.error || 'Failed to clear Meta API credentials.' });
+        return;
+      }
+      setFormAppId('');
+      setFormAppSecret('');
+      setFeedback({ type: 'success', message: json.message || 'Saved Meta API credentials removed.' });
+      await loadStatus();
+    } catch {
+      setFeedback({ type: 'error', message: 'Network error clearing Meta API credentials.' });
+    } finally {
+      setSavingConfig(false);
+    }
+  }
+
+  async function handleCopyRedirect() {
+    const value = formRedirectUri || redirectUri;
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedRedirect(true);
+      setTimeout(() => setCopiedRedirect(false), 2000);
+    } catch {
+      setFeedback({ type: 'error', message: 'Could not copy redirect URI. Please copy it manually.' });
+    }
+  }
 
   async function handleConnect() {
     setBusy(true);
@@ -199,6 +293,16 @@ export default function AdminMetaAdsPage() {
             <option value="maximum">Maximum</option>
           </select>
 
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowConfigForm((v) => !v)}
+            disabled={busy || savingConfig}
+          >
+            <Settings2 className="w-3.5 h-3.5 mr-1.5" />
+            API Settings
+          </Button>
+
           <Button variant="outline" size="sm" onClick={loadStatus} disabled={loading || busy}>
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -224,26 +328,158 @@ export default function AdminMetaAdsPage() {
         </Alert>
       )}
 
-      {!loading && !configured && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-5 space-y-2 text-xs text-amber-900">
-          <div className="flex items-center gap-2 font-semibold text-sm">
-            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-            <span>Meta App Credentials Required</span>
+      {/* Meta API Configuration Card */}
+      {!loading && (showConfigForm || !configured) && (
+        <div
+          className={`rounded-lg border p-5 space-y-4 text-xs ${
+            configured
+              ? 'border-slate-200 bg-white text-slate-700'
+              : 'border-amber-200 bg-amber-50/70 text-amber-950'
+          }`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-semibold text-sm text-[#101E30]">
+              {configured ? (
+                <Settings2 className="w-4 h-4 text-[#101E30] shrink-0" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+              )}
+              <span>Meta API Configuration</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {configSource === 'database' && (
+                <Badge variant="success" size="sm">
+                  Configured via Website Settings
+                </Badge>
+              )}
+              {configSource === 'env' && (
+                <Badge variant="info" size="sm">
+                  Configured via Environment
+                </Badge>
+              )}
+              {configSource === 'none' && (
+                <Badge variant="warning" size="sm">
+                  Not Configured
+                </Badge>
+              )}
+            </div>
           </div>
-          <p>
-            Set the following environment variables on Railway (or your local <code>.env</code>) to activate live Meta OAuth and campaign syncing:
+
+          <p className="text-xs text-slate-600">
+            Enter your Meta Developers App credentials below to enable OAuth and campaign syncing directly from the website.
+            Your App Secret is encrypted at rest using AES-256-GCM and is never shown again after saving.
           </p>
-          <ul className="list-disc pl-5 font-mono space-y-1">
-            <li>META_APP_ID</li>
-            <li>META_APP_SECRET</li>
-            <li>META_TOKEN_ENCRYPTION_KEY (recommended 32+ random chars; falls back to JWT_SECRET)</li>
-          </ul>
-          {redirectUri && (
-            <p className="pt-1">
-              Register this Valid OAuth Redirect URI in your Meta Developers App:{' '}
-              <code className="bg-white/80 px-1.5 py-0.5 rounded border border-amber-200 break-all">{redirectUri}</code>
-            </p>
-          )}
+
+          <form onSubmit={handleSaveConfig} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label htmlFor="meta-app-id" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                  Meta App ID
+                </label>
+                <input
+                  id="meta-app-id"
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  value={formAppId}
+                  onChange={(e) => setFormAppId(e.target.value)}
+                  placeholder={appIdMasked ? `Current: ${appIdMasked}` : 'e.g. 123456789012345'}
+                  className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-900 focus:border-[#101E30] focus:outline-none focus:ring-1 focus:ring-[#101E30]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label htmlFor="meta-app-secret" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                  Meta App Secret
+                </label>
+                <input
+                  id="meta-app-secret"
+                  type="password"
+                  autoComplete="new-password"
+                  required={configSource !== 'database'}
+                  value={formAppSecret}
+                  onChange={(e) => setFormAppSecret(e.target.value)}
+                  placeholder={
+                    configSource === 'database' && hasAppSecret
+                      ? 'Leave blank to keep saved secret'
+                      : 'Enter Meta App Secret'
+                  }
+                  className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-900 focus:border-[#101E30] focus:outline-none focus:ring-1 focus:ring-[#101E30]"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label htmlFor="meta-redirect-uri" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                OAuth Redirect URI
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="meta-redirect-uri"
+                  type="url"
+                  value={formRedirectUri}
+                  onChange={(e) => setFormRedirectUri(e.target.value)}
+                  placeholder={redirectUri || 'https://your-domain/api/v1/admin/marketing/meta/callback'}
+                  className="flex-1 rounded border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-900 focus:border-[#101E30] focus:outline-none focus:ring-1 focus:ring-[#101E30]"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCopyRedirect}
+                  disabled={!formRedirectUri && !redirectUri}
+                >
+                  {copiedRedirect ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 mr-1 text-emerald-600" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5 mr-1" />
+                      Copy
+                    </>
+                  )}
+                </Button>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Add this exact URL under <strong>Valid OAuth Redirect URIs</strong> in your Meta Developers App settings.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div className="flex items-center gap-2">
+                <Button type="submit" variant="primary" size="sm" disabled={savingConfig}>
+                  {savingConfig ? 'Saving...' : 'Save API Settings'}
+                </Button>
+                {configured && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowConfigForm(false)}
+                    disabled={savingConfig}
+                  >
+                    Cancel
+                  </Button>
+                )}
+              </div>
+
+              {configSource === 'database' && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleClearConfig}
+                  disabled={savingConfig}
+                >
+                  <Trash2 className="w-3.5 h-3.5 mr-1.5 text-red-600" />
+                  Clear Saved Settings
+                </Button>
+              )}
+            </div>
+          </form>
         </div>
       )}
 

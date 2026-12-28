@@ -3,12 +3,12 @@ import { prisma } from '@infiknit/database';
 import { requirePermission } from '@/lib/auth/server';
 import {
   hashOAuthState,
-  getMetaRedirectUri,
   exchangeCodeForLongLivedToken,
   fetchMetaAdAccounts,
   encryptMetaToken,
   META_READONLY_SCOPES
 } from '@/lib/meta-ads';
+import { getMetaConfig } from '@/lib/meta-config';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,8 +57,16 @@ export async function GET(req: NextRequest) {
       return redirectWithStatus(req, { error: 'invalid_or_expired_state' });
     }
 
-    const redirectUri = getMetaRedirectUri(req.nextUrl.origin);
-    const { accessToken, expiresAt } = await exchangeCodeForLongLivedToken(code, redirectUri);
+    const metaConfig = await getMetaConfig(req.nextUrl.origin);
+    if (!metaConfig.configured || !metaConfig.appId || !metaConfig.appSecret) {
+      return redirectWithStatus(req, { error: 'not_configured' });
+    }
+
+    const { accessToken, expiresAt } = await exchangeCodeForLongLivedToken(
+      code,
+      metaConfig.redirectUri,
+      { appId: metaConfig.appId, appSecret: metaConfig.appSecret }
+    );
     const accounts = await fetchMetaAdAccounts(accessToken);
 
     if (accounts.length === 0) {
