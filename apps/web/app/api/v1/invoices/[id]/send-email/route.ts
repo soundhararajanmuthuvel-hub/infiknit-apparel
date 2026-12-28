@@ -3,7 +3,7 @@ import { prisma } from '@infiknit/database';
 import { requireAuth } from '@/lib/auth/server';
 import { generateProformaPdf } from '@/lib/proforma-pdf';
 import { renderProformaInvoiceEmail } from '@/lib/email-templates';
-import { isEmailConfigured, createSmtpTransport } from '@/lib/email';
+import { isEmailConfigured, sendInvoiceEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
@@ -97,18 +97,16 @@ export async function POST(
     ? `${invoice.invoiceNumber}.pdf`
     : `PI-${invoice.invoiceNumber}.pdf`;
 
-  try {
-    const transporter = createSmtpTransport();
-    await transporter.sendMail({
-      from: process.env.SMTP_FROM || 'InfiKnit Apparel <notifications@infiknitapparel.in>',
-      to: recipientEmail,
-      subject: `InfiKnit Apparel — Proforma Invoice ${invoice.invoiceNumber} for Order ${orderNumber}`,
-      html: emailContent.html,
-      text: emailContent.text,
-      attachments: [{ filename, content: pdfBuffer, contentType: 'application/pdf' }]
-    });
-  } catch (error) {
-    console.error('Failed to send Proforma Invoice email:', error);
+  const emailResult = await sendInvoiceEmail({
+    to: recipientEmail,
+    subject: `InfiKnit Apparel — Proforma Invoice ${invoice.invoiceNumber} for Order ${orderNumber}`,
+    html: emailContent.html,
+    text: emailContent.text,
+    attachments: [{ filename, content: pdfBuffer, contentType: 'application/pdf' }]
+  });
+
+  if (!emailResult.success) {
+    console.error('Failed to send Proforma Invoice email:', emailResult.error);
     return NextResponse.json(
       { success: false, error: 'Failed to send Proforma Invoice email. Please try again later.' },
       { status: 502 }
